@@ -2245,6 +2245,41 @@ def test_extract_hub_code_from_parts_none(hass):
     assert shipper._extract_hub_code_from_parts([raw]) is None
 
 
+@pytest.mark.asyncio
+async def test_amazon_hub_locker_new_format(hass):
+    """Test _amazon_hub searches AMAZON_HUB_EMAIL and handles folded locker subjects."""
+    shipper = AmazonShipper(hass, {"amazon_domain": "amazon.com"})
+    mock_account = AsyncMock()
+    raw = (
+        b"From: amazonlockers@amazon.com\r\n"
+        b"Subject: You have a package to pick up at the Test Amazon Locker -\r\n"
+        b" 123456\r\n"
+        b"\r\n"
+        b"Pickup code 123456\r\n"
+    )
+
+    with (
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_search",
+            new_callable=AsyncMock,
+            side_effect=[("OK", [b""]), ("OK", [b"1"])],
+        ) as mock_search,
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_fetch",
+            new_callable=AsyncMock,
+            return_value=("OK", [raw]),
+        ),
+    ):
+        result = await shipper.process(mock_account, "today", AMAZON_HUB)
+
+    assert result == {AMAZON_HUB: 1, AMAZON_HUB_CODE: ["123456"]}
+    searched_subjects = [call.args[3] for call in mock_search.call_args_list]
+    assert "a package to pick up" in searched_subjects
+    searched_addresses = mock_search.call_args_list[0].args[1]
+    assert "amazonlockers@amazon.com" in searched_addresses
+    assert "thehub@amazon.com" in searched_addresses
+
+
 def test_extract_exception_from_parts_none(hass):
     """Test _extract_exception_from_parts returns None when no exception body found."""
     shipper = AmazonShipper(hass, {})
