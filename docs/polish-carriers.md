@@ -19,5 +19,35 @@ by other carriers from being counted as Allegro One. Pickup reminders with the
 same waybill are deduplicated. Delivery confirmations remove that waybill from
 the active list. The carrier is registered for the global in-transit rollup.
 
+## Pickup points and today's remaining deliveries
+
+InPost locker-arrival notices (`Paczka już na Ciebie czeka` and `Paczka
+umieszczona w Paczkomacie`) now populate Ready, not Delivered. Allegro One
+pickup notices also populate Ready. ORLEN Paczka supports dispatch, ready at a
+point, and collected confirmations from its own sender and Allegro forwarding.
+This changes the previous treatment of InPost locker arrivals as deliveries.
+
+Enable each carrier's Ready sensor together with its Delivered sensor. Waiting
+waybills persist across midnight and restart in the existing tracking store.
+Collection confirmations clear them; arrival and reminder messages are
+deduplicated and are excluded from courier-delivery counts. The global Packages
+Ready sensor counts all currently uncollected parcels, not only new arrivals.
+
+Remaining Today sensors use today's DPD/InPost courier notifications and the
+explicit expected date in Allegro One transit notifications. The latter is a
+forecast from the email, not live courier tracking. Delivered/collected and
+ready-at-point waybills are subtracted. These counters do not imply that every
+enabled carrier supplies an explicit delivery-day notification.
+
+Next Pickup Deadline and Pickup Hours Remaining use the earliest explicit
+deadline among uncollected parcels. The parser supports InPost's day/month/time
+format and Polish month abbreviations, with local timezone and year rollover.
+Dates are retained across restart and removed when the parcel is collected.
+Hours are recomputed when Home Assistant reads the sensor on a scan update.
+When no explicit deadline is available, both time sensors remain unknown.
+Relative ORLEN notices such as "3 business days" are deliberately not turned
+into a guessed return timestamp. An overdue deadline returns zero hours; it
+does not falsely mark an uncollected parcel as collected or returned.
+
 All tests use synthetic examples; no mailbox contents, addresses, tokens or real
 tracking numbers are included.

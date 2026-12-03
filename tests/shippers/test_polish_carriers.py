@@ -23,7 +23,7 @@ from custom_components.mail_and_packages.shippers.generic import GenericShipper
         ("inpost_pl_delivered", "Potwierdzenie odbioru paczki"),
         ("inpost_pl_delivering", "Kurier InPost – Kod do odbioru Twojej paczki"),
         ("allegro_one_delivering", "Przesyłka w drodze!"),
-        ("allegro_one_delivering", "Przesyłka czeka na odbiór"),
+        ("allegro_one_ready", "Przesyłka czeka na odbiór"),
         ("allegro_one_delivered", "Dyskusja - przesyłka została dostarczona"),
     ],
 )
@@ -44,7 +44,7 @@ def test_notification_subjects(sensor, subject):
             [],
             ["Dziś doręczamy", "Dziś doręczymy", "DPD Polska"],
         ),
-        ("allegro_one_delivering", ["w drodze", "czeka na"], ""),
+        ("allegro_one_delivering", ["w drodze"], ""),
     ],
 )
 async def test_local_matching_keeps_sender_and_date(

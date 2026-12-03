@@ -12,6 +12,7 @@ from custom_components.mail_and_packages.const import (
     ATTR_BODY,
     ATTR_TRACKING,
     CONF_FORWARDING_HEADER,
+    SENSOR_DATA,
 )
 from custom_components.mail_and_packages.utils.imap import email_search
 
@@ -35,10 +36,19 @@ class GenericSearchMixin:
         since_date: str | None,
     ) -> str:
         """Determine whether to use extended search window across midnight."""
+        if since_date and SENSOR_DATA.get(sensor_type, {}).get("delivery_date_pattern"):
+            return since_date
         if (
             since_date
             and sensor_type.endswith(
-                ("_delivering", "_exception", "_delivered", "_packages", "_pickup")
+                (
+                    "_delivering",
+                    "_exception",
+                    "_delivered",
+                    "_packages",
+                    "_pickup",
+                    "_ready",
+                )
             )
             and sensor_type not in {"dpd_uk_delivering", "post_de_delivering"}
         ):

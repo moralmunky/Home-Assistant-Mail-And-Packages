@@ -137,7 +137,9 @@ class PackagesSensor(CoordinatorEntity, RestoreSensor):
         parts = self.type.split("_")
         if len(parts) > 1:
             prefix = "_".join(parts[:-1])
-            if parts[-1] in DELIVERED_SUFFIXES:
+            if parts[-1] in ("ready", "today"):
+                self._tracking_key = f"{prefix}_{parts[-1]}_tracking"
+            elif parts[-1] in DELIVERED_SUFFIXES:
                 self._tracking_key = f"{prefix}_delivered_tracking"
             elif parts[-1] in EXCEPTION_SUFFIXES:
                 self._tracking_key = f"{prefix}_exception_tracking"
@@ -189,6 +191,9 @@ class PackagesSensor(CoordinatorEntity, RestoreSensor):
             self._attr_native_value = self._amazon_otp_code_value()
             return self._attr_native_value
 
+        if self.type in ("zpackages_pickup_deadline", "zpackages_pickup_hours"):
+            return self._pickup_time_value()
+
         value = self.coordinator.data.get(self.type)
 
         if self.type == "mail_updated":
@@ -210,6 +215,18 @@ class PackagesSensor(CoordinatorEntity, RestoreSensor):
         """No need to poll. Coordinator notifies entity of updates."""
         return False
 
+    def _pickup_time_value(self):
+        """Return an explicit pickup deadline or its remaining hours."""
+        deadline = self.coordinator.data.get("zpackages_pickup_deadline")
+        parsed = dt.datetime.fromisoformat(deadline) if deadline else None
+        if self.type == "zpackages_pickup_deadline":
+            return parsed
+        return (
+            max(0, round((parsed - dt_util.now()).total_seconds() / 3600, 2))
+            if parsed
+            else None
+        )
+
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return device specific state attributes."""
@@ -220,7 +237,13 @@ class PackagesSensor(CoordinatorEntity, RestoreSensor):
 
         if any(
             sensor in self.type
-            for sensor in ["_delivering", "_delivered", "_packages", "_exception"]
+            for sensor in [
+                "_delivering",
+                "_delivered",
+                "_packages",
+                "_exception",
+                "_ready",
+            ]
         ):
             if tracking := data.get(self._tracking_key):
                 attr[ATTR_TRACKING_NUM] = tracking

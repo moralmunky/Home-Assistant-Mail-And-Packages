@@ -47,7 +47,7 @@ class GenericBatchMixin:
             # Expose per-sensor raw tracking for coordinator state management.
             # Keyed as "_tracking_details" to distinguish from the public data dict.
             if tracking and sensor.endswith(
-                ("_delivering", "_delivered", "_exception")
+                ("_delivering", "_delivered", "_exception", "_ready", "_today")
             ):
                 res.setdefault("_tracking_details", {})[sensor] = list(tracking)
             if pre_filtered and sensor.endswith("_delivered"):
@@ -88,7 +88,7 @@ class GenericBatchMixin:
             # _apply_deduplication rewrites both lists when delivered
             # numbers are subtracted.
             if sensor_res.get(ATTR_TRACKING) and sensor.endswith(
-                ("_delivered", "_exception")
+                ("_delivered", "_exception", "_ready", "_today")
             ):
                 sensor_res[f"{sensor}_tracking"] = sensor_res[ATTR_TRACKING]
 
@@ -114,6 +114,8 @@ class GenericBatchMixin:
                 shippers[prefix] = {
                     "delivered": set(),
                     "delivering": set(),
+                    "ready": set(),
+                    "ready_targets": [],
                     "update_targets": [],
                 }
 
@@ -127,13 +129,19 @@ class GenericBatchMixin:
                 shippers[prefix]["delivered"].update(
                     tracking if extended is None else set(extended)
                 )
-            elif sensor.endswith(("_delivering", "_exception")):
+            elif sensor.endswith("_ready"):
+                shippers[prefix]["ready"].update(tracking)
+                shippers[prefix]["ready_targets"].append((sensor, sensor_res))
+            elif sensor.endswith(("_delivering", "_exception", "_today")):
                 shippers[prefix]["delivering"].update(tracking)
                 shippers[prefix]["update_targets"].append((sensor, sensor_res))
 
         for data in shippers.values():
             # Remove "delivered" tracking numbers from in-transit sensors
-            self._apply_deduplication(data["update_targets"], data["delivered"])
+            self._apply_deduplication(data["ready_targets"], data["delivered"])
+            self._apply_deduplication(
+                data["update_targets"], data["delivered"] | data["ready"]
+            )
 
     def _apply_deduplication(
         self,
@@ -183,5 +191,6 @@ class GenericBatchMixin:
             computed = sensor_counts.get(f"{prefix}_delivering", 0) + sensor_counts.get(
                 f"{prefix}_delivered", 0
             )
+            computed += sensor_counts.get(f"{prefix}_ready", 0)
             sensor_res[sensor] = computed
             sensor_res[ATTR_COUNT] = computed

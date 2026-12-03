@@ -689,7 +689,6 @@ SENSOR_DATA = {
         "subject": [
             "InPost - Potwierdzenie odbioru",
             "Potwierdzenie odbioru paczki",
-            "InPost - Paczka umieszczona w Paczkomacie",
         ],
     },
     "inpost_pl_delivering": {
@@ -712,7 +711,7 @@ SENSOR_DATA = {
     # Allegro One: require a carrier waybill to exclude other Allegro orders.
     "allegro_one_delivering": {
         "email": ["powiadomienia@allegro.pl"],
-        "subject": ["w drodze", "czeka na"],
+        "subject": ["w drodze"],
         "local_body": True,
         "body": [r"\bA[0-9]{3}[A-Z0-9]{6}\b"],
     },
@@ -724,6 +723,37 @@ SENSOR_DATA = {
     },
     "allegro_one_packages": {},
     "allegro_one_tracking": {"pattern": [r"\bA[0-9]{3}[A-Z0-9]{6}\b"]},
+    "inpost_pl_ready": {
+        "email": [
+            "powiadomienia@inpost.pl",
+            "info@paczkomaty.pl",
+            "powiadomienia@allegromail.pl",
+        ],
+        "local_subject": True,
+        "subject": ["Paczka już na Ciebie czeka", "Paczka umieszczona w Paczkomacie"],
+    },
+    "allegro_one_ready": {
+        "email": ["powiadomienia@allegro.pl"],
+        "subject": ["czeka na"],
+        "local_body": True,
+        "body": [r"\bA[0-9]{3}[A-Z0-9]{6}\b"],
+    },
+    "orlen_paczka_ready": {
+        "email": ["info@orlenpaczka.pl", "powiadomienia@allegromail.pl"],
+        "subject": ["Twoja paczka czeka na Ciebie w punkcie"],
+    },
+    "orlen_paczka_delivering": {
+        "email": ["info@orlenpaczka.pl", "powiadomienia@allegromail.pl"],
+        "local_subject": True,
+        "subject": ["Twoja paczka wyruszyła w drogę"],
+    },
+    "orlen_paczka_delivered": {
+        "email": ["info@orlenpaczka.pl", "powiadomienia@allegromail.pl"],
+        "local_subject": True,
+        "subject": ["Twoja paczka została odebrana"],
+    },
+    "orlen_paczka_packages": {},
+    "orlen_paczka_tracking": {"pattern": [r"\b[0-9]{13}\b"]},
     # DPD Poland
     "dpd_com_pl_delivered": {
         "email": [
@@ -1966,6 +1996,48 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="allegro_one_packages",
     ),
+    "inpost_pl_ready": SensorEntityDescription(
+        name="Mail InPost.pl Ready",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="inpost_pl_ready",
+    ),
+    "allegro_one_ready": SensorEntityDescription(
+        name="Mail Allegro One Ready",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="allegro_one_ready",
+    ),
+    "orlen_paczka_ready": SensorEntityDescription(
+        name="Mail ORLEN Paczka Ready",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="orlen_paczka_ready",
+    ),
+    "orlen_paczka_delivering": SensorEntityDescription(
+        name="Mail ORLEN Paczka Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="orlen_paczka_delivering",
+    ),
+    "orlen_paczka_delivered": SensorEntityDescription(
+        name="Mail ORLEN Paczka Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="orlen_paczka_delivered",
+    ),
+    "orlen_paczka_packages": SensorEntityDescription(
+        name="Mail ORLEN Paczka Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="orlen_paczka_packages",
+    ),
+    "zpackages_ready": SensorEntityDescription(
+        name="Mail Packages Ready",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="zpackages_ready",
+    ),
     # DPD Poland
     "dpd_com_pl_delivering": SensorEntityDescription(
         name="Mail DPD.com.pl Delivering",
@@ -2755,6 +2827,7 @@ SHIPPERS = [
     "royal",
     "auspost",
     "inpost_pl",
+    "orlen_paczka",
     "allegro_one",
     "dpd_com_pl",
     "dpd_uk",
@@ -2809,3 +2882,61 @@ OAUTH_IMAP_DEFAULTS = {
         "imap_security": "SSL",
     },
 }
+
+SENSOR_DATA.update(
+    {
+        "dpd_com_pl_today": {
+            "email": SENSOR_DATA["dpd_com_pl_delivering"]["email"],
+            "subject": ["Bezpieczne doręczenie"],
+            "local_subject": True,
+        },
+        "inpost_pl_today": {
+            "email": SENSOR_DATA["inpost_pl_delivering"]["email"],
+            "subject": ["Kod do odbioru Twojej paczki"],
+            "local_subject": True,
+        },
+    }
+)
+SENSOR_TYPES["dpd_com_pl_today"] = SensorEntityDescription(
+    name="Mail DPD.com.pl Remaining Today",
+    native_unit_of_measurement="package(s)",
+    icon="mdi:truck-delivery",
+    key="dpd_com_pl_today",
+)
+SENSOR_TYPES["inpost_pl_today"] = SensorEntityDescription(
+    name="Mail InPost.pl Remaining Today",
+    native_unit_of_measurement="package(s)",
+    icon="mdi:truck-delivery",
+    key="inpost_pl_today",
+)
+SENSOR_TYPES["zpackages_today"] = SensorEntityDescription(
+    name="Mail Packages Remaining Today",
+    native_unit_of_measurement="package(s)",
+    icon="mdi:truck-delivery",
+    key="zpackages_today",
+)
+SENSOR_TYPES["zpackages_pickup_deadline"] = SensorEntityDescription(
+    name="Mail Next Pickup Deadline",
+    device_class="timestamp",
+    key="zpackages_pickup_deadline",
+)
+SENSOR_TYPES["zpackages_pickup_hours"] = SensorEntityDescription(
+    name="Mail Pickup Hours Remaining",
+    native_unit_of_measurement="h",
+    icon="mdi:timer-sand",
+    key="zpackages_pickup_hours",
+)
+
+SENSOR_DATA["allegro_one_today"] = {
+    "email": ["powiadomienia@allegro.pl"],
+    "subject": ["w drodze"],
+    "delivery_date_pattern": [
+        r"(?s)(?=.*\bA[0-9]{3}[A-Z0-9]{6}\b)Przewidywana dostawa.{0,500}?(\d{1,2}\s+(?:sty|lut|mar|kwi|maj|cze|lip|sie|wrz|paź|lis|gru))"  # codespell:ignore sie
+    ],
+}
+SENSOR_TYPES["allegro_one_today"] = SensorEntityDescription(
+    name="Mail Allegro One Remaining Today",
+    native_unit_of_measurement="package(s)",
+    icon="mdi:truck-delivery",
+    key="allegro_one_today",
+)
