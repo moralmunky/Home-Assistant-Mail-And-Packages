@@ -137,8 +137,11 @@ class GenericSearchMixin:
             account=account,
             address=email_addresses,
             date=date,
-            subject=subjects,
-            body=ctx.config.get(ATTR_BODY, ""),
+            # Some servers cannot match MIME-encoded Polish subject fragments.
+            # Keep sender/date restrictions and verify the decoded subject below.
+            subject=[] if ctx.config.get("local_subject") else subjects,
+            # Regex body patterns are evaluated locally, not as IMAP literals.
+            body="" if ctx.config.get("local_body") else ctx.config.get(ATTR_BODY, ""),
             header=ctx.forwarding_header,
         )
 

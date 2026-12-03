@@ -688,6 +688,7 @@ SENSOR_DATA = {
         ],
         "subject": [
             "InPost - Potwierdzenie odbioru",
+            "Potwierdzenie odbioru paczki",
             "InPost - Paczka umieszczona w Paczkomacie",
         ],
     },
@@ -699,6 +700,7 @@ SENSOR_DATA = {
         ],
         "subject": [
             "Kurier InPost: Twoja paczka jest w drodze",
+            "Kod do odbioru Twojej paczki",
             "prawie u Ciebie",
         ],
     },
@@ -707,6 +709,21 @@ SENSOR_DATA = {
         # https://inpost.pl/sledzenie-przesylek?number=520113017830399002575123
         "pattern": ["\\d{24}"],
     },
+    # Allegro One: require a carrier waybill to exclude other Allegro orders.
+    "allegro_one_delivering": {
+        "email": ["powiadomienia@allegro.pl"],
+        "subject": ["w drodze", "czeka na"],
+        "local_body": True,
+        "body": [r"\bA[0-9]{3}[A-Z0-9]{6}\b"],
+    },
+    "allegro_one_delivered": {
+        "email": ["powiadomienia@allegro.pl"],
+        "subject": ["dostarczona"],
+        "local_body": True,
+        "body": [r"\bA[0-9]{3}[A-Z0-9]{6}\b"],
+    },
+    "allegro_one_packages": {},
+    "allegro_one_tracking": {"pattern": [r"\bA[0-9]{3}[A-Z0-9]{6}\b"]},
     # DPD Poland
     "dpd_com_pl_delivered": {
         "email": [
@@ -723,7 +740,8 @@ SENSOR_DATA = {
             "KurierDPD10@dpd.com.pl",
             "powiadomienia@allegromail.pl",
         ],
-        "subject": ["została doręczona"],
+        "local_subject": True,
+        "subject": ["została doręczona", "DPD Polska - doręczone!"],
     },
     "dpd_com_pl_delivering": {
         "email": [
@@ -740,11 +758,12 @@ SENSOR_DATA = {
             "KurierDPD10@dpd.com.pl",
             "powiadomienia@allegromail.pl",
         ],
+        "local_subject": True,
         "subject": [
             "Bezpieczne doręczenie",
             "przesyłka została nadana",
         ],
-        "body": ["Dziś doręczamy", "DPD Polska"],
+        "body": ["Dziś doręczamy", "Dziś doręczymy", "DPD Polska"],
     },
     "dpd_com_pl_packages": {},
     "dpd_com_pl_tracking": {
@@ -1929,6 +1948,24 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="inpost_pl_packages",
     ),
+    "allegro_one_delivering": SensorEntityDescription(
+        name="Mail Allegro One Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="allegro_one_delivering",
+    ),
+    "allegro_one_delivered": SensorEntityDescription(
+        name="Mail Allegro One Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="allegro_one_delivered",
+    ),
+    "allegro_one_packages": SensorEntityDescription(
+        name="Mail Allegro One Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="allegro_one_packages",
+    ),
     # DPD Poland
     "dpd_com_pl_delivering": SensorEntityDescription(
         name="Mail DPD.com.pl Delivering",
@@ -2718,6 +2755,7 @@ SHIPPERS = [
     "royal",
     "auspost",
     "inpost_pl",
+    "allegro_one",
     "dpd_com_pl",
     "dpd_uk",
     "dpd",
