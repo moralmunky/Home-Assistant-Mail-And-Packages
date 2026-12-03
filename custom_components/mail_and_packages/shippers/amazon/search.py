@@ -26,6 +26,7 @@ from custom_components.mail_and_packages.const import (
     AMAZON_HUB,
     AMAZON_HUB_BODY,
     AMAZON_HUB_CODE,
+    AMAZON_HUB_EMAIL,
     AMAZON_HUB_SUBJECT,
     AMAZON_ORDERED_SUBJECT,
     AMAZON_OTP,
@@ -384,7 +385,9 @@ class AmazonSearchMixin(AmazonImageMixin):
         code = []
         processed_ids = []
         today = get_today().strftime("%d-%b-%Y")
-        address_list = amazon_email_addresses(fwds, domain)
+        address_list = list(
+            dict.fromkeys([*amazon_email_addresses(fwds, domain), *AMAZON_HUB_EMAIL])
+        )
         subjects = AMAZON_HUB_SUBJECT
         for search_subject in subjects:
             (server_response, data) = await email_search(

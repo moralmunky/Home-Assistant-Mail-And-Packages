@@ -157,7 +157,7 @@ def get_decoded_subject(msg: email.message.Message) -> str:
                 decoded_parts.append(subject_bytes.decode("utf-8", "ignore"))
             else:
                 decoded_parts.append(str(subject_bytes))
-        return "".join(decoded_parts)
+        return re.sub(r"\r?\n[ \t]*", " ", "".join(decoded_parts))
 
     body = get_email_body(msg)
     if not body:
@@ -415,8 +415,9 @@ def _extract_hub_code(
     subject_pattern: str,
 ) -> str:
     """Extract Amazon Hub code from email body or subject."""
-    # Check subject first
-    if (found := re.compile(subject_pattern).search(subject)) is not None:
+    # Check subject first (unfold RFC 5322 folded headers)
+    unfolded_subject = re.sub(r"\r?\n[ \t]*", " ", subject or "")
+    if (found := re.compile(subject_pattern).search(unfolded_subject)) is not None:
         return found.group(3)
 
     # Check body

@@ -132,6 +132,35 @@ def test_extract_hub_code():
         )
         == "456789"
     )
+    # Folded RFC 5322 subject header
+    assert (
+        _extract_hub_code(
+            "Body",
+            "(Your pickup code is <b>|Pickup code\\s*(?:<[^>]*>\\s*)*)(\\d{6})",
+            "You have a package to pick up at the Whole Foods Amazon Locker -\r\n 654321",
+            "(a package to pick up)(.*)(\\d{6})",
+        )
+        == "654321"
+    )
+    # Updated body format ("Pickup code 123456" and HTML-wrapped)
+    assert (
+        _extract_hub_code(
+            "Pickup code 789012",
+            "(Your pickup code is <b>|Pickup code\\s*(?:<[^>]*>\\s*)*)(\\d{6})",
+            "Unrelated Subject",
+            "(a package to pick up)(.*)(\\d{6})",
+        )
+        == "789012"
+    )
+    assert (
+        _extract_hub_code(
+            "Pickup code <b>345678</b>",
+            "(Your pickup code is <b>|Pickup code\\s*(?:<[^>]*>\\s*)*)(\\d{6})",
+            "Unrelated Subject",
+            "(a package to pick up)(.*)(\\d{6})",
+        )
+        == "345678"
+    )
 
 
 def test_amazon_date_search_default():
