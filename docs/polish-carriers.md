@@ -51,3 +51,17 @@ does not falsely mark an uncollected parcel as collected or returned.
 
 All tests use synthetic examples; no mailbox contents, addresses, tokens or real
 tracking numbers are included.
+
+## Packeta Poland
+
+Packeta In Transit recognizes `Przesyłka została przyjęta do wysyłki` from
+`noreply@packeta.pl` and `info@packeta.pl`. This opt-in extension tracks an
+acceptance-for-shipping stage through the existing delivering lifecycle; it
+does not imply a delivery today and does not populate Remaining Today.
+Canonical waybills are extracted from the HTML tracking URL, avoiding duplicate
+identifiers caused by spaces in the displayed number. The current supported
+sample format has a Z followed by ten digits. The configured look-back and
+tracking TTL still apply. No pickup or delivered subject is assumed without
+a confirmed notification format; missed completion notifications may leave a
+parcel active until expiry. No Packeta-specific icon asset is bundled; sensors
+use standard Material Design icons.

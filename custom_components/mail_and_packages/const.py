@@ -754,6 +754,16 @@ SENSOR_DATA = {
     },
     "orlen_paczka_packages": {},
     "orlen_paczka_tracking": {"pattern": [r"\b[0-9]{13}\b"]},
+    # Opt-in accepted-for-shipping tracking; this is not a delivery-today notice.
+    "packeta_delivering": {
+        "email": ["noreply@packeta.pl", "info@packeta.pl"],
+        "local_subject": True,
+        "subject": ["Przesyłka została przyjęta do wysyłki"],
+    },
+    "packeta_packages": {},
+    "packeta_tracking": {
+        "pattern": [r"tracking\.packeta\.com/\?id=(Z[0-9]{10})\b"],
+    },
     # DPD Poland
     "dpd_com_pl_delivered": {
         "email": [
@@ -2032,6 +2042,18 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="orlen_paczka_packages",
     ),
+    "packeta_delivering": SensorEntityDescription(
+        name="Mail Packeta In Transit",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-fast",
+        key="packeta_delivering",
+    ),
+    "packeta_packages": SensorEntityDescription(
+        name="Mail Packeta Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="packeta_packages",
+    ),
     "zpackages_ready": SensorEntityDescription(
         name="Mail Packages Ready",
         native_unit_of_measurement="package(s)",
@@ -2828,6 +2850,7 @@ SHIPPERS = [
     "auspost",
     "inpost_pl",
     "orlen_paczka",
+    "packeta",
     "allegro_one",
     "dpd_com_pl",
     "dpd_uk",
