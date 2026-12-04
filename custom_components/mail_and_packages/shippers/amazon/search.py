@@ -35,6 +35,7 @@ from custom_components.mail_and_packages.const import (
     AMAZON_OTP_DELIVERY_WINDOW,
     AMAZON_OTP_DELIVERY_WINDOW_END,
     AMAZON_OTP_DELIVERY_WINDOW_REGEX,
+    AMAZON_OTP_DELIVERY_WINDOW_REGEX_DE,
     AMAZON_OTP_DELIVERY_WINDOW_START,
     AMAZON_OTP_ORDER,
     AMAZON_OTP_REGEX,
@@ -94,9 +95,29 @@ def _format_window_time(value: str) -> str | None:
     return None
 
 
+def _format_window_time_24h(value: str) -> str | None:
+    """Format a 24-hour window time such as '14h' or '14:30 Uhr' as HH:MM."""
+    found = re.fullmatch(r"(?i)\s*(\d{1,2})(?::(\d{2}))?\s*(?:h|Uhr)\s*", value)
+    if not found:
+        return None
+    hour, minute = int(found.group(1)), int(found.group(2) or 0)
+    if hour > 23 or minute > 59:
+        return None
+    return f"{hour:02d}:{minute:02d}"
+
+
 def _extract_window_details(body: str, details: dict[str, str]) -> None:
     """Add the delivery window from a body text to the details, if any."""
     if AMAZON_OTP_DELIVERY_WINDOW in details:
+        return
+    if found := re.compile(AMAZON_OTP_DELIVERY_WINDOW_REGEX_DE).search(body):
+        start_raw = " ".join(found.group(1).split())
+        end_raw = " ".join(found.group(2).split())
+        details[AMAZON_OTP_DELIVERY_WINDOW] = f"{start_raw} - {end_raw}"
+        if start := _format_window_time_24h(start_raw):
+            details[AMAZON_OTP_DELIVERY_WINDOW_START] = start
+        if end := _format_window_time_24h(end_raw):
+            details[AMAZON_OTP_DELIVERY_WINDOW_END] = end
         return
     if found := re.compile(AMAZON_OTP_DELIVERY_WINDOW_REGEX).search(body):
         start_raw = " ".join(found.group(1).upper().split())

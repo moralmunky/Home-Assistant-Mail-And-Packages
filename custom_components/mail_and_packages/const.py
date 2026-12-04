@@ -369,17 +369,25 @@ AMAZON_OTP_DELIVERY_WINDOW_START = "amazon_otp_delivery_window_start"
 AMAZON_OTP_ORDER = "amazon_otp_order"
 AMAZON_OTP_REGEX = (
     r"(?i)(?:(?:tu contraseña temporal es|tu contraseña de un solo uso es|"
-    r"your one-time password is)\s*:?\s*|(?:^|\n)\s*)(\d{6})(?=\s*(?:\n|$))"
+    r"your one-time password is|dein einmalpasswort lautet)\s*:?\s*|(?:^|\n)\s*)"
+    r"(\d{6})(?=\s*(?:\n|$))"
 )
 AMAZON_OTP_DELIVERY_WINDOW_REGEX = (
     r"(?i)Arriving\s+today\s+"
     r"(\d{1,2}(?::\d{2})?\s*[AP]M)\s*[-–]\s*"
     r"(\d{1,2}(?::\d{2})?\s*[AP]M)"
 )
+# amazon.de: "Zustellung heute 14h - 17h" (24-hour clock).
+AMAZON_OTP_DELIVERY_WINDOW_REGEX_DE = (
+    r"(?i)Zustellung\s+heute\s+"
+    r"(\d{1,2}(?::\d{2})?\s*(?:h|Uhr))\s*[-–]\s*"
+    r"(\d{1,2}(?::\d{2})?\s*(?:h|Uhr))"
+)
 AMAZON_OTP_SUBJECT = [
     "A one-time password is required for your Amazon delivery",
     "Llega hoy:",
     "Out for delivery",
+    "In Zustellung:",
 ]
 
 AMAZON_DELIEVERED_BY_OTHERS_SEARCH_TEXT = ["AMAZON"]
