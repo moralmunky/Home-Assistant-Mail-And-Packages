@@ -169,6 +169,45 @@ async def test_ups_german_subjects(hass, mock_imap, sensor, subject):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("sensor", "subject"),
+    [
+        ("ups_delivering", "UPS-update: pakket is gepland voor bezorging vandaag"),
+        ("ups_delivered", "Uw UPS pakket is bezorgd"),
+    ],
+)
+async def test_ups_dutch_subjects(hass, mock_imap, sensor, subject):
+    """Test Dutch UPS notification emails are matched."""
+    shipper = GenericShipper(
+        hass,
+        {
+            "image_path": "test/path/ups/",
+            "image_name": "testfilename.jpg",
+        },
+    )
+
+    raw_email = (
+        'From: "UPS" <mcinfo@ups.com>\r\n'
+        "To: testuser@fake.email\r\n"
+        f"Subject: {subject}\r\n"
+        "MIME-Version: 1.0\r\n"
+        "Content-Type: text/plain; charset=UTF-8\r\n\r\n"
+        "Hallo TestUser, uw pakket wordt vandaag bezorgd.\r\n"
+        "Trackingnummer: 1Z2345YY0678901234\r\n"
+    )
+    mock_imap.select.return_value = ("OK", [b""])
+    mock_imap.uid.return_value = MagicMock(result="OK", lines=[b"1"])
+    mock_imap.fetch.side_effect = _generate_fetch_side_effect(raw_email)
+
+    with patch(
+        "custom_components.mail_and_packages.shippers.generic.helpers.Path.mkdir"
+    ):
+        result = await shipper.process(mock_imap, "today", sensor)
+    assert result[ATTR_COUNT] == 1
+    assert result[ATTR_TRACKING] == ["1Z2345YY0678901234"]
+
+
+@pytest.mark.asyncio
 async def test_auspost_delivered_subjects(hass, mock_imap):
     """Test Australia Post delivered emails match both shipment and parcel subject lines."""
     shipper = GenericShipper(hass, {})

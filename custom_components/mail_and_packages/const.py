@@ -445,6 +445,7 @@ SENSOR_DATA = {
             "Votre colis UPS a été livré",
             "Paket wurde zugestellt",
             "UPS Zustellbenachrichtigung",
+            "Uw UPS pakket is bezorgd",
         ],
     },
     "ups_delivering": {
@@ -458,6 +459,7 @@ SENSOR_DATA = {
             "Mise à jour UPS : Livraison du colis prévue aujourd'hui",
             "Ihr Paket kommt heute an",
             "UPS Update: Paket ist morgen für die Zustellung terminiert",
+            "UPS-update: pakket is gepland voor bezorging vandaag",
         ],
     },
     "ups_exception": {
