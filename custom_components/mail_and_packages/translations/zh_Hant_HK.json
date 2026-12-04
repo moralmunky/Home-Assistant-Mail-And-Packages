@@ -258,6 +258,13 @@
   "options": {
     "step": {
       "init": {
+        "title": "Mail and Packages Options",
+        "menu_options": {
+          "general_settings": "General settings",
+          "custom_search_rules": "Custom search rules"
+        }
+      },
+      "general_settings": {
         "title": "郵件和包裹（第2步，共2步）",
         "description": "根據您的電郵結構和Home Assistant安裝來完成配置。\n\n有關[郵件和包裹整合](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration)選項的詳情，請查閱GitHub上的[配置、模板和自動化部分](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration)。\n\n如果使用Amazon轉發的電郵，請用逗號分隔每個地址，或輸入(none)以清除此設定。",
         "data": {
@@ -323,7 +330,26 @@
           "forwarding_header": "如果您的轉寄服務在標頭中包含原始寄件者，請在此輸入標頭名稱。這優先於下方的地址清單。輸入「(none)」或留空以改用地址清單。",
           "forwarded_emails": "以逗號分隔的轉寄地址清單，訊息將從這些地址發送。如果使用上方的轉寄標頭，請保留「(none)」。"
         }
+      },
+      "custom_search_rules": {
+        "title": "Custom Search Rules",
+        "description": "Select a sensor to add custom sender email addresses, subject lines, or body search terms. Custom rules are merged with the built-in defaults.",
+        "data": {
+          "sensor": "Sensor"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Custom Search Rules: {sensor_name}",
+        "description": "Add custom rules for **{sensor_name}**. These are merged with the built-in defaults below. Leave all fields empty to revert to defaults.\n\n**Built-in emails:** {default_emails}\n**Built-in subjects:** {default_subjects}\n**Built-in body terms:** {default_body}\n\nSee the [Custom Search Rules wiki]({wiki_url}) for examples.",
+        "data": {
+          "email": "Additional sender email addresses",
+          "subject": "Additional subject lines",
+          "body": "Additional body search terms (supports regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "One or more body patterns is not a valid regular expression."
     }
   }
 }

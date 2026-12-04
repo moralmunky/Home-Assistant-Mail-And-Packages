@@ -258,6 +258,13 @@
   "options": {
     "step": {
       "init": {
+        "title": "Mail and Packages Options",
+        "menu_options": {
+          "general_settings": "General settings",
+          "custom_search_rules": "Custom search rules"
+        }
+      },
+      "general_settings": {
         "title": "Levél és csomagok (2. lépés a 2-ből)",
         "description": "Fejezze be a konfigurációt a következők testreszabásával az e-mail struktúrája és a Home Assistant telepítése alapján.\n\nA [Mail and Packages integráció](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) lehetőségeinek részleteiről a GitHub-on található [konfiguráció, sablonok és automatizálások szekcióban](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) található információkat.\n\nHa Amazon továbbított e-maileket használ, kérjük, válassza el minden címet vesszővel, vagy írja be a (none) opciót, hogy törölje ezt a beállítást.",
         "data": {
@@ -323,7 +330,26 @@
           "forwarding_header": "Ha a továbbítási szolgáltatása tartalmazza az eredeti feladót egy fejlécben, adja meg itt a fejléc nevét. Ez elsőbbséget élvez az alábbi címlistával szemben. Írja be a '(none)' értéket, vagy hagyja üresen a címlista használatához.",
           "forwarded_emails": "Vesszővel elválasztott lista a továbbítási címekről, ahonnan az üzenetek érkeznek. Hagyja '(none)' értéken, ha a fenti továbbítási fejlécet használja."
         }
+      },
+      "custom_search_rules": {
+        "title": "Custom Search Rules",
+        "description": "Select a sensor to add custom sender email addresses, subject lines, or body search terms. Custom rules are merged with the built-in defaults.",
+        "data": {
+          "sensor": "Sensor"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Custom Search Rules: {sensor_name}",
+        "description": "Add custom rules for **{sensor_name}**. These are merged with the built-in defaults below. Leave all fields empty to revert to defaults.\n\n**Built-in emails:** {default_emails}\n**Built-in subjects:** {default_subjects}\n**Built-in body terms:** {default_body}\n\nSee the [Custom Search Rules wiki]({wiki_url}) for examples.",
+        "data": {
+          "email": "Additional sender email addresses",
+          "subject": "Additional subject lines",
+          "body": "Additional body search terms (supports regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "One or more body patterns is not a valid regular expression."
     }
   }
 }

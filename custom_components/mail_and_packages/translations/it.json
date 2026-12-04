@@ -258,6 +258,13 @@
   "options": {
     "step": {
       "init": {
+        "title": "Mail and Packages Options",
+        "menu_options": {
+          "general_settings": "General settings",
+          "custom_search_rules": "Custom search rules"
+        }
+      },
+      "general_settings": {
         "title": "Posta e pacchi (passaggio 2 di 2)",
         "description": "Termina la configurazione personalizzando quanto segue in base alla struttura della tua email e all'installazione di Home Assistant.\n\nPer i dettagli sulle opzioni di [integrazione Mail e Pacchetti](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) consulta la [sezione configurazione, modelli e automazioni](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) su GitHub.\n\nSe utilizzi email inoltrate da Amazon, separa ogni indirizzo con una virgola o inserisci (nessuno) per cancellare questa impostazione.",
         "data": {
@@ -323,7 +330,26 @@
           "forwarding_header": "Se il tuo servizio di inoltro include il mittente originale in un'intestazione, inserisci qui il nome dell'intestazione. Questo ha la precedenza sull'elenco di indirizzi seguente. Inserisci '(none)' o lascia vuoto per usare l'elenco di indirizzi.",
           "forwarded_emails": "Elenco separato da virgole degli indirizzi di inoltro da cui arriveranno i messaggi. Lascia '(none)' se stai usando l'intestazione di inoltro sopra."
         }
+      },
+      "custom_search_rules": {
+        "title": "Custom Search Rules",
+        "description": "Select a sensor to add custom sender email addresses, subject lines, or body search terms. Custom rules are merged with the built-in defaults.",
+        "data": {
+          "sensor": "Sensor"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Custom Search Rules: {sensor_name}",
+        "description": "Add custom rules for **{sensor_name}**. These are merged with the built-in defaults below. Leave all fields empty to revert to defaults.\n\n**Built-in emails:** {default_emails}\n**Built-in subjects:** {default_subjects}\n**Built-in body terms:** {default_body}\n\nSee the [Custom Search Rules wiki]({wiki_url}) for examples.",
+        "data": {
+          "email": "Additional sender email addresses",
+          "subject": "Additional subject lines",
+          "body": "Additional body search terms (supports regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "One or more body patterns is not a valid regular expression."
     }
   }
 }

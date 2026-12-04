@@ -258,6 +258,13 @@
   "options": {
     "step": {
       "init": {
+        "title": "Mail and Packages Options",
+        "menu_options": {
+          "general_settings": "General settings",
+          "custom_search_rules": "Custom search rules"
+        }
+      },
+      "general_settings": {
         "title": "메일 및 패키지 (2/2 단계)",
         "description": "이메일 구조와 Home Assistant 설치에 따라 다음을 사용자 정의하여 구성을 완료하십시오.\n\n[Mail and Packages 통합](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) 옵션에 대한 자세한 내용은 GitHub의 [구성, 템플릿, 자동화 섹션](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration)을 참조하십시오.\n\nAmazon에서 전달된 이메일을 사용하는 경우 각 주소를 쉼표로 구분하거나 이 설정을 지우려면 (none)을 입력하십시오.",
         "data": {
@@ -323,7 +330,26 @@
           "forwarding_header": "전달 서비스가 헤더에 원래 발신자를 포함하는 경우, 여기에 헤더 이름을 입력하세요. 이는 아래 주소 목록보다 우선합니다. 주소 목록을 사용하려면 '(none)'을 입력하거나 비워두세요.",
           "forwarded_emails": "메시지가 도착할 전달 주소의 쉼표로 구분된 목록입니다. 위의 전달 헤더를 사용하는 경우 '(none)'으로 두세요."
         }
+      },
+      "custom_search_rules": {
+        "title": "Custom Search Rules",
+        "description": "Select a sensor to add custom sender email addresses, subject lines, or body search terms. Custom rules are merged with the built-in defaults.",
+        "data": {
+          "sensor": "Sensor"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Custom Search Rules: {sensor_name}",
+        "description": "Add custom rules for **{sensor_name}**. These are merged with the built-in defaults below. Leave all fields empty to revert to defaults.\n\n**Built-in emails:** {default_emails}\n**Built-in subjects:** {default_subjects}\n**Built-in body terms:** {default_body}\n\nSee the [Custom Search Rules wiki]({wiki_url}) for examples.",
+        "data": {
+          "email": "Additional sender email addresses",
+          "subject": "Additional subject lines",
+          "body": "Additional body search terms (supports regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "One or more body patterns is not a valid regular expression."
     }
   }
 }

@@ -59,6 +59,9 @@ from custom_components.mail_and_packages.config_flows.validation import (
     _get_target as gt_va,
 )
 from custom_components.mail_and_packages.const import (
+    ATTR_BODY,
+    ATTR_EMAIL,
+    ATTR_SUBJECT,
     CONF_ALLOW_FORWARDED_EMAILS,
     CONF_AMAZON_CUSTOM_IMG,
     CONF_AMAZON_CUSTOM_IMG_FILE,
@@ -68,6 +71,7 @@ from custom_components.mail_and_packages.const import (
     CONF_AUTH_TYPE,
     CONF_CUSTOM_IMG,
     CONF_CUSTOM_IMG_FILE,
+    CONF_CUSTOM_SEARCH_RULES,
     CONF_EXCHANGE_MODE,
     CONF_FEDEX_CUSTOM_IMG,
     CONF_FEDEX_CUSTOM_IMG_FILE,
@@ -86,6 +90,7 @@ from custom_components.mail_and_packages.const import (
     CONF_WALMART_CUSTOM_IMG,
     CONF_WALMART_CUSTOM_IMG_FILE,
     CONFIG_VER,
+    CUSTOM_SEARCH_RULES_WIKI_URL,
     DOMAIN,
 )
 from custom_components.mail_and_packages.utils.imap import InvalidAuth
@@ -1237,8 +1242,13 @@ async def test_reconfigure(
 
         # Options flow
         options_result = await hass.config_entries.options.async_init(entry.entry_id)
-        assert options_result["type"] is FlowResultType.FORM
+        assert options_result["type"] is FlowResultType.MENU
         assert options_result["step_id"] == "init"
+        options_result = await hass.config_entries.options.async_configure(
+            options_result["flow_id"], {"next_step_id": "general_settings"}
+        )
+        assert options_result["type"] is FlowResultType.FORM
+        assert options_result["step_id"] == "general_settings"
 
         opt_step_3 = step_id_3.replace("reconfig_", "options_")
         opt_step_4 = step_id_4.replace("reconfig_", "options_")
@@ -1405,8 +1415,13 @@ async def test_reconfigure_no_amazon(
 
         # Options flow
         options_result = await hass.config_entries.options.async_init(entry.entry_id)
-        assert options_result["type"] is FlowResultType.FORM
+        assert options_result["type"] is FlowResultType.MENU
         assert options_result["step_id"] == "init"
+        options_result = await hass.config_entries.options.async_configure(
+            options_result["flow_id"], {"next_step_id": "general_settings"}
+        )
+        assert options_result["type"] is FlowResultType.FORM
+        assert options_result["step_id"] == "general_settings"
 
         opt_step_3 = step_id_3.replace("reconfig_", "options_")
 
@@ -1566,8 +1581,13 @@ async def test_reconfigure_with_default_images(
 
         # Options flow
         options_result = await hass.config_entries.options.async_init(entry.entry_id)
-        assert options_result["type"] is FlowResultType.FORM
+        assert options_result["type"] is FlowResultType.MENU
         assert options_result["step_id"] == "init"
+        options_result = await hass.config_entries.options.async_configure(
+            options_result["flow_id"], {"next_step_id": "general_settings"}
+        )
+        assert options_result["type"] is FlowResultType.FORM
+        assert options_result["step_id"] == "general_settings"
 
         opt_step_3 = step_id_3.replace("reconfig_", "options_")
 
@@ -2571,8 +2591,13 @@ async def test_reconfig_amazon_error(
 
     # Options flow
     options_result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert options_result["type"] is FlowResultType.FORM
+    assert options_result["type"] is FlowResultType.MENU
     assert options_result["step_id"] == "init"
+    options_result = await hass.config_entries.options.async_configure(
+        options_result["flow_id"], {"next_step_id": "general_settings"}
+    )
+    assert options_result["type"] is FlowResultType.FORM
+    assert options_result["step_id"] == "general_settings"
 
     result = await hass.config_entries.options.async_configure(
         options_result["flow_id"],
@@ -3657,8 +3682,13 @@ async def test_reconfig_2_schema_validation(hass, integration, mock_imap):
         ),
     ):
         result = await hass.config_entries.options.async_init(entry.entry_id)
-        assert result["type"] is FlowResultType.FORM
+        assert result["type"] is FlowResultType.MENU
         assert result["step_id"] == "init"
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"next_step_id": "general_settings"}
+        )
+        assert result["type"] is FlowResultType.FORM
+        assert result["step_id"] == "general_settings"
 
         # Catch the expected schema validation failure
         with pytest.raises(InvalidData):
@@ -3710,8 +3740,13 @@ async def test_reconfigure_flow_saves_options_directly(
 
     # Options flow
     options_result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert options_result["type"] is FlowResultType.FORM
+    assert options_result["type"] is FlowResultType.MENU
     assert options_result["step_id"] == "init"
+    options_result = await hass.config_entries.options.async_configure(
+        options_result["flow_id"], {"next_step_id": "general_settings"}
+    )
+    assert options_result["type"] is FlowResultType.FORM
+    assert options_result["step_id"] == "general_settings"
 
     result = await hass.config_entries.options.async_configure(
         options_result["flow_id"],
@@ -5170,8 +5205,13 @@ async def test_reconfigure_allow_forwarded_emails(
 
         # Options flow
         options_result = await hass.config_entries.options.async_init(entry.entry_id)
-        assert options_result["type"] is FlowResultType.FORM
+        assert options_result["type"] is FlowResultType.MENU
         assert options_result["step_id"] == "init"
+        options_result = await hass.config_entries.options.async_configure(
+            options_result["flow_id"], {"next_step_id": "general_settings"}
+        )
+        assert options_result["type"] is FlowResultType.FORM
+        assert options_result["step_id"] == "general_settings"
 
         opt_step_3 = step_id_3.replace("reconfig_", "options_")
         opt_step_4 = step_id_4.replace("reconfig_", "options_")
@@ -5745,8 +5785,13 @@ async def test_reconfig_2_validation_error(hass, mock_imap_no_email, integration
     """Test step 2 validiation errors."""
     entry = integration
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["type"] is FlowResultType.FORM
+    assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "init"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "general_settings"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "general_settings"
     with patch(
         "custom_components.mail_and_packages.config_flow._check_ffmpeg",
         return_value=False,
@@ -5763,7 +5808,7 @@ async def test_reconfig_2_validation_error(hass, mock_imap_no_email, integration
         )
 
     assert result["type"] == "form"
-    assert result["step_id"] == "init"
+    assert result["step_id"] == "general_settings"
     assert result["errors"] == {"generate_mp4": "ffmpeg_not_found"}
 
 
@@ -5772,8 +5817,13 @@ async def test_reconfig_3_validation_error(hass, mock_imap_no_email, integration
     """Test step 3 validation errors."""
     entry = integration
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["type"] is FlowResultType.FORM
+    assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "init"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "general_settings"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "general_settings"
 
     with patch(
         "custom_components.mail_and_packages.config_flow._check_ffmpeg",
@@ -5816,8 +5866,13 @@ async def test_reconfig_forwarded_emails_to_reconfig_3(
     """Test transition from reconfig forwarded emails to reconfig 3."""
     entry = integration
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["type"] is FlowResultType.FORM
+    assert result["type"] is FlowResultType.MENU
     assert result["step_id"] == "init"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "general_settings"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "general_settings"
 
     with patch(
         "custom_components.mail_and_packages.config_flow._check_ffmpeg",
@@ -6279,8 +6334,13 @@ async def test_options_flow_edge_cases(
     ):
         # Start options flow
         result = await hass.config_entries.options.async_init(entry.entry_id)
-        assert result["type"] is FlowResultType.FORM
+        assert result["type"] is FlowResultType.MENU
         assert result["step_id"] == "init"
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"next_step_id": "general_settings"}
+        )
+        assert result["type"] is FlowResultType.FORM
+        assert result["step_id"] == "general_settings"
 
         # Submit options_2 with allow_forwarded_emails=True and custom_img=True
         result = await hass.config_entries.options.async_configure(
@@ -6356,7 +6416,13 @@ async def test_options_flow_edge_cases_2(
         ),
     ):
         result = await hass.config_entries.options.async_init(entry.entry_id)
+        assert result["type"] is FlowResultType.MENU
+        assert result["step_id"] == "init"
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"next_step_id": "general_settings"}
+        )
         assert result["type"] is FlowResultType.FORM
+        assert result["step_id"] == "general_settings"
 
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
@@ -6409,7 +6475,13 @@ async def test_options_flow_edge_cases_3(
         ),
     ):
         result = await hass.config_entries.options.async_init(entry.entry_id)
+        assert result["type"] is FlowResultType.MENU
+        assert result["step_id"] == "init"
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"next_step_id": "general_settings"}
+        )
         assert result["type"] is FlowResultType.FORM
+        assert result["step_id"] == "general_settings"
 
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
@@ -6468,8 +6540,13 @@ async def test_options_flow_empty_amazon_fwds(
         await hass.async_block_till_done()
 
         result = await hass.config_entries.options.async_init(entry.entry_id)
-        assert result["type"] is FlowResultType.FORM
+        assert result["type"] is FlowResultType.MENU
         assert result["step_id"] == "init"
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"next_step_id": "general_settings"}
+        )
+        assert result["type"] is FlowResultType.FORM
+        assert result["step_id"] == "general_settings"
 
         # Submit options step 1 with Amazon sensors
         result = await hass.config_entries.options.async_configure(
@@ -6993,8 +7070,13 @@ async def test_options_flow_legacy_entry_missing_verify_ssl(hass: HomeAssistant)
         return_value=["INBOX", "Junk"],
     ) as mock_get_mailboxes:
         result = await hass.config_entries.options.async_init(entry.entry_id)
-        assert result["type"] == FlowResultType.FORM
+        assert result["type"] is FlowResultType.MENU
         assert result["step_id"] == "init"
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"next_step_id": "general_settings"}
+        )
+        assert result["type"] is FlowResultType.FORM
+        assert result["step_id"] == "general_settings"
         mock_get_mailboxes.assert_called_once_with(
             hass,
             {**entry.data, **entry.options},
@@ -7030,8 +7112,13 @@ async def test_options_flow_amazon_fwds_list_default(hass: HomeAssistant):
         return_value=["INBOX"],
     ):
         result = await hass.config_entries.options.async_init(entry.entry_id)
-        assert result["type"] == FlowResultType.FORM
+        assert result["type"] is FlowResultType.MENU
         assert result["step_id"] == "init"
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"next_step_id": "general_settings"}
+        )
+        assert result["type"] is FlowResultType.FORM
+        assert result["step_id"] == "general_settings"
 
         # Submit init step with amazon_packages selected to proceed to options_amazon
         result2 = await hass.config_entries.options.async_configure(
@@ -7282,3 +7369,87 @@ async def test_oauth_reauth_flow(hass):
     result = await flow.async_oauth_create_entry(data={"token": "new_token"})
     assert result["type"] == "abort"
     assert result["reason"] == "reauth_successful"
+
+
+@pytest.mark.asyncio
+async def test_options_flow_custom_search_rules(hass: HomeAssistant):
+    """Test adding, validating, and clearing custom search rules in options flow."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="mail@example.com",
+        data={
+            CONF_HOST: "imap.example.com",
+            CONF_PORT: 993,
+            CONF_USERNAME: "mail@example.com",
+            CONF_PASSWORD: "secret_password",
+        },
+        options={},
+    )
+    entry.add_to_hass(hass)
+
+    # Open options menu and select custom_search_rules
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "init"
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "custom_search_rules"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "custom_search_rules"
+
+    # Pick ups_delivering
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"sensor": "ups_delivering"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "custom_search_rules_edit"
+    assert result["description_placeholders"]["wiki_url"] == (
+        CUSTOM_SEARCH_RULES_WIKI_URL
+    )
+
+    # Invalid regex in body should show error
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            ATTR_EMAIL: [" custom@ups.example \n"],
+            ATTR_SUBJECT: ["Custom Subject"],
+            ATTR_BODY: ["[invalid"],
+        },
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "custom_search_rules_edit"
+    assert result["errors"] == {ATTR_BODY: "invalid_regex"}
+
+    # Valid submission saves cleaned rules
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            ATTR_EMAIL: [" custom@ups.example \r\n"],
+            ATTR_SUBJECT: ["  Custom Subject  "],
+            ATTR_BODY: ["custom\\s+body"],
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_CUSTOM_SEARCH_RULES] == {
+        "ups_delivering": {
+            ATTR_EMAIL: ["custom@ups.example"],
+            ATTR_SUBJECT: ["Custom Subject"],
+            ATTR_BODY: ["custom\\s+body"],
+        }
+    }
+
+    # Re-open and clear rules -> sensor key removed
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "custom_search_rules"}
+    )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"sensor": "ups_delivering"}
+    )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {ATTR_EMAIL: [], ATTR_SUBJECT: [], ATTR_BODY: []},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_CUSTOM_SEARCH_RULES] == {}

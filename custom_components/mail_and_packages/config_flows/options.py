@@ -2,13 +2,24 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from typing import Any
 
+import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_RESOURCES
+from homeassistant.helpers.selector import (
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 
 from custom_components.mail_and_packages.const import (
+    ATTR_BODY,
+    ATTR_EMAIL,
+    ATTR_SUBJECT,
     CONF_ALLOW_FORWARDED_EMAILS,
     CONF_AMAZON_CUSTOM_IMG,
     CONF_AMAZON_CUSTOM_IMG_FILE,
@@ -17,6 +28,7 @@ from custom_components.mail_and_packages.const import (
     CONF_AMAZON_FWDS,
     CONF_CUSTOM_IMG,
     CONF_CUSTOM_IMG_FILE,
+    CONF_CUSTOM_SEARCH_RULES,
     CONF_FEDEX_CUSTOM_IMG,
     CONF_FEDEX_CUSTOM_IMG_FILE,
     CONF_FOLDER,
@@ -32,6 +44,9 @@ from custom_components.mail_and_packages.const import (
     CONF_UPS_CUSTOM_IMG_FILE,
     CONF_WALMART_CUSTOM_IMG,
     CONF_WALMART_CUSTOM_IMG_FILE,
+    CUSTOM_SEARCH_RULES_WIKI_URL,
+    SENSOR_DATA,
+    SENSOR_TYPES,
 )
 from custom_components.mail_and_packages.utils.image import (
     _check_ffmpeg as default_check_ffmpeg,
@@ -59,6 +74,7 @@ OPTIONS_KEYS = {
     CONF_GENERIC_CUSTOM_IMG,
     CONF_POST_DE_CUSTOM_IMG,
     CONF_CUSTOM_IMG_FILE,
+    CONF_CUSTOM_SEARCH_RULES,
     CONF_AMAZON_CUSTOM_IMG_FILE,
     CONF_UPS_CUSTOM_IMG_FILE,
     CONF_WALMART_CUSTOM_IMG_FILE,
@@ -93,14 +109,72 @@ def _get_target(symbol_name: str, fallback_callable: Any) -> Any:
     return fallback_callable
 
 
+def _get_customizable_sensors() -> list[str]:
+    """Return sorted SENSOR_DATA keys eligible for custom search rules."""
+    return sorted(
+        key
+        for key, cfg in SENSOR_DATA.items()
+        if not key.endswith("_tracking")
+        and (cfg.get(ATTR_EMAIL) or cfg.get(ATTR_SUBJECT))
+    )
+
+
+def _validate_body_patterns(patterns: list[str]) -> bool:
+    """Return True if all body regex patterns compile cleanly."""
+    for pattern in patterns:
+        try:
+            re.compile(pattern)
+        except re.error:
+            return False
+    return True
+
+
+def _build_custom_rules_placeholders(sensor_key: str) -> dict[str, str]:
+    """Build description placeholders for custom_search_rules_edit."""
+    base_config = SENSOR_DATA[sensor_key]
+    base_emails = base_config.get(ATTR_EMAIL, [])
+    base_subjects = base_config.get(ATTR_SUBJECT, [])
+    base_body_raw = base_config.get(ATTR_BODY)
+    if isinstance(base_body_raw, str):
+        base_body = [base_body_raw] if base_body_raw else []
+    elif isinstance(base_body_raw, list):
+        base_body = base_body_raw
+    else:
+        base_body = []
+
+    desc = SENSOR_TYPES.get(sensor_key)
+    sensor_name = str(desc.name) if desc and desc.name else sensor_key
+    return {
+        "sensor_name": sensor_name,
+        "default_emails": ", ".join(base_emails) if base_emails else "(none)",
+        "default_subjects": (", ".join(base_subjects) if base_subjects else "(none)"),
+        "default_body": ", ".join(base_body) if base_body else "(none)",
+        "wiki_url": CUSTOM_SEARCH_RULES_WIKI_URL,
+    }
+
+
+def _clean_rule_list(values: Any) -> list[str]:
+    """Strip whitespace and newlines, drop empties, and deduplicate."""
+    if not isinstance(values, list):
+        return []
+    cleaned = [
+        str(v).replace("\r", "").replace("\n", "").strip()
+        for v in values
+        if isinstance(v, str)
+    ]
+    return list(dict.fromkeys(v for v in cleaned if v))
+
+
 class OptionsFlowStepsMixin:
     """Mixin providing steps for the options flow."""
 
     _entry: config_entries.ConfigEntry
     _data: dict[str, Any]
     _errors: dict[str, Any]
+    _selected_sensor: str | None = None
     hass: Any
     async_show_form: Any
+    async_show_menu: Any
     async_create_entry: Any
 
     def _async_save_options(self) -> Any:
@@ -114,7 +188,16 @@ class OptionsFlowStepsMixin:
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
-        """Manage the options."""
+        """Show the options menu."""
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["general_settings", "custom_search_rules"],
+        )
+
+    async def async_step_general_settings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Manage general options."""
         self._errors = {}
         if user_input is not None:
             self._data.update(user_input)
@@ -143,11 +226,124 @@ class OptionsFlowStepsMixin:
             self._data[CONF_AMAZON_FWDS] = "(none)"
 
         return self.async_show_form(
-            step_id="init",
+            step_id="general_settings",
             data_schema=await _get_schema_step_2(
                 self._data, user_input, self._data, self.hass, self._entry
             ),
             errors=self._errors,
+        )
+
+    async def async_step_custom_search_rules(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Select a sensor to customize search rules."""
+        self._errors = {}
+        if user_input is not None:
+            self._selected_sensor = user_input["sensor"]
+            return await self.async_step_custom_search_rules_edit()
+
+        existing_rules = self._data.get(CONF_CUSTOM_SEARCH_RULES, {})
+        if not isinstance(existing_rules, dict):
+            existing_rules = {}
+
+        options: list[SelectOptionDict] = []
+        for sensor_key in _get_customizable_sensors():
+            desc = SENSOR_TYPES.get(sensor_key)
+            label = str(desc.name) if desc and desc.name else sensor_key
+            if sensor_key in existing_rules:
+                label = f"{label} (customized)"
+            options.append(SelectOptionDict(value=sensor_key, label=label))
+
+        schema = vol.Schema(
+            {
+                vol.Required("sensor"): SelectSelector(
+                    SelectSelectorConfig(
+                        options=options,
+                        mode=SelectSelectorMode.DROPDOWN,
+                    )
+                )
+            }
+        )
+        return self.async_show_form(
+            step_id="custom_search_rules",
+            data_schema=schema,
+            errors=self._errors,
+        )
+
+    async def async_step_custom_search_rules_edit(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Edit custom email, subject, and body rules for the selected sensor."""
+        if not self._selected_sensor or self._selected_sensor not in SENSOR_DATA:
+            return await self.async_step_custom_search_rules()
+
+        sensor_key = self._selected_sensor
+        self._errors = {}
+
+        existing_all = self._data.get(CONF_CUSTOM_SEARCH_RULES)
+        existing_all = existing_all if isinstance(existing_all, dict) else {}
+        existing_sensor = existing_all.get(sensor_key)
+        existing_sensor = existing_sensor if isinstance(existing_sensor, dict) else {}
+
+        if user_input is not None:
+            current_emails = _clean_rule_list(user_input.get(ATTR_EMAIL))
+            current_subjects = _clean_rule_list(user_input.get(ATTR_SUBJECT))
+            current_body = _clean_rule_list(user_input.get(ATTR_BODY))
+
+            if not _validate_body_patterns(current_body):
+                self._errors[ATTR_BODY] = "invalid_regex"
+            else:
+                updated_all = dict(existing_all)
+                sensor_rules = {
+                    k: v
+                    for k, v in (
+                        (ATTR_EMAIL, current_emails),
+                        (ATTR_SUBJECT, current_subjects),
+                        (ATTR_BODY, current_body),
+                    )
+                    if v
+                }
+                if sensor_rules:
+                    updated_all[sensor_key] = sensor_rules
+                else:
+                    updated_all.pop(sensor_key, None)
+                self._data[CONF_CUSTOM_SEARCH_RULES] = updated_all
+                return self._async_save_options()
+        else:
+            current_emails = _clean_rule_list(existing_sensor.get(ATTR_EMAIL))
+            current_subjects = _clean_rule_list(existing_sensor.get(ATTR_SUBJECT))
+            current_body = _clean_rule_list(existing_sensor.get(ATTR_BODY))
+
+        schema = vol.Schema(
+            {
+                vol.Optional(ATTR_EMAIL, default=current_emails): SelectSelector(
+                    SelectSelectorConfig(
+                        options=current_emails,
+                        multiple=True,
+                        custom_value=True,
+                    )
+                ),
+                vol.Optional(ATTR_SUBJECT, default=current_subjects): SelectSelector(
+                    SelectSelectorConfig(
+                        options=current_subjects,
+                        multiple=True,
+                        custom_value=True,
+                    )
+                ),
+                vol.Optional(ATTR_BODY, default=current_body): SelectSelector(
+                    SelectSelectorConfig(
+                        options=current_body,
+                        multiple=True,
+                        custom_value=True,
+                    )
+                ),
+            }
+        )
+        return self.async_show_form(
+            step_id="custom_search_rules_edit",
+            data_schema=schema,
+            errors=self._errors,
+            description_placeholders=_build_custom_rules_placeholders(sensor_key),
         )
 
     async def async_step_options_forwarded_emails(
