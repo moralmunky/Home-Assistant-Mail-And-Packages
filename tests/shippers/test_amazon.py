@@ -6,6 +6,7 @@ import os
 import re
 import time
 from contextlib import contextmanager
+from email.header import Header
 from email.message import EmailMessage
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -49,6 +50,7 @@ from custom_components.mail_and_packages.shippers.amazon.search import (
     _extract_amazon_otp_details,
     _extract_window_details,
     _format_window_time,
+    _format_window_time_24h,
 )
 from custom_components.mail_and_packages.utils.amazon import (
     _extract_hub_code,
@@ -327,6 +329,106 @@ async def test_amazon_otp_spanish_subject_and_single_use_phrase(hass):
     searched_subjects = mock_search.call_args.args[3]
     assert "Llega hoy:" in searched_subjects
     assert result == {AMAZON_OTP: 1, AMAZON_OTP_CODE: ["654321"]}
+
+
+def _german_out_for_delivery_email_bytes() -> bytes:
+    """Build an amazon.de out-for-delivery email shaped like a real one.
+
+    The window and an explanatory sentence are in the plain-text part; the
+    code itself only appears in the HTML part, in bold.
+    """
+    message = MIMEMultipart("alternative")
+    message["Subject"] = Header("In Zustellung: „Testartikel“", "utf-8").encode()
+    message["From"] = "shipment-tracking@amazon.de"
+    message["Date"] = "Fri, 06 Nov 2026 10:01:00 +0100"
+    message.attach(
+        MIMEText(
+            "Paket befindet sich in Zustellung!\r\n\r\n"
+            "Zustellung heute 14h - 17h\r\n\r\n"
+            "Bestellnr.\r\n305-1234567-1234567\r\n\r\n"
+            "Aus Sicherheitsgründen muss der Empfänger dieses Einmalpasswort "
+            "dem Fahrer persönlich mitteilen, um das Paket zu erhalten.\r\n",
+            "plain",
+            "utf-8",
+        )
+    )
+    message.attach(
+        MIMEText(
+            "<html><body>"
+            '<span class="rio-text">Zustellung heute 14h - 17h</span>'
+            "<table><tr><td>Dein Einmalpasswort lautet <b>123456</b></td></tr>"
+            "</table></body></html>",
+            "html",
+            "utf-8",
+        )
+    )
+    return message.as_bytes()
+
+
+@pytest.mark.asyncio
+async def test_amazon_otp_german_out_for_delivery(hass):
+    """An amazon.de "In Zustellung" email yields code, date, and window."""
+    shipper = AmazonShipper(hass, {})
+    mock_account = AsyncMock()
+
+    with (
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.get_today",
+            return_value=dt.date(2026, 11, 6),
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_search",
+            new_callable=AsyncMock,
+            return_value=("OK", [b"1"]),
+        ) as mock_search,
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_fetch",
+            new_callable=AsyncMock,
+            return_value=("OK", [bytearray(_german_out_for_delivery_email_bytes())]),
+        ),
+    ):
+        result = await shipper.process(mock_account, "today", AMAZON_OTP)
+
+    searched_subjects = mock_search.call_args.args[3]
+    assert "In Zustellung:" in searched_subjects
+    assert result == {
+        AMAZON_OTP: 1,
+        AMAZON_OTP_CODE: ["123456"],
+        AMAZON_OTP_DELIVERY_WINDOW: ["14h - 17h"],
+        AMAZON_OTP_DELIVERY_WINDOW_START: ["14:00"],
+        AMAZON_OTP_DELIVERY_WINDOW_END: ["17:00"],
+        AMAZON_OTP_ORDER: ["305-1234567-1234567"],
+        AMAZON_OTP_DELIVERY_DATE: ["2026-11-06"],
+    }
+
+
+def test_extract_amazon_otp_code_german_phrase_ignores_explanation():
+    """The German sentence explaining the OTP holds no code; only the phrase counts."""
+    message = MIMEText(
+        "Aus Sicherheitsgründen muss der Empfänger dieses Einmalpasswort dem "
+        "Fahrer persönlich mitteilen.\nDein Einmalpasswort lautet 654321\n",
+        "plain",
+        "utf-8",
+    )
+
+    assert _extract_amazon_otp_code(message, AMAZON_OTP_REGEX) == "654321"
+
+
+def test_format_window_time_24h_variants():
+    """German 24-hour window times format as HH:MM, invalid ones are rejected."""
+    assert _format_window_time_24h("14h") == "14:00"
+    assert _format_window_time_24h("9:30 Uhr") == "09:30"
+    assert _format_window_time_24h("24h") is None
+    assert _format_window_time_24h("14") is None
+
+
+def test_extract_window_details_german_with_minutes():
+    """A German window with minutes and "Uhr" is read as well."""
+    details = {}
+    _extract_window_details("Zustellung heute 9:30 Uhr – 12 Uhr", details)
+    assert details[AMAZON_OTP_DELIVERY_WINDOW] == "9:30 Uhr - 12 Uhr"
+    assert details[AMAZON_OTP_DELIVERY_WINDOW_START] == "09:30"
+    assert details[AMAZON_OTP_DELIVERY_WINDOW_END] == "12:00"
 
 
 def test_format_window_time_variants():
