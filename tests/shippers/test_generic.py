@@ -1,6 +1,7 @@
 """Tests for generic shipper utilities."""
 
 import datetime as dt
+import email.header
 import re
 import threading
 from pathlib import Path
@@ -113,6 +114,58 @@ async def test_ups_delivering_pre_arrival_subjects(hass, mock_imap):
     result_legacy = await shipper.process(mock_imap, "today", "ups_delivering")
     assert result_legacy[ATTR_COUNT] == 1
     assert result_legacy[ATTR_TRACKING] == ["1Z2345YY0678901234"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("sensor", "subject"),
+    [
+        ("ups_delivering", "Ihr Paket kommt heute an"),
+        (
+            "ups_delivering",
+            "UPS Update: Paket ist morgen für die Zustellung terminiert",
+        ),
+        ("ups_delivered", "UPS Update: Paket wurde zugestellt"),
+        (
+            "ups_delivered",
+            "UPS Zustellbenachrichtigung, Kontrollnummer 1Z2345YY0678901234",
+        ),
+        (
+            "ups_exception",
+            "UPS Benachrichtigung bei Ausnahme, Kontrollnummer 1Z2345YY0678901234",
+        ),
+    ],
+)
+async def test_ups_german_subjects(hass, mock_imap, sensor, subject):
+    """Test German UPS notification emails from pkginfo@ups.com are matched."""
+    shipper = GenericShipper(
+        hass,
+        {
+            "image_path": "test/path/ups/",
+            "image_name": "testfilename.jpg",
+        },
+    )
+
+    encoded = email.header.Header(subject, "utf-8").encode()
+    raw_email = (
+        'From: "UPS" <pkginfo@ups.com>\r\n'
+        "To: testuser@fake.email\r\n"
+        f"Subject: {encoded}\r\n"
+        "MIME-Version: 1.0\r\n"
+        "Content-Type: text/plain; charset=UTF-8\r\n\r\n"
+        "Hallo TestUser, Ihr Paket kommt bald.\r\n"
+        "Kontrollnummer: 1Z2345YY0678901234\r\n"
+    )
+    mock_imap.select.return_value = ("OK", [b""])
+    mock_imap.uid.return_value = MagicMock(result="OK", lines=[b"1"])
+    mock_imap.fetch.side_effect = _generate_fetch_side_effect(raw_email)
+
+    with patch(
+        "custom_components.mail_and_packages.shippers.generic.helpers.Path.mkdir"
+    ):
+        result = await shipper.process(mock_imap, "today", sensor)
+    assert result[ATTR_COUNT] == 1
+    assert result[ATTR_TRACKING] == ["1Z2345YY0678901234"]
 
 
 @pytest.mark.asyncio
