@@ -242,7 +242,7 @@
         }
       },
       "general_settings": {
-        "title": "Mail and Packages (Step 2 of 2)",
+        "title": "General settings",
         "description": "Finish the configuration by customizing the following based on your email structure and Home Assistant installation.\n\nIf using Amazon forwarded emails please separate each address with a comma or enter (none) to clear this setting.",
         "data": {
           "folder": "Mail Folder",

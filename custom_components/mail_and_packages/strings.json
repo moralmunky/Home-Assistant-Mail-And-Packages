@@ -253,7 +253,7 @@
           "imap_timeout": "Covers the entire scan — login plus every per-carrier IMAP search — not just connecting. Raise this if large mailboxes time out; lower it to fail faster.",
           "exchange_mode": "Enable compatibility workarounds for Microsoft Exchange/Outlook IMAP servers (avoids nested parentheses in search queries and limits subject batching)."
         },
-        "title": "Mail and Packages Options"
+        "title": "General settings"
       },
       "options_3": {
         "data": {
