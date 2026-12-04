@@ -258,14 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Mail and Packages Options",
+        "title": "Mail and Packages 選項",
         "menu_options": {
-          "general_settings": "General settings",
-          "custom_search_rules": "Custom search rules"
+          "general_settings": "一般設定",
+          "custom_search_rules": "自訂搜尋規則"
         }
       },
       "general_settings": {
-        "title": "General settings",
+        "title": "一般設定",
         "description": "根據您的電郵結構和Home Assistant安裝來完成配置。\n\n有關[郵件和包裹整合](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration)選項的詳情，請查閱GitHub上的[配置、模板和自動化部分](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration)。\n\n如果使用Amazon轉發的電郵，請用逗號分隔每個地址，或輸入(none)以清除此設定。",
         "data": {
           "folder": "郵件文件夾",
@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Custom Images",
+        "title": "自訂圖片",
         "description": "在下方輸入您的自訂無郵件圖像的路徑和檔案名稱。\n\n例如：images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Path to custom image: (i.e.: images/my_custom_no_mail.jpg)",
@@ -332,24 +332,24 @@
         }
       },
       "custom_search_rules": {
-        "title": "Custom Search Rules",
-        "description": "Select a sensor to add custom sender email addresses, subject lines, or body search terms. Custom rules are merged with the built-in defaults.",
+        "title": "自訂搜尋規則",
+        "description": "選擇一個感應器以新增自訂寄件者電郵地址、主旨或內文搜尋字詞。自訂規則會與內建預設值合併。",
         "data": {
-          "sensor": "Sensor"
+          "sensor": "感應器"
         }
       },
       "custom_search_rules_edit": {
-        "title": "Custom Search Rules: {sensor_name}",
-        "description": "Add custom rules for **{sensor_name}**. These are merged with the built-in defaults below. Leave all fields empty to revert to defaults.\n\n**Built-in emails:** {default_emails}\n**Built-in subjects:** {default_subjects}\n**Built-in body terms:** {default_body}\n\nSee the [Custom Search Rules wiki]({wiki_url}) for examples.",
+        "title": "自訂搜尋規則：{sensor_name}",
+        "description": "為 **{sensor_name}** 新增自訂規則。這些規則會與以下預設值合併。將所有欄位留空即可還原為預設值。\n\n**預設電郵：** {default_emails}\n**預設主旨：** {default_subjects}\n**預設內文字詞：** {default_body}\n\n請參閱[自訂搜尋規則 Wiki]({wiki_url}) 以查看範例。",
         "data": {
-          "email": "Additional sender email addresses",
-          "subject": "Additional subject lines",
-          "body": "Additional body search terms (supports regex)"
+          "email": "額外的寄件者電郵地址",
+          "subject": "額外的主旨",
+          "body": "額外的內文搜尋字詞（支援正則表達式）"
         }
       }
     },
     "error": {
-      "invalid_regex": "One or more body patterns is not a valid regular expression."
+      "invalid_regex": "一個或多個內文模式不是有效的正則表達式。"
     }
   }
 }

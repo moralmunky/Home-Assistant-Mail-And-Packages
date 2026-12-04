@@ -258,14 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Mail and Packages Options",
+        "title": "Opções de Mail and Packages",
         "menu_options": {
-          "general_settings": "General settings",
-          "custom_search_rules": "Custom search rules"
+          "general_settings": "Definições gerais",
+          "custom_search_rules": "Regras de pesquisa personalizadas"
         }
       },
       "general_settings": {
-        "title": "General settings",
+        "title": "Definições gerais",
         "description": "Conclua a configuração personalizando o seguinte com base na estrutura do seu email e na instalação do Home Assistant.\n\nPara detalhes sobre as opções de [integração de Correio e Pacotes](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration), consulte a [seção de configuração, modelos e automações](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) no GitHub.\n\nSe estiver usando emails encaminhados da Amazon, separe cada endereço com uma vírgula ou insira (nenhum) para limpar essa configuração.",
         "data": {
           "folder": "Pasta de Correio",
@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Custom Images",
+        "title": "Imagens personalizadas",
         "description": "Insira o caminho e o nome do arquivo para a sua imagem personalizada de sem correio abaixo.\n\nExemplo: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Caminho para imagem personalizada: (ex.: images/my_custom_no_mail.jpg)",
@@ -332,24 +332,24 @@
         }
       },
       "custom_search_rules": {
-        "title": "Custom Search Rules",
-        "description": "Select a sensor to add custom sender email addresses, subject lines, or body search terms. Custom rules are merged with the built-in defaults.",
+        "title": "Regras de pesquisa personalizadas",
+        "description": "Selecione um sensor para adicionar endereços de e-mail do remetente, assuntos ou termos de pesquisa no corpo personalizados. As regras personalizadas são combinadas com as predefinições.",
         "data": {
           "sensor": "Sensor"
         }
       },
       "custom_search_rules_edit": {
-        "title": "Custom Search Rules: {sensor_name}",
-        "description": "Add custom rules for **{sensor_name}**. These are merged with the built-in defaults below. Leave all fields empty to revert to defaults.\n\n**Built-in emails:** {default_emails}\n**Built-in subjects:** {default_subjects}\n**Built-in body terms:** {default_body}\n\nSee the [Custom Search Rules wiki]({wiki_url}) for examples.",
+        "title": "Regras de pesquisa personalizadas: {sensor_name}",
+        "description": "Adicione regras personalizadas para **{sensor_name}**. Estas são combinadas com as predefinições abaixo. Deixe todos os campos vazios para repor as predefinições.\n\n**E-mails predefinidos:** {default_emails}\n**Assuntos predefinidos:** {default_subjects}\n**Termos do corpo predefinidos:** {default_body}\n\nConsulte a [wiki de regras de pesquisa personalizadas]({wiki_url}) para exemplos.",
         "data": {
-          "email": "Additional sender email addresses",
-          "subject": "Additional subject lines",
-          "body": "Additional body search terms (supports regex)"
+          "email": "Endereços de e-mail do remetente adicionais",
+          "subject": "Assuntos adicionais",
+          "body": "Termos de pesquisa no corpo adicionais (suporta regex)"
         }
       }
     },
     "error": {
-      "invalid_regex": "One or more body patterns is not a valid regular expression."
+      "invalid_regex": "Um ou mais padrões do corpo não são uma expressão regular válida."
     }
   }
 }

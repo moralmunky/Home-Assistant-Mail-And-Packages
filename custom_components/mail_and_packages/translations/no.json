@@ -258,14 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Mail and Packages Options",
+        "title": "Mail and Packages-alternativer",
         "menu_options": {
-          "general_settings": "General settings",
-          "custom_search_rules": "Custom search rules"
+          "general_settings": "Generelle innstillinger",
+          "custom_search_rules": "Egendefinerte søkeregler"
         }
       },
       "general_settings": {
-        "title": "General settings",
+        "title": "Generelle innstillinger",
         "description": "Fullfør konfigurasjonen ved å tilpasse følgende basert på din e-poststruktur og Home Assistant-installasjon.\n\nFor detaljer om [Mail and Packages-integrasjonen](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) alternativene, se gjennom [konfigurasjon, maler og automatiseringsseksjonen](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) på GitHub.\n\nHvis du bruker Amazon videresendte e-poster, vennligst skill hver adresse med et komma eller skriv inn (ingen) for å tømme denne innstillingen.",
         "data": {
           "folder": "E-postmappe",
@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Custom Images",
+        "title": "Egendefinerte bilder",
         "description": "Skriv inn stien og filnavnet til ditt tilpassede ingen post-bilde nedenfor.\n\nEksempel: bilder/tilpasset_ingenpost.gif",
         "data": {
           "custom_img_file": "Sti til tilpasset bilde: (dvs.: images/my_custom_no_mail.jpg)",
@@ -332,24 +332,24 @@
         }
       },
       "custom_search_rules": {
-        "title": "Custom Search Rules",
-        "description": "Select a sensor to add custom sender email addresses, subject lines, or body search terms. Custom rules are merged with the built-in defaults.",
+        "title": "Egendefinerte søkeregler",
+        "description": "Velg en sensor for å legge til egendefinerte avsenderadresser, emnelinjer eller søkeord i brødteksten. Egendefinerte regler slås sammen med de innebygde standardverdiene.",
         "data": {
           "sensor": "Sensor"
         }
       },
       "custom_search_rules_edit": {
-        "title": "Custom Search Rules: {sensor_name}",
-        "description": "Add custom rules for **{sensor_name}**. These are merged with the built-in defaults below. Leave all fields empty to revert to defaults.\n\n**Built-in emails:** {default_emails}\n**Built-in subjects:** {default_subjects}\n**Built-in body terms:** {default_body}\n\nSee the [Custom Search Rules wiki]({wiki_url}) for examples.",
+        "title": "Egendefinerte søkeregler: {sensor_name}",
+        "description": "Legg til egendefinerte regler for **{sensor_name}**. Disse slås sammen med standardverdiene nedenfor. La alle feltene stå tomme for å tilbakestille til standard.\n\n**Standard e-poster:** {default_emails}\n**Standard emner:** {default_subjects}\n**Standard søkeord i brødtekst:** {default_body}\n\nSe [wikien for egendefinerte søkeregler]({wiki_url}) for eksempler.",
         "data": {
-          "email": "Additional sender email addresses",
-          "subject": "Additional subject lines",
-          "body": "Additional body search terms (supports regex)"
+          "email": "Ekstra avsenderadresser",
+          "subject": "Ekstra emnelinjer",
+          "body": "Ekstra søkeord i brødtekst (støtter regex)"
         }
       }
     },
     "error": {
-      "invalid_regex": "One or more body patterns is not a valid regular expression."
+      "invalid_regex": "Ett eller flere mønstre i brødteksten er ikke et gyldig regulært uttrykk."
     }
   }
 }

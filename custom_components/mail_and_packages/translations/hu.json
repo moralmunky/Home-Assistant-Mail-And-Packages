@@ -258,14 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Mail and Packages Options",
+        "title": "Mail and Packages beállítások",
         "menu_options": {
-          "general_settings": "General settings",
-          "custom_search_rules": "Custom search rules"
+          "general_settings": "Általános beállítások",
+          "custom_search_rules": "Egyéni keresési szabályok"
         }
       },
       "general_settings": {
-        "title": "General settings",
+        "title": "Általános beállítások",
         "description": "Fejezze be a konfigurációt a következők testreszabásával az e-mail struktúrája és a Home Assistant telepítése alapján.\n\nA [Mail and Packages integráció](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) lehetőségeinek részleteiről a GitHub-on található [konfiguráció, sablonok és automatizálások szekcióban](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) található információkat.\n\nHa Amazon továbbított e-maileket használ, kérjük, válassza el minden címet vesszővel, vagy írja be a (none) opciót, hogy törölje ezt a beállítást.",
         "data": {
           "folder": "Mail mappa",
@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Custom Images",
+        "title": "Egyéni képek",
         "description": "Adja meg az egyéni \"nincs levél\" kép útvonalát és fájlnevét alább.\n\nPélda: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Egyéni kép elérési útja: (pl.: images/my_custom_no_mail.jpg)",
@@ -332,24 +332,24 @@
         }
       },
       "custom_search_rules": {
-        "title": "Custom Search Rules",
-        "description": "Select a sensor to add custom sender email addresses, subject lines, or body search terms. Custom rules are merged with the built-in defaults.",
+        "title": "Egyéni keresési szabályok",
+        "description": "Válasszon ki egy szenzort egyéni feladói e-mail címek, tárgysorok vagy szövegtörzs-keresési kifejezések hozzáadásához. Az egyéni szabályok egyesülnek a beépített alapértelmezésekkel.",
         "data": {
-          "sensor": "Sensor"
+          "sensor": "Szenzor"
         }
       },
       "custom_search_rules_edit": {
-        "title": "Custom Search Rules: {sensor_name}",
-        "description": "Add custom rules for **{sensor_name}**. These are merged with the built-in defaults below. Leave all fields empty to revert to defaults.\n\n**Built-in emails:** {default_emails}\n**Built-in subjects:** {default_subjects}\n**Built-in body terms:** {default_body}\n\nSee the [Custom Search Rules wiki]({wiki_url}) for examples.",
+        "title": "Egyéni keresési szabályok: {sensor_name}",
+        "description": "Adjon hozzá egyéni szabályokat a(z) **{sensor_name}** szenzorhoz. Ezek egyesülnek az alábbi alapértelmezésekkel. Hagyja üresen az összes mezőt az alapértelmezések visszaállításához.\n\n**Alapértelmezett e-mailek:** {default_emails}\n**Alapértelmezett tárgyak:** {default_subjects}\n**Alapértelmezett szövegtörzs-kifejezések:** {default_body}\n\nPéldákért lásd az [Egyéni keresési szabályok wikit]({wiki_url}).",
         "data": {
-          "email": "Additional sender email addresses",
-          "subject": "Additional subject lines",
-          "body": "Additional body search terms (supports regex)"
+          "email": "További feladói e-mail címek",
+          "subject": "További tárgysorok",
+          "body": "További szövegtörzs-keresési kifejezések (regex támogatott)"
         }
       }
     },
     "error": {
-      "invalid_regex": "One or more body patterns is not a valid regular expression."
+      "invalid_regex": "Egy vagy több szövegtörzs-minta nem érvényes reguláris kifejezés."
     }
   }
 }

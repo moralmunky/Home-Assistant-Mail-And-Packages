@@ -258,14 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Mail and Packages Options",
+        "title": "Opcions de Mail and Packages",
         "menu_options": {
-          "general_settings": "General settings",
-          "custom_search_rules": "Custom search rules"
+          "general_settings": "Configuració general",
+          "custom_search_rules": "Regles de cerca personalitzades"
         }
       },
       "general_settings": {
-        "title": "General settings",
+        "title": "Configuració general",
         "description": "Acabeu la configuració personalitzant el següent en funció de l'estructura del vostre correu electrònic i de la instal·lació de Home Assistant.\n\nPer obtenir més detalls sobre les opcions d'[integració de correu i paquets](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration), consulteu la [secció de configuració, plantilles i automatitzacions](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) a GitHub.\n\nSi utilitzeu correus electrònics reenviats d'Amazon, separeu cada adreça amb una coma o introduïu (none) per esborrar aquesta configuració.",
         "data": {
           "folder": "Carpeta de correu",
@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Custom Images",
+        "title": "Imatges personalitzades",
         "description": "Introduïu el camí i el nom del fitxer de la vostra imatge personalitzada de no correu a continuació.\n\nExemple: imatges/custom_nomail.gif",
         "data": {
           "custom_img_file": "Camí a la imatge personalitzada: (p. ex.: imatges/my_custom_no_mail.jpg)",
@@ -332,24 +332,24 @@
         }
       },
       "custom_search_rules": {
-        "title": "Custom Search Rules",
-        "description": "Select a sensor to add custom sender email addresses, subject lines, or body search terms. Custom rules are merged with the built-in defaults.",
+        "title": "Regles de cerca personalitzades",
+        "description": "Seleccioneu un sensor per afegir adreces de correu del remitent, assumptes o termes de cerca del cos personalitzats. Les regles personalitzades es combinen amb els valors predeterminats.",
         "data": {
           "sensor": "Sensor"
         }
       },
       "custom_search_rules_edit": {
-        "title": "Custom Search Rules: {sensor_name}",
-        "description": "Add custom rules for **{sensor_name}**. These are merged with the built-in defaults below. Leave all fields empty to revert to defaults.\n\n**Built-in emails:** {default_emails}\n**Built-in subjects:** {default_subjects}\n**Built-in body terms:** {default_body}\n\nSee the [Custom Search Rules wiki]({wiki_url}) for examples.",
+        "title": "Regles de cerca personalitzades: {sensor_name}",
+        "description": "Afegiu regles personalitzades per a **{sensor_name}**. Es combinen amb els valors predeterminats següents. Deixeu tots els camps buits per tornar als valors predeterminats.\n\n**Correus predeterminats:** {default_emails}\n**Assumptes predeterminats:** {default_subjects}\n**Termes del cos predeterminats:** {default_body}\n\nConsulteu la [wiki de regles de cerca personalitzades]({wiki_url}) per veure exemples.",
         "data": {
-          "email": "Additional sender email addresses",
-          "subject": "Additional subject lines",
-          "body": "Additional body search terms (supports regex)"
+          "email": "Adreces de correu del remitent addicionals",
+          "subject": "Assumptes addicionals",
+          "body": "Termes de cerca del cos addicionals (admet regex)"
         }
       }
     },
     "error": {
-      "invalid_regex": "One or more body patterns is not a valid regular expression."
+      "invalid_regex": "Un o més patrons del cos no són una expressió regular vàlida."
     }
   }
 }

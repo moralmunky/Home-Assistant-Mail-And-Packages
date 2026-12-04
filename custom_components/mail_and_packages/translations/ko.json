@@ -258,14 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Mail and Packages Options",
+        "title": "Mail and Packages 옵션",
         "menu_options": {
-          "general_settings": "General settings",
-          "custom_search_rules": "Custom search rules"
+          "general_settings": "일반 설정",
+          "custom_search_rules": "사용자 지정 검색 규칙"
         }
       },
       "general_settings": {
-        "title": "General settings",
+        "title": "일반 설정",
         "description": "이메일 구조와 Home Assistant 설치에 따라 다음을 사용자 정의하여 구성을 완료하십시오.\n\n[Mail and Packages 통합](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) 옵션에 대한 자세한 내용은 GitHub의 [구성, 템플릿, 자동화 섹션](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration)을 참조하십시오.\n\nAmazon에서 전달된 이메일을 사용하는 경우 각 주소를 쉼표로 구분하거나 이 설정을 지우려면 (none)을 입력하십시오.",
         "data": {
           "folder": "메일 폴더",
@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Custom Images",
+        "title": "사용자 지정 이미지",
         "description": "아래에 사용자 정의 '메일 없음' 이미지의 경로와 파일 이름을 입력하세요.\n\n예시: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "사용자 정의 이미지 경로: (예: images/my_custom_no_mail.jpg)",
@@ -332,24 +332,24 @@
         }
       },
       "custom_search_rules": {
-        "title": "Custom Search Rules",
-        "description": "Select a sensor to add custom sender email addresses, subject lines, or body search terms. Custom rules are merged with the built-in defaults.",
+        "title": "사용자 지정 검색 규칙",
+        "description": "사용자 지정 발신자 이메일 주소, 제목 또는 본문 검색어를 추가할 센서를 선택하세요. 사용자 지정 규칙은 기본값과 병합됩니다.",
         "data": {
-          "sensor": "Sensor"
+          "sensor": "센서"
         }
       },
       "custom_search_rules_edit": {
-        "title": "Custom Search Rules: {sensor_name}",
-        "description": "Add custom rules for **{sensor_name}**. These are merged with the built-in defaults below. Leave all fields empty to revert to defaults.\n\n**Built-in emails:** {default_emails}\n**Built-in subjects:** {default_subjects}\n**Built-in body terms:** {default_body}\n\nSee the [Custom Search Rules wiki]({wiki_url}) for examples.",
+        "title": "사용자 지정 검색 규칙: {sensor_name}",
+        "description": "**{sensor_name}**에 대한 사용자 지정 규칙을 추가하세요. 아래 기본값과 병합됩니다. 모든 필드를 비워 두면 기본값으로 되돌아갑니다.\n\n**기본 이메일:** {default_emails}\n**기본 제목:** {default_subjects}\n**기본 본문 검색어:** {default_body}\n\n예제는 [사용자 지정 검색 규칙 위키]({wiki_url})를 참조하세요.",
         "data": {
-          "email": "Additional sender email addresses",
-          "subject": "Additional subject lines",
-          "body": "Additional body search terms (supports regex)"
+          "email": "추가 발신자 이메일 주소",
+          "subject": "추가 제목",
+          "body": "추가 본문 검색어 (정규식 지원)"
         }
       }
     },
     "error": {
-      "invalid_regex": "One or more body patterns is not a valid regular expression."
+      "invalid_regex": "하나 이상의 본문 패턴이 올바른 정규 표현식이 아닙니다."
     }
   }
 }

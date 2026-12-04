@@ -258,14 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Mail and Packages Options",
+        "title": "Mail and Packages Opties",
         "menu_options": {
-          "general_settings": "General settings",
-          "custom_search_rules": "Custom search rules"
+          "general_settings": "Algemene instellingen",
+          "custom_search_rules": "Aangepaste zoekregels"
         }
       },
       "general_settings": {
-        "title": "General settings",
+        "title": "Algemene instellingen",
         "description": "Rond de configuratie af door het volgende aan te passen op basis van uw e-mailstructuur en Home Assistant-installatie.\n\nVoor details over de [Mail en Packages integratie](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) opties, bekijk de [configuratie, sjablonen en automatiseringen sectie](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) op GitHub.\n\nAls u doorgestuurde e-mails van Amazon gebruikt, scheid dan elk adres met een komma of voer (geen) in om deze instelling te wissen.",
         "data": {
           "folder": "E-mailmap",
@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Custom Images",
+        "title": "Aangepaste afbeeldingen",
         "description": "Voer hieronder het pad en de bestandsnaam in voor uw aangepaste afbeelding voor geen mail.\n\nVoorbeeld: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Pad naar aangepaste afbeelding: (bijv.: images/my_custom_no_mail.jpg)",
@@ -332,24 +332,24 @@
         }
       },
       "custom_search_rules": {
-        "title": "Custom Search Rules",
-        "description": "Select a sensor to add custom sender email addresses, subject lines, or body search terms. Custom rules are merged with the built-in defaults.",
+        "title": "Aangepaste zoekregels",
+        "description": "Selecteer een sensor om aangepaste afzenderadressen, onderwerpregels of zoektermen voor de berichttekst toe te voegen. Aangepaste regels worden samengevoegd met de ingebouwde standaardwaarden.",
         "data": {
           "sensor": "Sensor"
         }
       },
       "custom_search_rules_edit": {
-        "title": "Custom Search Rules: {sensor_name}",
-        "description": "Add custom rules for **{sensor_name}**. These are merged with the built-in defaults below. Leave all fields empty to revert to defaults.\n\n**Built-in emails:** {default_emails}\n**Built-in subjects:** {default_subjects}\n**Built-in body terms:** {default_body}\n\nSee the [Custom Search Rules wiki]({wiki_url}) for examples.",
+        "title": "Aangepaste zoekregels: {sensor_name}",
+        "description": "Voeg aangepaste regels toe voor **{sensor_name}**. Deze worden samengevoegd met de onderstaande standaardwaarden. Laat alle velden leeg om terug te keren naar de standaardwaarden.\n\n**Standaard e-mails:** {default_emails}\n**Standaard onderwerpen:** {default_subjects}\n**Standaard teksttermen:** {default_body}\n\nZie de [wiki voor aangepaste zoekregels]({wiki_url}) voor voorbeelden.",
         "data": {
-          "email": "Additional sender email addresses",
-          "subject": "Additional subject lines",
-          "body": "Additional body search terms (supports regex)"
+          "email": "Extra e-mailadressen van afzenders",
+          "subject": "Extra onderwerpregels",
+          "body": "Extra zoektermen in berichttekst (ondersteunt regex)"
         }
       }
     },
     "error": {
-      "invalid_regex": "One or more body patterns is not a valid regular expression."
+      "invalid_regex": "Een of meer patronen voor de berichttekst zijn geen geldige reguliere expressie."
     }
   }
 }
