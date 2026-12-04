@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Почта и посылки (Шаг 3 из 3)",
+        "title": "Custom Images",
         "description": "Введите путь и имя файла к вашему пользовательскому изображению без почты ниже.\n\nПример: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Путь к пользовательскому изображению: (например: images/my_custom_no_mail.jpg)",

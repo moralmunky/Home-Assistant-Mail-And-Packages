@@ -243,7 +243,7 @@
         }
       },
       "options_3": {
-        "title": "Mail and Packages (Step 3 of 3)",
+        "title": "Custom Images",
         "description": "Enter the path and file name to your custom no delivery images below.\n\nExample: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Path to custom USPS image: (i.e.: images/my_custom_no_mail.jpg)",

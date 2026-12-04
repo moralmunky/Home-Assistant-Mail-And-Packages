@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Correo y paquetes (Paso 3 de 3)",
+        "title": "Custom Images",
         "description": "Ingrese la ruta y el nombre del archivo de su imagen personalizada de no correo a continuación.\n\nEjemplo: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Ruta a la imagen personalizada: (es decir: images/my_custom_no_mail.jpg)",

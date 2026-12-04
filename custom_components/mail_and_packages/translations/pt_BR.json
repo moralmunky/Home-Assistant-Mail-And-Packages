@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Correio e Pacotes (Etapa 3 de 3)",
+        "title": "Custom Images",
         "description": "Insira o caminho e o nome do arquivo para a sua imagem personalizada de sem correio abaixo.\n\nExemplo: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Caminho para imagem personalizada: (ex.: images/my_custom_no_mail.jpg)",

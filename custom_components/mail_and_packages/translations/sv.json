@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Post och paket (Steg 3 av 3)",
+        "title": "Custom Images",
         "description": "Ange sökvägen och filnamnet till din anpassade ingen post-bild nedan.\n\nExempel: bilder/anpassad_nomail.gif",
         "data": {
           "custom_img_file": "Sökväg till anpassad bild: (t.ex.: bilder/min_anpassade_ingen_mail.jpg)",

@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Levelek és csomagok (3. lépés a 3-ból)",
+        "title": "Custom Images",
         "description": "Adja meg az egyéni \"nincs levél\" kép útvonalát és fájlnevét alább.\n\nPélda: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Egyéni kép elérési útja: (pl.: images/my_custom_no_mail.jpg)",

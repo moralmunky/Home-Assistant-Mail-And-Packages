@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Correu i paquets (Pas 3 de 3)",
+        "title": "Custom Images",
         "description": "Introduïu el camí i el nom del fitxer de la vostra imatge personalitzada de no correu a continuació.\n\nExemple: imatges/custom_nomail.gif",
         "data": {
           "custom_img_file": "Camí a la imatge personalitzada: (p. ex.: imatges/my_custom_no_mail.jpg)",

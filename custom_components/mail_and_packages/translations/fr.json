@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Courrier et colis (Étape 3 sur 3)",
+        "title": "Custom Images",
         "description": "Entrez le chemin et le nom de fichier de votre image personnalisée de non-réception de courrier ci-dessous.\n\nExemple : images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Chemin vers l'image personnalisée : (par exemple : images/my_custom_no_mail.jpg)",

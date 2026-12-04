@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Posti ja paketit (vaihe 3/3)",
+        "title": "Custom Images",
         "description": "Syötä alla olevaan kenttään polku ja tiedostonimi mukautetulle ei-postia -kuvallesi.\n\nEsimerkki: kuvat/mukautettu_eipostia.gif",
         "data": {
           "custom_img_file": "Polku mukautettuun kuvaan: (esim.: images/my_custom_no_mail.jpg)",

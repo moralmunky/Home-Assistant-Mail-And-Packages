@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Mail en Pakketten (Stap 3 van 3)",
+        "title": "Custom Images",
         "description": "Voer hieronder het pad en de bestandsnaam in voor uw aangepaste afbeelding voor geen mail.\n\nVoorbeeld: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Pad naar aangepaste afbeelding: (bijv.: images/my_custom_no_mail.jpg)",

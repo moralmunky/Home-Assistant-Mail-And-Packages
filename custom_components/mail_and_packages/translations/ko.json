@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "우편 및 패키지 (3단계 중 3단계)",
+        "title": "Custom Images",
         "description": "아래에 사용자 정의 '메일 없음' 이미지의 경로와 파일 이름을 입력하세요.\n\n예시: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "사용자 정의 이미지 경로: (예: images/my_custom_no_mail.jpg)",

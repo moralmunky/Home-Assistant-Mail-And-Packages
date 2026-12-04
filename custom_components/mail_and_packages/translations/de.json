@@ -298,7 +298,7 @@
         }
       },
       "options_3": {
-        "title": "Post und Pakete (Schritt 3 von 3)",
+        "title": "Custom Images",
         "description": "Geben Sie unten den Pfad und den Dateinamen zu Ihrem benutzerdefinierten Keine-Mail-Bild ein.\n\nBeispiel: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Pfad zum benutzerdefinierten Bild: (z.B.: images/my_custom_no_mail.jpg)",

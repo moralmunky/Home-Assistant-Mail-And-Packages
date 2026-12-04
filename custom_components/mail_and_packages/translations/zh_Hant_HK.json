@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "郵件和包裹（第3步，共3步）",
+        "title": "Custom Images",
         "description": "在下方輸入您的自訂無郵件圖像的路徑和檔案名稱。\n\n例如：images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Path to custom image: (i.e.: images/my_custom_no_mail.jpg)",

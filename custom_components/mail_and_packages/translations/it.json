@@ -293,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Posta e Pacchetti (Passaggio 3 di 3)",
+        "title": "Custom Images",
         "description": "Inserisci il percorso e il nome del file per la tua immagine personalizzata di nessuna mail qui sotto.\n\nEsempio: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Percorso per l'immagine personalizzata: (ad es.: images/my_custom_no_mail.jpg)",
