@@ -436,6 +436,7 @@ SENSOR_DATA = {
             "Your UPS Parcels were delivered",
             "Votre colis UPS a été livré",
             "Paket wurde zugestellt",
+            "UPS Zustellbenachrichtigung",
         ],
     },
     "ups_delivering": {
@@ -447,11 +448,16 @@ SENSOR_DATA = {
             "UPS Update: Parcel Scheduled for Delivery Today",
             "Mise à jour UPS : Livraison du colis prévue demain",
             "Mise à jour UPS : Livraison du colis prévue aujourd'hui",
+            "Ihr Paket kommt heute an",
+            "UPS Update: Paket ist morgen für die Zustellung terminiert",
         ],
     },
     "ups_exception": {
-        "email": ["mcinfo@ups.com"],
-        "subject": ["UPS Update: New Scheduled Delivery Date"],
+        "email": ["mcinfo@ups.com", "pkginfo@ups.com"],
+        "subject": [
+            "UPS Update: New Scheduled Delivery Date",
+            "UPS Benachrichtigung bei Ausnahme",
+        ],
     },
     "ups_packages": {},
     "ups_tracking": {"pattern": ["1Z?[0-9A-Z]{16}"]},
