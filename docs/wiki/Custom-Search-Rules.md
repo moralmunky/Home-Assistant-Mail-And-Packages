@@ -16,18 +16,18 @@ If your carrier sends delivery notifications in a language, format, or from a se
 2. Click the **Configure** (gear) icon on your entry.
 3. Choose **Custom search rules** from the menu:
 
-   ![Mail and Packages Options menu](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/raw/master/docs/custom_search_rules_menu.png)
+   ![Mail and Packages Options menu](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/raw/dev/docs/custom_search_rules_menu.png)
 
 4. Select the **Sensor** you want to customize (sensors that already have custom rules are labeled `(customized)`) and click **Submit**:
 
-   ![Custom Search Rules sensor selector](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/raw/master/docs/custom_search_rules_sensor.png)
+   ![Custom Search Rules sensor selector](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/raw/dev/docs/custom_search_rules_sensor.png)
 
 5. On the next screen, review the sensor's built-in defaults shown at the top, then click **+ Add** under any field you want to extend:
    - **Additional sender email addresses** — e.g. `notifications@carrier.example`
    - **Additional subject lines** — e.g. `UPS-update: pakket is gepland voor bezorging vandaag`
    - **Additional body search terms (supports regex)** — e.g. `out for delivery` or `delivered\s+today`
 
-   ![Custom Search Rules editor](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/raw/master/docs/custom_search_rules_edit.png)
+   ![Custom Search Rules editor](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/raw/dev/docs/custom_search_rules_edit.png)
 
 6. Click **Submit** to save your changes.
 
