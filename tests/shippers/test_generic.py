@@ -267,6 +267,37 @@ async def test_generic_custom_search_rules_merge_and_no_mutation(hass, mock_imap
     assert result[ATTR_TRACKING] == ["1Z2345YY0678901234"]
 
 
+def test_generic_custom_search_rules_edge_cases(hass):
+    """Test _get_merged_sensor_config handles non-dict overrides and str/list base bodies."""
+    shipper_bad = GenericShipper(
+        hass, {CONF_CUSTOM_SEARCH_RULES: {"ups_delivering": "invalid"}}
+    )
+    assert (
+        shipper_bad._get_merged_sensor_config(
+            "ups_delivering", SENSOR_DATA["ups_delivering"]
+        )
+        is SENSOR_DATA["ups_delivering"]
+    )
+
+    shipper = GenericShipper(
+        hass,
+        {
+            CONF_CUSTOM_SEARCH_RULES: {
+                "test_sensor": {ATTR_BODY: ["extra_body"]},
+            }
+        },
+    )
+    merged_str = shipper._get_merged_sensor_config(
+        "test_sensor", {ATTR_BODY: "base_str"}
+    )
+    assert merged_str[ATTR_BODY] == ["base_str", "extra_body"]
+
+    merged_list = shipper._get_merged_sensor_config(
+        "test_sensor", {ATTR_BODY: ["base_list"]}
+    )
+    assert merged_list[ATTR_BODY] == ["base_list", "extra_body"]
+
+
 @pytest.mark.asyncio
 async def test_auspost_delivered_subjects(hass, mock_imap):
     """Test Australia Post delivered emails match both shipment and parcel subject lines."""

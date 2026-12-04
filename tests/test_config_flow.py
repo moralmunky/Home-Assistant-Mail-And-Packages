@@ -44,6 +44,9 @@ from custom_components.mail_and_packages.config_flows.mailbox import (
     _validate_oauth_login,
 )
 from custom_components.mail_and_packages.config_flows.options import (
+    _build_custom_rules_placeholders,
+)
+from custom_components.mail_and_packages.config_flows.options import (
     _get_target as gt_op,
 )
 from custom_components.mail_and_packages.config_flows.schemas import (
@@ -92,6 +95,7 @@ from custom_components.mail_and_packages.const import (
     CONFIG_VER,
     CUSTOM_SEARCH_RULES_WIKI_URL,
     DOMAIN,
+    SENSOR_DATA,
 )
 from custom_components.mail_and_packages.utils.imap import InvalidAuth
 from tests.const import (
@@ -7453,3 +7457,52 @@ async def test_options_flow_custom_search_rules(hass: HomeAssistant):
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"][CONF_CUSTOM_SEARCH_RULES] == {}
+
+
+@pytest.mark.asyncio
+async def test_options_flow_custom_search_rules_edge_cases(hass: HomeAssistant):
+    """Test edge cases in custom search rules options flow."""
+    # Non-dict existing custom_search_rules is handled safely
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="mail@example.com",
+        data={
+            CONF_HOST: "imap.example.com",
+            CONF_PORT: 993,
+            CONF_USERNAME: "mail@example.com",
+            CONF_PASSWORD: "secret_password",
+        },
+        options={CONF_CUSTOM_SEARCH_RULES: "corrupted"},
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "custom_search_rules"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "custom_search_rules"
+
+    # Calling edit step directly without selecting a sensor redirects to picker
+    flow = MailAndPackagesOptionsFlow(entry)
+    flow.hass = hass
+    redirect = await flow.async_step_custom_search_rules_edit()
+    assert redirect["type"] is FlowResultType.FORM
+    assert redirect["step_id"] == "custom_search_rules"
+
+    # Placeholders handle both str and list base body values
+    with patch.dict(
+        SENSOR_DATA,
+        {
+            "test_str_body": {ATTR_BODY: "single_body"},
+            "test_list_body": {ATTR_BODY: ["body_a", "body_b"]},
+        },
+    ):
+        assert (
+            _build_custom_rules_placeholders("test_str_body")["default_body"]
+            == "single_body"
+        )
+        assert (
+            _build_custom_rules_placeholders("test_list_body")["default_body"]
+            == "body_a, body_b"
+        )
