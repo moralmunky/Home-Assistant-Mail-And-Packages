@@ -258,7 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Mail och paket (steg 2 av 2)",
+        "title": "Mail and Packages-alternativ",
+        "menu_options": {
+          "general_settings": "Allmänna inställningar",
+          "custom_search_rules": "Anpassade sökregler"
+        }
+      },
+      "general_settings": {
+        "title": "Allmänna inställningar",
         "description": "Slutför konfigurationen genom att anpassa följande baserat på din e-poststruktur och Home Assistant-installation.\n\nFör detaljer om [Mail and Packages integration](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) alternativen granska [konfiguration, mallar och automatiseringssektionen](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) på GitHub.\n\nOm du använder vidarebefordrade e-postmeddelanden från Amazon, separera varje adress med ett kommatecken eller ange (ingen) för att rensa denna inställning.",
         "data": {
           "folder": "E-postmapp",
@@ -286,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Post och paket (Steg 3 av 3)",
+        "title": "Anpassade bilder",
         "description": "Ange sökvägen och filnamnet till din anpassade ingen post-bild nedan.\n\nExempel: bilder/anpassad_nomail.gif",
         "data": {
           "custom_img_file": "Sökväg till anpassad bild: (t.ex.: bilder/min_anpassade_ingen_mail.jpg)",
@@ -323,7 +330,26 @@
           "forwarding_header": "Om din vidarebefordringstjänst inkluderar den ursprungliga avsändaren i ett huvud, ange huvud-namnet här. Detta har företräde framför adresslistan nedan. Ange '(none)' eller lämna tomt för att använda adresslistan istället.",
           "forwarded_emails": "Kommaseparerad lista över vidarebefordringsadresser som meddelanden kommer att anlända från. Lämna '(none)' om du använder vidarebefordringshuvudet ovan."
         }
+      },
+      "custom_search_rules": {
+        "title": "Anpassade sökregler",
+        "description": "Välj en sensor för att lägga till anpassade avsändaradresser, ämnesrader eller söktermer i brödtexten. Anpassade regler slås samman med de inbyggda standardvärdena.",
+        "data": {
+          "sensor": "Sensor"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Anpassade sökregler: {sensor_name}",
+        "description": "Lägg till anpassade regler för **{sensor_name}**. Dessa slås samman med standardvärdena nedan. Lämna alla fält tomma för att återgå till standardvärdena.\n\n**Standard-e-post:** {default_emails}\n**Standardämnen:** {default_subjects}\n**Standard-söktermer i brödtext:** {default_body}\n\nSe [wikin för anpassade sökregler]({wiki_url}) för exempel.",
+        "data": {
+          "email": "Ytterligare avsändaradresser",
+          "subject": "Ytterligare ämnesrader",
+          "body": "Ytterligare söktermer i brödtext (stöder regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "Ett eller flera mönster i brödtexten är inte ett giltigt reguljärt uttryck."
     }
   }
 }

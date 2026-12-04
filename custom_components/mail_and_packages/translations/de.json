@@ -262,7 +262,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Briefe und Pakete (Schritt 2 von 2)",
+        "title": "Mail and Packages Optionen",
+        "menu_options": {
+          "general_settings": "Allgemeine Einstellungen",
+          "custom_search_rules": "Benutzerdefinierte Suchregeln"
+        }
+      },
+      "general_settings": {
+        "title": "Allgemeine Einstellungen",
         "description": "Schließen Sie die Konfiguration ab, indem Sie das Folgende an Ihre E-Mail-Struktur und Home Assistant-Installation anpassen.\n\nWeitere Informationen zu den [Mail und Packages Integration](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) Optionen finden Sie im [Konfigurations-, Vorlagen- und Automatisierungsabschnitt](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) auf GitHub.\n\nWenn Sie weitergeleitete E-Mails von Amazon verwenden, trennen Sie bitte jede Adresse durch ein Komma oder geben Sie (keine) ein, um diese Einstellung zu löschen.",
         "data": {
           "folder": "E-Mail-Ordner",
@@ -291,7 +298,7 @@
         }
       },
       "options_3": {
-        "title": "Post und Pakete (Schritt 3 von 3)",
+        "title": "Benutzerdefinierte Bilder",
         "description": "Geben Sie unten den Pfad und den Dateinamen zu Ihrem benutzerdefinierten Keine-Mail-Bild ein.\n\nBeispiel: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Pfad zum benutzerdefinierten Bild: (z.B.: images/my_custom_no_mail.jpg)",
@@ -329,7 +336,26 @@
           "forwarding_header": "Wenn Ihr Weiterleitungsdienst den ursprünglichen Absender in einem Header enthält, geben Sie hier den Header-Namen ein. Dies hat Vorrang vor der Adressliste unten. Geben Sie '(none)' ein oder lassen Sie das Feld leer, um stattdessen die Adressliste zu verwenden.",
           "forwarded_emails": "Kommagetrennte Liste der Weiterleitungsadressen, von denen Nachrichten eingehen. Lassen Sie '(none)' stehen, wenn Sie den Weiterleitungs-Header oben verwenden."
         }
+      },
+      "custom_search_rules": {
+        "title": "Benutzerdefinierte Suchregeln",
+        "description": "Wählen Sie einen Sensor aus, um benutzerdefinierte Absenderadressen, Betreffzeilen oder Suchbegriffe im Nachrichtentext hinzuzufügen. Benutzerdefinierte Regeln werden mit den integrierten Standardwerten zusammengeführt.",
+        "data": {
+          "sensor": "Sensor"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Benutzerdefinierte Suchregeln: {sensor_name}",
+        "description": "Fügen Sie benutzerdefinierte Regeln für **{sensor_name}** hinzu. Diese werden mit den unten stehenden Standardwerten zusammengeführt. Lassen Sie alle Felder leer, um auf die Standardwerte zurückzusetzen.\n\n**Standard-E-Mails:** {default_emails}\n**Standard-Betreffs:** {default_subjects}\n**Standard-Textbegriffe:** {default_body}\n\nBeispiele finden Sie im [Wiki für benutzerdefinierte Suchregeln]({wiki_url}).",
+        "data": {
+          "email": "Zusätzliche Absender-E-Mail-Adressen",
+          "subject": "Zusätzliche Betreffzeilen",
+          "body": "Zusätzliche Suchbegriffe im Text (unterstützt Regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "Ein oder mehrere Textmuster sind kein gültiger regulärer Ausdruck."
     }
   }
 }

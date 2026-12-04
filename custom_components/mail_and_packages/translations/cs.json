@@ -208,7 +208,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Mail and Packages (Step 2 of 2)",
+        "title": "Možnosti Mail and Packages",
+        "menu_options": {
+          "general_settings": "Obecná nastavení",
+          "custom_search_rules": "Vlastní pravidla vyhledávání"
+        }
+      },
+      "general_settings": {
+        "title": "Obecná nastavení",
         "description": "Finish the configuration by customizing the following based on your email structure and Home Assistant installation.\n\nIf using Amazon forwarded emails please separate each address with a comma or enter (none) to clear this setting.",
         "data": {
           "folder": "Mail Folder",
@@ -236,7 +243,7 @@
         }
       },
       "options_3": {
-        "title": "Mail and Packages (Step 3 of 3)",
+        "title": "Vlastní obrázky",
         "description": "Enter the path and file name to your custom no delivery images below.\n\nExample: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Path to custom USPS image: (i.e.: images/my_custom_no_mail.jpg)",
@@ -273,7 +280,26 @@
           "forwarding_header": "Pokud vaše přeposílací služba zahrnuje původního odesílatele do záhlaví, zadejte zde název záhlaví. To má přednost před níže uvedeným seznamem adres. Zadejte '(none)' nebo nechte prázdné, chcete-li místo toho použít seznam adres.",
           "forwarded_emails": "Seznam přeposílacích adres oddělených čárkami, ze kterých budou přicházet zprávy. Ponechejte '(none)', pokud používáte výše uvedenou hlavičku přesměrování."
         }
+      },
+      "custom_search_rules": {
+        "title": "Vlastní pravidla vyhledávání",
+        "description": "Vyberte senzor pro přidání vlastních e-mailových adres odesílatele, předmětů nebo vyhledávacích výrazů v těle zprávy. Vlastní pravidla se sloučí s vestavěnými výchozími hodnotami.",
+        "data": {
+          "sensor": "Senzor"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Vlastní pravidla vyhledávání: {sensor_name}",
+        "description": "Přidejte vlastní pravidla pro **{sensor_name}**. Tato pravidla se sloučí s vestavěnými výchozími hodnotami níže. Ponechte všechna pole prázdná pro návrat k výchozím hodnotám.\n\n**Výchozí e-maily:** {default_emails}\n**Výchozí předměty:** {default_subjects}\n**Výchozí výrazy v těle:** {default_body}\n\nPříklady najdete na [wiki vlastních pravidel vyhledávání]({wiki_url}).",
+        "data": {
+          "email": "Další e-mailové adresy odesílatele",
+          "subject": "Další předměty",
+          "body": "Další vyhledávací výrazy v těle (podporuje regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "Jeden nebo více vzorů těla zprávy není platný regulární výraz."
     }
   },
   "title": "Mail and Packages",

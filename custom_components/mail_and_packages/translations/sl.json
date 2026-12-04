@@ -258,7 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Pošta in paketi (2. korak od 2)",
+        "title": "Možnosti Mail and Packages",
+        "menu_options": {
+          "general_settings": "Splošne nastavitve",
+          "custom_search_rules": "Pravila iskanja po meri"
+        }
+      },
+      "general_settings": {
+        "title": "Splošne nastavitve",
         "description": "Konfiguracijo dokončajte z prilagajanjem naslednjega glede na strukturo vašega e-poštnega sporočila in namestitev Home Assistant.\n\nZa podrobnosti o možnostih [integracije Mail and Packages](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) si oglejte [razdelek o konfiguraciji, predlogah in avtomatizacijah](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) na GitHubu.\n\nČe uporabljate preusmerjena e-poštna sporočila Amazon, ločite vsak naslov z vejico ali vnesite (noben) za izbris te nastavitve.",
         "data": {
           "folder": "Mapa mape",
@@ -286,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Pošta in paketi (korak 3 od 3)",
+        "title": "Slike po meri",
         "description": "V spodnje polje vnesite pot in ime datoteke do vaše prilagojene slike brez pošte.\n\nPrimer: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Pot do prilagojene slike: (npr.: images/my_custom_no_mail.jpg)",
@@ -323,7 +330,26 @@
           "forwarding_header": "Če vaša storitev posredovanja vključuje izvirnega pošiljatelja v glavi, vnesite tukaj ime glave. To ima prednost pred spodnjim seznamom naslovov. Vnesite '(none)' ali pustite prazno, da namesto tega uporabite seznam naslovov.",
           "forwarded_emails": "Z vejicami ločen seznam naslovov za posredovanje, od katerih bodo prihajala sporočila. Pustite '(none)', če uporabljate zgornjo glavo za posredovanje."
         }
+      },
+      "custom_search_rules": {
+        "title": "Pravila iskanja po meri",
+        "description": "Izberite senzor za dodajanje e-poštnih naslovov pošiljatelja, zadev ali iskalnih izrazov v besedilu po meri. Pravila po meri se združijo z vgrajenimi privzetimi vrednostmi.",
+        "data": {
+          "sensor": "Senzor"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Pravila iskanja po meri: {sensor_name}",
+        "description": "Dodajte pravila po meri za **{sensor_name}**. Združijo se s spodnjimi privzetimi vrednostmi. Pustite vsa polja prazna za povrnitev na privzete vrednosti.\n\n**Privzeti e-poštni naslovi:** {default_emails}\n**Privzete zadeve:** {default_subjects}\n**Privzeti izrazi v besedilu:** {default_body}\n\nZa primere glejte [wiki za pravila iskanja po meri]({wiki_url}).",
+        "data": {
+          "email": "Dodatni e-poštni naslovi pošiljatelja",
+          "subject": "Dodatne zadeve",
+          "body": "Dodatni iskalni izrazi v besedilu (podpira regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "Eden ali več vzorcev besedila ni veljaven regularni izraz."
     }
   }
 }

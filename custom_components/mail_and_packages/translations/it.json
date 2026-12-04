@@ -258,7 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Posta e pacchi (passaggio 2 di 2)",
+        "title": "Opzioni di Mail and Packages",
+        "menu_options": {
+          "general_settings": "Impostazioni generali",
+          "custom_search_rules": "Regole di ricerca personalizzate"
+        }
+      },
+      "general_settings": {
+        "title": "Impostazioni generali",
         "description": "Termina la configurazione personalizzando quanto segue in base alla struttura della tua email e all'installazione di Home Assistant.\n\nPer i dettagli sulle opzioni di [integrazione Mail e Pacchetti](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) consulta la [sezione configurazione, modelli e automazioni](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) su GitHub.\n\nSe utilizzi email inoltrate da Amazon, separa ogni indirizzo con una virgola o inserisci (nessuno) per cancellare questa impostazione.",
         "data": {
           "folder": "Cartella posta",
@@ -286,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Posta e Pacchetti (Passaggio 3 di 3)",
+        "title": "Immagini personalizzate",
         "description": "Inserisci il percorso e il nome del file per la tua immagine personalizzata di nessuna mail qui sotto.\n\nEsempio: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Percorso per l'immagine personalizzata: (ad es.: images/my_custom_no_mail.jpg)",
@@ -323,7 +330,26 @@
           "forwarding_header": "Se il tuo servizio di inoltro include il mittente originale in un'intestazione, inserisci qui il nome dell'intestazione. Questo ha la precedenza sull'elenco di indirizzi seguente. Inserisci '(none)' o lascia vuoto per usare l'elenco di indirizzi.",
           "forwarded_emails": "Elenco separato da virgole degli indirizzi di inoltro da cui arriveranno i messaggi. Lascia '(none)' se stai usando l'intestazione di inoltro sopra."
         }
+      },
+      "custom_search_rules": {
+        "title": "Regole di ricerca personalizzate",
+        "description": "Seleziona un sensore per aggiungere indirizzi e-mail del mittente, oggetti o termini di ricerca nel corpo personalizzati. Le regole personalizzate vengono unite ai valori predefiniti.",
+        "data": {
+          "sensor": "Sensore"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Regole di ricerca personalizzate: {sensor_name}",
+        "description": "Aggiungi regole personalizzate per **{sensor_name}**. Queste vengono unite ai valori predefiniti seguenti. Lascia tutti i campi vuoti per ripristinare i valori predefiniti.\n\n**E-mail predefinite:** {default_emails}\n**Oggetti predefiniti:** {default_subjects}\n**Termini del corpo predefiniti:** {default_body}\n\nConsulta la [wiki sulle regole di ricerca personalizzate]({wiki_url}) per degli esempi.",
+        "data": {
+          "email": "Indirizzi e-mail del mittente aggiuntivi",
+          "subject": "Oggetti aggiuntivi",
+          "body": "Termini di ricerca nel corpo aggiuntivi (supporta regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "Uno o più pattern del corpo non sono un'espressione regolare valida."
     }
   }
 }

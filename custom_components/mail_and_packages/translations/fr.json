@@ -258,7 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Courrier et colis (étape 2 sur 2)",
+        "title": "Options de Mail and Packages",
+        "menu_options": {
+          "general_settings": "Paramètres généraux",
+          "custom_search_rules": "Règles de recherche personnalisées"
+        }
+      },
+      "general_settings": {
+        "title": "Paramètres généraux",
         "description": "Terminez la configuration en personnalisant ce qui suit en fonction de la structure de votre courrier électronique et de l'installation de Home Assistant.\n\nPour plus de détails sur les options d'[intégration de courrier et de colis](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration), consultez la [section configuration, modèles et automatisations](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) sur GitHub.\n\nSi vous utilisez des courriels transférés par Amazon, veuillez séparer chaque adresse par une virgule ou entrer (aucun) pour effacer ce paramètre.",
         "data": {
           "folder": "Dossier de messagerie",
@@ -286,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Courrier et colis (Étape 3 sur 3)",
+        "title": "Images personnalisées",
         "description": "Entrez le chemin et le nom de fichier de votre image personnalisée de non-réception de courrier ci-dessous.\n\nExemple : images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Chemin vers l'image personnalisée : (par exemple : images/my_custom_no_mail.jpg)",
@@ -323,7 +330,26 @@
           "forwarding_header": "Si votre service de transfert inclut l'expéditeur original dans un en-tête, entrez le nom de l'en-tête ici. Cela a la priorité sur la liste d'adresses ci-dessous. Entrez '(none)' ou laissez vide pour utiliser la liste d'adresses à la place.",
           "forwarded_emails": "Liste séparée par des virgules des adresses de transfert dont proviendront les messages. Laissez '(none)' si vous utilisez l'en-tête de transfert ci-dessus."
         }
+      },
+      "custom_search_rules": {
+        "title": "Règles de recherche personnalisées",
+        "description": "Sélectionnez un capteur pour ajouter des adresses e-mail d'expéditeur, des objets ou des termes de recherche dans le corps personnalisés. Les règles personnalisées sont fusionnées avec les valeurs par défaut.",
+        "data": {
+          "sensor": "Capteur"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Règles de recherche personnalisées : {sensor_name}",
+        "description": "Ajoutez des règles personnalisées pour **{sensor_name}**. Elles sont fusionnées avec les valeurs par défaut ci-dessous. Laissez tous les champs vides pour revenir aux valeurs par défaut.\n\n**E-mails par défaut :** {default_emails}\n**Objets par défaut :** {default_subjects}\n**Termes du corps par défaut :** {default_body}\n\nConsultez le [wiki des règles de recherche personnalisées]({wiki_url}) pour des exemples.",
+        "data": {
+          "email": "Adresses e-mail d'expéditeur supplémentaires",
+          "subject": "Objets supplémentaires",
+          "body": "Termes de recherche dans le corps supplémentaires (prend en charge regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "Un ou plusieurs motifs de corps de message ne sont pas une expression régulière valide."
     }
   }
 }

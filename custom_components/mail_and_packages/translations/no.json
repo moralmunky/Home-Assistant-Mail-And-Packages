@@ -258,7 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "E-post og pakker (trinn 2 av 2)",
+        "title": "Mail and Packages-alternativer",
+        "menu_options": {
+          "general_settings": "Generelle innstillinger",
+          "custom_search_rules": "Egendefinerte søkeregler"
+        }
+      },
+      "general_settings": {
+        "title": "Generelle innstillinger",
         "description": "Fullfør konfigurasjonen ved å tilpasse følgende basert på din e-poststruktur og Home Assistant-installasjon.\n\nFor detaljer om [Mail and Packages-integrasjonen](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) alternativene, se gjennom [konfigurasjon, maler og automatiseringsseksjonen](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) på GitHub.\n\nHvis du bruker Amazon videresendte e-poster, vennligst skill hver adresse med et komma eller skriv inn (ingen) for å tømme denne innstillingen.",
         "data": {
           "folder": "E-postmappe",
@@ -286,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Post og pakker (Trinn 3 av 3)",
+        "title": "Egendefinerte bilder",
         "description": "Skriv inn stien og filnavnet til ditt tilpassede ingen post-bilde nedenfor.\n\nEksempel: bilder/tilpasset_ingenpost.gif",
         "data": {
           "custom_img_file": "Sti til tilpasset bilde: (dvs.: images/my_custom_no_mail.jpg)",
@@ -323,7 +330,26 @@
           "forwarding_header": "Hvis videresendingstjenesten din inkluderer den opprinnelige avsenderen i en topptekst, skriv inn topptekstnavnet her. Dette har forrang over adresselisten nedenfor. Skriv inn '(none)' eller la det stå tomt for å bruke adresselisten i stedet.",
           "forwarded_emails": "Kommaseparert liste over videresendingsadresser meldinger vil komme fra. La '(none)' stå hvis du bruker videresendingshodet ovenfor."
         }
+      },
+      "custom_search_rules": {
+        "title": "Egendefinerte søkeregler",
+        "description": "Velg en sensor for å legge til egendefinerte avsenderadresser, emnelinjer eller søkeord i brødteksten. Egendefinerte regler slås sammen med de innebygde standardverdiene.",
+        "data": {
+          "sensor": "Sensor"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Egendefinerte søkeregler: {sensor_name}",
+        "description": "Legg til egendefinerte regler for **{sensor_name}**. Disse slås sammen med standardverdiene nedenfor. La alle feltene stå tomme for å tilbakestille til standard.\n\n**Standard e-poster:** {default_emails}\n**Standard emner:** {default_subjects}\n**Standard søkeord i brødtekst:** {default_body}\n\nSe [wikien for egendefinerte søkeregler]({wiki_url}) for eksempler.",
+        "data": {
+          "email": "Ekstra avsenderadresser",
+          "subject": "Ekstra emnelinjer",
+          "body": "Ekstra søkeord i brødtekst (støtter regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "Ett eller flere mønstre i brødteksten er ikke et gyldig regulært uttrykk."
     }
   }
 }

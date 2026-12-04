@@ -14,10 +14,12 @@ from aioimaplib import IMAP4_SSL
 from homeassistant.util import dt as dt_util
 
 from custom_components.mail_and_packages.const import (
+    ATTR_BODY,
     ATTR_COUNT,
     ATTR_EMAIL,
     ATTR_SUBJECT,
     ATTR_TRACKING,
+    CONF_CUSTOM_SEARCH_RULES,
     SENSOR_DATA,
 )
 from custom_components.mail_and_packages.shippers.base import Shipper
@@ -119,6 +121,41 @@ class GenericShipper(GenericBatchMixin, GenericSearchMixin, Shipper):
         """Return True if this shipper handles the given sensor type."""
         return sensor_type in SENSOR_DATA
 
+    def _get_merged_sensor_config(
+        self, sensor_type: str, base_config: dict[str, Any]
+    ) -> dict[str, Any]:
+        """Return sensor config additively merged with user custom search rules."""
+        all_custom = self.config.get(CONF_CUSTOM_SEARCH_RULES)
+        if not isinstance(all_custom, dict):
+            return base_config
+        custom = all_custom.get(sensor_type)
+        if not isinstance(custom, dict):
+            return base_config
+
+        merged = dict(base_config)
+        for key in (ATTR_EMAIL, ATTR_SUBJECT):
+            custom_values = custom.get(key)
+            if isinstance(custom_values, list) and custom_values:
+                base_values = base_config.get(key, [])
+                merged[key] = list(
+                    dict.fromkeys([*base_values, *(v for v in custom_values if v)])
+                )
+
+        custom_body = custom.get(ATTR_BODY)
+        if isinstance(custom_body, list) and custom_body:
+            base_body = base_config.get(ATTR_BODY)
+            if isinstance(base_body, str):
+                base_body_list = [base_body] if base_body else []
+            elif isinstance(base_body, list):
+                base_body_list = base_body
+            else:
+                base_body_list = []
+            merged[ATTR_BODY] = list(
+                dict.fromkeys([*base_body_list, *(v for v in custom_body if v)])
+            )
+
+        return merged
+
     @staticmethod
     async def _pickup_details(account, cache, found_data):
         """Read matched pickup messages and summarize their current state."""
@@ -155,16 +192,21 @@ class GenericShipper(GenericBatchMixin, GenericSearchMixin, Shipper):
             _LOGGER.error("Sensor %s not found in SENSOR_DATA", sensor_type)
             return {ATTR_COUNT: 0}
 
-        config = SENSOR_DATA[sensor_type]
-        email_addresses = config.get(ATTR_EMAIL, [])
-        subjects = config.get(ATTR_SUBJECT, [])
-
-        if sensor_type.endswith("_packages") and not email_addresses and not subjects:
+        base_config = SENSOR_DATA[sensor_type]
+        if (
+            sensor_type.endswith("_packages")
+            and not base_config.get(ATTR_EMAIL)
+            and not base_config.get(ATTR_SUBJECT)
+        ):
             _LOGGER.debug(
                 "Skipping email search for %s: no email addresses configured",
                 sensor_type,
             )
             return {ATTR_COUNT: 0, ATTR_TRACKING: []}
+
+        config = self._get_merged_sensor_config(sensor_type, base_config)
+        email_addresses = config.get(ATTR_EMAIL, [])
+        subjects = config.get(ATTR_SUBJECT, [])
 
         forwarding_header, email_addresses = self._resolve_forwarding(email_addresses)
         is_delivered = sensor_type.endswith("_delivered")

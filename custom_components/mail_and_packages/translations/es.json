@@ -258,7 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Correo y paquetes (Paso 2 de 2)",
+        "title": "Opciones de Mail and Packages",
+        "menu_options": {
+          "general_settings": "Configuración general",
+          "custom_search_rules": "Reglas de búsqueda personalizadas"
+        }
+      },
+      "general_settings": {
+        "title": "Configuración general",
         "description": "Finalice la configuración personalizando lo siguiente en función de la estructura de su correo electrónico y la instalación de Home Assistant.\n\nPara obtener detalles sobre las opciones de [integración de correo y paquetes](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration), revise la [sección de configuración, plantillas y automatizaciones](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) en GitHub.\n\nSi utiliza correos electrónicos reenviados de Amazon, separe cada dirección con una coma o ingrese (ninguno) para borrar esta configuración.",
         "data": {
           "folder": "Carpeta de correo",
@@ -286,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Correo y Paquetes (Paso 3 de 3)",
+        "title": "Imágenes personalizadas",
         "description": "Ingrese la ruta y el nombre del archivo de su imagen personalizada de no correo a continuación.\n\nEjemplo: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Ruta a la imagen personalizada: (es decir: images/my_custom_no_mail.jpg)",
@@ -323,7 +330,26 @@
           "forwarding_header": "Si su servicio de reenvío incluye el remitente original en una cabecera, ingrese el nombre de la cabecera aquí. Esto tiene prioridad sobre la lista de direcciones a continuación. Ingrese '(none)' o deje en blanco para usar la lista de direcciones en su lugar.",
           "forwarded_emails": "Lista separada por comas de las direcciones de reenvío de las que llegarán los mensajes. Deje '(none)' si usa la cabecera de reenvío de arriba."
         }
+      },
+      "custom_search_rules": {
+        "title": "Reglas de búsqueda personalizadas",
+        "description": "Seleccione un sensor para añadir direcciones de correo del remitente, asuntos o términos de búsqueda en el cuerpo personalizados. Las reglas personalizadas se combinan con los valores predeterminados.",
+        "data": {
+          "sensor": "Sensor"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Reglas de búsqueda personalizadas: {sensor_name}",
+        "description": "Añada reglas personalizadas para **{sensor_name}**. Se combinan con los valores predeterminados a continuación. Deje todos los campos vacíos para volver a los valores predeterminados.\n\n**Correos predeterminados:** {default_emails}\n**Asuntos predeterminados:** {default_subjects}\n**Términos del cuerpo predeterminados:** {default_body}\n\nConsulte la [wiki de reglas de búsqueda personalizadas]({wiki_url}) para ver ejemplos.",
+        "data": {
+          "email": "Direcciones de correo del remitente adicionales",
+          "subject": "Asuntos adicionales",
+          "body": "Términos de búsqueda en el cuerpo adicionales (admite regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "Uno o más patrones del cuerpo no son una expresión regular válida."
     }
   }
 }

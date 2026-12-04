@@ -258,7 +258,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Posti ja paketit (vaihe 2/2)",
+        "title": "Mail and Packages -asetukset",
+        "menu_options": {
+          "general_settings": "Yleiset asetukset",
+          "custom_search_rules": "Mukautetut hakusäännöt"
+        }
+      },
+      "general_settings": {
+        "title": "Yleiset asetukset",
         "description": "Suorita määritys loppuun mukauttamalla seuraavat sähköpostirakenteeseesi ja Home Assistant -asennukseesi perustuen.\n\nLisätietoja [Mail and Packages -integraation](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) vaihtoehdoista löydät GitHubista [määritys-, mallit- ja automaatiot-osiossa](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration).\n\nJos käytät Amazonin välittämiä sähköposteja, erottele jokainen osoite pilkulla tai syötä (none) tyhjentääksesi tämän asetuksen.",
         "data": {
           "folder": "Mail-kansio",
@@ -286,7 +293,7 @@
         }
       },
       "options_3": {
-        "title": "Posti ja paketit (vaihe 3/3)",
+        "title": "Mukautetut kuvat",
         "description": "Syötä alla olevaan kenttään polku ja tiedostonimi mukautetulle ei-postia -kuvallesi.\n\nEsimerkki: kuvat/mukautettu_eipostia.gif",
         "data": {
           "custom_img_file": "Polku mukautettuun kuvaan: (esim.: images/my_custom_no_mail.jpg)",
@@ -323,7 +330,26 @@
           "forwarding_header": "Jos välityspalvelusi sisältää alkuperäisen lähettäjän otsikossa, syötä otsikon nimi tähän. Tämä ohittaa alla olevan osoitelistan. Syötä '(none)' tai jätä tyhjäksi käyttääksesi osoitelistaa.",
           "forwarded_emails": "Pilkuilla eroteltu lista välitysosoitteista, joista viestit saapuvat. Jätä '(none)', jos käytät yllä olevaa välitysotsiketta."
         }
+      },
+      "custom_search_rules": {
+        "title": "Mukautetut hakusäännöt",
+        "description": "Valitse anturi lisätäksesi mukautettuja lähettäjän sähköpostiosoitteita, otsikoita tai tekstiosan hakutermejä. Mukautetut säännöt yhdistetään sisäänrakennettuihin oletuksiin.",
+        "data": {
+          "sensor": "Anturi"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Mukautetut hakusäännöt: {sensor_name}",
+        "description": "Lisää mukautettuja sääntöjä anturille **{sensor_name}**. Ne yhdistetään alla oleviin oletuksiin. Jätä kaikki kentät tyhjiksi palataksesi oletuksiin.\n\n**Oletussähköpostit:** {default_emails}\n**Oletusotsikot:** {default_subjects}\n**Oletustekstihakutermit:** {default_body}\n\nKatso esimerkkejä [Mukautetut hakusäännöt -wikistä]({wiki_url}).",
+        "data": {
+          "email": "Lisälähettäjän sähköpostiosoitteet",
+          "subject": "Lisäotsikot",
+          "body": "Lisätekstihakutermit (tukee regexiä)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "Yksi tai useampi tekstiosan kuvio ei ole kelvollinen säännöllinen lauseke."
     }
   }
 }

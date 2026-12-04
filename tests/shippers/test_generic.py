@@ -10,9 +10,12 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from custom_components.mail_and_packages.const import (
+    ATTR_BODY,
     ATTR_COUNT,
+    ATTR_EMAIL,
     ATTR_SUBJECT,
     ATTR_TRACKING,
+    CONF_CUSTOM_SEARCH_RULES,
     CONF_FORWARDING_HEADER,
     MARKETPLACE_CARRIER_TRACKING,
     SENSOR_DATA,
@@ -205,6 +208,94 @@ async def test_ups_dutch_subjects(hass, mock_imap, sensor, subject):
         result = await shipper.process(mock_imap, "today", sensor)
     assert result[ATTR_COUNT] == 1
     assert result[ATTR_TRACKING] == ["1Z2345YY0678901234"]
+
+
+@pytest.mark.asyncio
+async def test_generic_custom_search_rules_merge_and_no_mutation(hass, mock_imap):
+    """Test custom email, subject, and body rules merge additively without mutating SENSOR_DATA."""
+    orig_emails = list(SENSOR_DATA["ups_delivering"][ATTR_EMAIL])
+    orig_subjects = list(SENSOR_DATA["ups_delivering"][ATTR_SUBJECT])
+    orig_has_body = ATTR_BODY in SENSOR_DATA["ups_delivering"]
+
+    shipper = GenericShipper(
+        hass,
+        {
+            "image_path": "test/path/ups/",
+            "image_name": "testfilename.jpg",
+            CONF_CUSTOM_SEARCH_RULES: {
+                "ups_delivering": {
+                    ATTR_EMAIL: ["custom@ups.example", orig_emails[0]],
+                    ATTR_SUBJECT: ["Custom UPS Subject", orig_subjects[0]],
+                    ATTR_BODY: ["custom body phrase"],
+                }
+            },
+        },
+    )
+
+    merged = shipper._get_merged_sensor_config(
+        "ups_delivering", SENSOR_DATA["ups_delivering"]
+    )
+    assert "custom@ups.example" in merged[ATTR_EMAIL]
+    assert merged[ATTR_EMAIL].count(orig_emails[0]) == 1
+    assert "Custom UPS Subject" in merged[ATTR_SUBJECT]
+    assert merged[ATTR_SUBJECT].count(orig_subjects[0]) == 1
+    assert merged[ATTR_BODY] == ["custom body phrase"]
+
+    # Ensure global SENSOR_DATA was not mutated
+    assert SENSOR_DATA["ups_delivering"][ATTR_EMAIL] == orig_emails
+    assert SENSOR_DATA["ups_delivering"][ATTR_SUBJECT] == orig_subjects
+    assert (ATTR_BODY in SENSOR_DATA["ups_delivering"]) == orig_has_body
+
+    raw_email = (
+        'From: "UPS" <custom@ups.example>\r\n'
+        "To: testuser@fake.email\r\n"
+        "Subject: Custom UPS Subject\r\n"
+        "MIME-Version: 1.0\r\n"
+        "Content-Type: text/plain; charset=UTF-8\r\n\r\n"
+        "Hello, custom body phrase here.\r\n"
+        "Tracking: 1Z2345YY0678901234\r\n"
+    )
+    mock_imap.select.return_value = ("OK", [b""])
+    mock_imap.uid.return_value = MagicMock(result="OK", lines=[b"1"])
+    mock_imap.fetch.side_effect = _generate_fetch_side_effect(raw_email)
+
+    with patch(
+        "custom_components.mail_and_packages.shippers.generic.helpers.Path.mkdir"
+    ):
+        result = await shipper.process(mock_imap, "today", "ups_delivering")
+    assert result[ATTR_COUNT] == 1
+    assert result[ATTR_TRACKING] == ["1Z2345YY0678901234"]
+
+
+def test_generic_custom_search_rules_edge_cases(hass):
+    """Test _get_merged_sensor_config handles non-dict overrides and str/list base bodies."""
+    shipper_bad = GenericShipper(
+        hass, {CONF_CUSTOM_SEARCH_RULES: {"ups_delivering": "invalid"}}
+    )
+    assert (
+        shipper_bad._get_merged_sensor_config(
+            "ups_delivering", SENSOR_DATA["ups_delivering"]
+        )
+        is SENSOR_DATA["ups_delivering"]
+    )
+
+    shipper = GenericShipper(
+        hass,
+        {
+            CONF_CUSTOM_SEARCH_RULES: {
+                "test_sensor": {ATTR_BODY: ["extra_body"]},
+            }
+        },
+    )
+    merged_str = shipper._get_merged_sensor_config(
+        "test_sensor", {ATTR_BODY: "base_str"}
+    )
+    assert merged_str[ATTR_BODY] == ["base_str", "extra_body"]
+
+    merged_list = shipper._get_merged_sensor_config(
+        "test_sensor", {ATTR_BODY: ["base_list"]}
+    )
+    assert merged_list[ATTR_BODY] == ["base_list", "extra_body"]
 
 
 @pytest.mark.asyncio

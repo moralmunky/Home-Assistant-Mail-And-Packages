@@ -232,7 +232,14 @@
   "options": {
     "step": {
       "init": {
-        "title": "Pošta a balíky (krok 2 z 2)",
+        "title": "Možnosti Mail and Packages",
+        "menu_options": {
+          "general_settings": "Všeobecné nastavenia",
+          "custom_search_rules": "Vlastné pravidlá vyhľadávania"
+        }
+      },
+      "general_settings": {
+        "title": "Všeobecné nastavenia",
         "description": "Dokončite konfiguráciu prispôsobením nasledujúceho na základe štruktúry vášho e-mailu a inštalácie Home Assistant.\n\nPre podrobnosti o možnostiach [integrácie Mail a Packages](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) si prečítajte [sekciu o konfigurácii, šablónach a automatizáciách](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings#configuration) na GitHub.\n\nAk používate preposlané e-maily od Amazonu, oddelte každú adresu čiarkou alebo zadajte (none) na vymazanie tohto nastavenia.",
         "data": {
           "folder": "Priečinok pošty",
@@ -264,7 +271,7 @@
         }
       },
       "options_3": {
-        "title": "Pošta a balíky (Krok 3 z 3)",
+        "title": "Vlastné obrázky",
         "description": "Zadajte cestu a názov súboru k vášmu vlastnému obrázku bez pošty nižšie.\n\nPríklad: images/custom_nomail.gif",
         "data": {
           "custom_img_file": "Cesta k vlastnému obrázku: (napr.: images/my_custom_no_mail.jpg)",
@@ -302,7 +309,26 @@
           "forwarding_header": "Ak vaša služba presmerovania zahŕňa pôvodného odosielateľa v hlavičke, zadajte tu názov hlavičky. Toto má prednosť pred zoznamom adries nižšie. Zadajte '(none)' alebo nechajte prázdne, aby ste namiesto toho použili zoznam adries.",
           "forwarded_emails": "Zoznam presmerovacích adries oddelených čiarkami, z ktorých budú prichádzať správy. Ponechajte '(none)', ak používate vyššie uvedenú hlavičku presmerovania."
         }
+      },
+      "custom_search_rules": {
+        "title": "Vlastné pravidlá vyhľadávania",
+        "description": "Vyberte senzor na pridanie vlastných e-mailových adries odosielateľa, predmetov alebo vyhľadávacích výrazov v tele správy. Vlastné pravidlá sa zlúčia so vstavanými predvolenými hodnotami.",
+        "data": {
+          "sensor": "Senzor"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Vlastné pravidlá vyhľadávania: {sensor_name}",
+        "description": "Pridajte vlastné pravidlá pre **{sensor_name}**. Zlúčia sa so vstavanými predvolenými hodnotami nižšie. Ponechajte všetky polia prázdne pre návrat k predvoleným hodnotám.\n\n**Predvolené e-maily:** {default_emails}\n**Predvolené predmety:** {default_subjects}\n**Predvolené výrazy v tele:** {default_body}\n\nPríklady nájdete na [wiki vlastných pravidiel vyhľadávania]({wiki_url}).",
+        "data": {
+          "email": "Ďalšie e-mailové adresy odosielateľa",
+          "subject": "Ďalšie predmety",
+          "body": "Ďalšie vyhľadávacie výrazy v tele (podporuje regex)"
+        }
       }
+    },
+    "error": {
+      "invalid_regex": "Jeden alebo viac vzorov tela správy nie je platný regulárny výraz."
     }
   },
   "selector": {

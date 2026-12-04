@@ -109,8 +109,14 @@ CONF_ALLOW_FORWARDED_EMAILS = "allow_forwarded_emails"
 CONF_FORWARDED_EMAILS = "forwarded_emails"
 CONF_FORWARDING_HEADER = "forwarding_header"
 CONF_CUSTOM_DAYS = "custom_days"
+CONF_CUSTOM_SEARCH_RULES = "custom_search_rules"
 CONF_USPS_PLACEHOLDER = "usps_placeholder"
 CONF_EXCHANGE_MODE = "exchange_mode"
+
+CUSTOM_SEARCH_RULES_WIKI_URL = (
+    "https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/"
+    "Custom-Search-Rules"
+)
 
 # Defaults
 DEFAULT_CAMERA_NAME = "Mail USPS Camera"
