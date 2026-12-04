@@ -1,0 +1,65 @@
+<style>
+  .theme-toggle-btn {
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    color: inherit;
+    cursor: pointer;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    padding: 0.25rem 0.5rem;
+    margin-left: 0.75rem;
+    opacity: 0.85;
+    transition: opacity 0.15s ease;
+    white-space: nowrap;
+  }
+  .theme-toggle-btn:hover {
+    opacity: 1;
+  }
+</style>
+<script>
+  (function () {
+    const STORAGE_KEY = "theme-mode";
+    const MODES = ["auto", "light", "dark"];
+    const LABELS = {
+      auto: "Theme: Auto",
+      light: "Theme: Light",
+      dark: "Theme: Dark"
+    };
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function getMode() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return MODES.includes(saved) ? saved : "auto";
+    }
+
+    function applyTheme(mode) {
+      const resolved = mode === "auto" ? (mediaQuery.matches ? "dark" : "light") : mode;
+      if (window.jtd && typeof window.jtd.setTheme === "function") {
+        window.jtd.setTheme(resolved);
+      }
+      const btn = document.getElementById("theme-toggle-btn");
+      if (btn) {
+        btn.textContent = LABELS[mode];
+        btn.setAttribute("aria-label", "Switch color theme (current: " + mode + ")");
+      }
+    }
+
+    window.cycleThemeMode = function () {
+      const current = getMode();
+      const next = MODES[(MODES.indexOf(current) + 1) % MODES.length];
+      localStorage.setItem(STORAGE_KEY, next);
+      applyTheme(next);
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+      applyTheme(getMode());
+    });
+
+    mediaQuery.addEventListener("change", function () {
+      if (getMode() === "auto") {
+        applyTheme("auto");
+      }
+    });
+  })();
+</script>
