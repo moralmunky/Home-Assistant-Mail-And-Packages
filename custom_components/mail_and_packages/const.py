@@ -710,7 +710,6 @@ SENSOR_DATA = {
         ],
         "subject": [
             "InPost - Potwierdzenie odbioru",
-            "InPost - Paczka umieszczona w Paczkomacie",
         ],
     },
     "inpost_pl_delivering": {
@@ -728,6 +727,15 @@ SENSOR_DATA = {
     "inpost_pl_tracking": {
         # https://inpost.pl/sledzenie-przesylek?number=520113017830399002575123
         "pattern": ["\\d{24}"],
+    },
+    "inpost_pl_ready": {
+        "local_subject": True,
+        "email": [
+            "powiadomienia@inpost.pl",
+            "info@paczkomaty.pl",
+            "powiadomienia@allegromail.pl",
+        ],
+        "subject": ["Paczka już na Ciebie czeka", "Paczka umieszczona w Paczkomacie"],
     },
     # DPD Poland
     "dpd_com_pl_delivered": {
@@ -1950,6 +1958,29 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         native_unit_of_measurement="package(s)",
         icon="mdi:package-variant-closed",
         key="inpost_pl_packages",
+    ),
+    "inpost_pl_ready": SensorEntityDescription(
+        name="Mail InPost.pl Ready",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="inpost_pl_ready",
+    ),
+    "zpackages_ready": SensorEntityDescription(
+        name="Mail Packages Ready",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="zpackages_ready",
+    ),
+    "zpackages_pickup_deadline": SensorEntityDescription(
+        name="Mail Next Pickup Deadline",
+        device_class="timestamp",
+        key="zpackages_pickup_deadline",
+    ),
+    "zpackages_pickup_hours": SensorEntityDescription(
+        name="Mail Pickup Hours Remaining",
+        native_unit_of_measurement="h",
+        icon="mdi:timer-sand",
+        key="zpackages_pickup_hours",
     ),
     # DPD Poland
     "dpd_com_pl_delivering": SensorEntityDescription(
