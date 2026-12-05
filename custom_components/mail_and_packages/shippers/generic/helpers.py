@@ -756,7 +756,9 @@ async def _process_emails_with_date_pattern(
                 continue
 
             text = _extract_email_text(response_part)
-            if _matches_date_or_body(text, body_patterns, date_patterns, today_date):
+            if await anyio.to_thread.run_sync(
+                _matches_date_or_body, text, body_patterns, date_patterns, today_date
+            ):
                 matched_ids.append(eid)
                 break
 

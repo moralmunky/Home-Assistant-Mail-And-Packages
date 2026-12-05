@@ -729,6 +729,29 @@ SENSOR_DATA = {
         # https://inpost.pl/sledzenie-przesylek?number=520113017830399002575123
         "pattern": ["\\d{24}"],
     },
+    "allegro_one_delivering": {
+        "email": ["powiadomienia@allegro.pl"],
+        "subject": ["w drodze"],
+        "delivery_date_pattern": [
+            r"(?s)(?=.*\bA[0-9]{3}[A-Z0-9]{6}\b)Przewidywana dostawa.{0,500}?(\d{1,2}\s+(?:sty|lut|mar|kwi|maj|cze|lip|sie|wrz|paź|lis|gru))"  # codespell:ignore sie
+        ],
+    },
+    "allegro_one_delivered": {
+        "email": ["powiadomienia@allegro.pl"],
+        "subject": ["dostarczona"],
+        "local_body": True,
+        "body": [r"\bA[0-9]{3}[A-Z0-9]{6}\b"],
+    },
+    "allegro_one_packages": {},
+    "allegro_one_tracking": {"pattern": [r"\bA[0-9]{3}[A-Z0-9]{6}\b"]},
+    "orlen_paczka_delivered": {
+        "email": ["info@orlenpaczka.pl", "powiadomienia@allegromail.pl"],
+        "subject": ["odebrana"],
+        "local_body": True,
+        "body": [r"\b[0-9]{13}\b"],
+    },
+    "orlen_paczka_packages": {},
+    "orlen_paczka_tracking": {"pattern": [r"\b[0-9]{13}\b"]},
     # DPD Poland
     "dpd_com_pl_delivered": {
         "email": [
@@ -1951,6 +1974,36 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="inpost_pl_packages",
     ),
+    "allegro_one_delivering": SensorEntityDescription(
+        name="Mail Allegro One Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="allegro_one_delivering",
+    ),
+    "allegro_one_delivered": SensorEntityDescription(
+        name="Mail Allegro One Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="allegro_one_delivered",
+    ),
+    "allegro_one_packages": SensorEntityDescription(
+        name="Mail Allegro One Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="allegro_one_packages",
+    ),
+    "orlen_paczka_delivered": SensorEntityDescription(
+        name="Mail ORLEN Paczka Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="orlen_paczka_delivered",
+    ),
+    "orlen_paczka_packages": SensorEntityDescription(
+        name="Mail ORLEN Paczka Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="orlen_paczka_packages",
+    ),
     # DPD Poland
     "dpd_com_pl_delivering": SensorEntityDescription(
         name="Mail DPD.com.pl Delivering",
@@ -2740,6 +2793,8 @@ SHIPPERS = [
     "royal",
     "auspost",
     "inpost_pl",
+    "allegro_one",
+    "orlen_paczka",
     "dpd_com_pl",
     "dpd_uk",
     "dpd",
