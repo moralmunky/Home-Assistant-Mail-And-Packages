@@ -171,6 +171,42 @@ def _state_or_empty[T](state: dict[str, T] | None) -> dict[str, T]:
     return state if state is not None else {}
 
 
+def _apply_ready_state(
+    in_transit_tracking,
+    data,
+    tracking_details,
+    prefix,
+    delivered_window,
+    delivering,
+    today_iso,
+    max_tracking_age_days,
+):
+    """Keep pickup-ready parcels out of transit and retain explicit deadlines."""
+    ready = list(tracking_details.get(f"{prefix}_ready", []))
+    if ready or f"{prefix}_ready" in data or f"{prefix}_ready" in in_transit_tracking:
+        update_tracking_for_prefix(
+            in_transit_tracking,
+            f"{prefix}_ready",
+            ready,
+            delivered_window,
+            today_iso,
+            max_tracking_age_days,
+        )
+        waiting = in_transit_tracking.get(f"{prefix}_ready", {})
+        data[f"{prefix}_ready"] = len(waiting)
+        data[f"{prefix}_ready_tracking"] = list(waiting)
+        deadlines = in_transit_tracking.setdefault(f"{prefix}_ready_deadlines", {})
+        deadlines.update(data.pop(f"{prefix}_ready_deadlines", {}))
+        for tid in list(deadlines):
+            if tid not in waiting:
+                del deadlines[tid]
+        data[f"{prefix}_ready_deadlines"] = dict(deadlines)
+        delivering = [tid for tid in delivering if tid not in waiting]
+        delivered_window = list(set(delivered_window) | set(waiting))
+
+    return delivered_window, delivering
+
+
 def apply_tracking_state(
     in_transit_tracking: dict[str, dict[str, str]],
     data: dict,
@@ -188,6 +224,11 @@ def apply_tracking_state(
 
     prefixes: set[str] = set(in_transit_tracking.keys())
     prefixes.update(delivered_tracking.keys(), open_exception_tracking.keys())
+    prefixes = {
+        prefix
+        for prefix in prefixes
+        if not prefix.endswith(("_ready", "_ready_deadlines"))
+    }
     for sensor_key in tracking_details:
         if sensor_key.endswith("_delivered_window"):
             prefix = sensor_key.removesuffix("_delivered_window")
@@ -218,6 +259,16 @@ def apply_tracking_state(
             tracking_details.get(f"{prefix}_delivered_window", delivered)
         )
         exceptions = list(tracking_details.get(f"{prefix}_exception", []))
+        delivered_window, delivering = _apply_ready_state(
+            in_transit_tracking,
+            data,
+            tracking_details,
+            prefix,
+            delivered_window,
+            delivering,
+            today_iso,
+            max_tracking_age_days,
+        )
 
         _refresh_tracked_from_exceptions(
             in_transit_tracking,

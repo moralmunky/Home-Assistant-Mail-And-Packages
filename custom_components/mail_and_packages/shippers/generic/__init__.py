@@ -31,6 +31,7 @@ from custom_components.mail_and_packages.utils.imap import (
     email_fetch_headers,
     email_search,
 )
+from custom_components.mail_and_packages.utils.pickup_deadline import extract_deadlines
 from custom_components.mail_and_packages.utils.shipper import (
     generic_delivery_image_extraction,
     get_tracking,
@@ -173,6 +174,19 @@ class GenericShipper(GenericBatchMixin, GenericSearchMixin, Shipper):
                             events.append(event)
         return summarize_pickups(events, dt_util.now().date())
 
+    async def _ready_deadlines(self, sensor_type, account, found_data, cache):
+        """Read pickup deadlines only for pickup-ready notifications."""
+        if sensor_type.endswith("_ready"):
+            prefix = sensor_type.removesuffix("_ready")
+            pattern = SENSOR_DATA[f"{prefix}_tracking"]["pattern"][0]
+            return {
+                f"{prefix}_ready_deadlines": await extract_deadlines(
+                    account, found_data, pattern, cache
+                )
+            }
+
+        return {}
+
     async def process(
         self,
         account: IMAP4_SSL,
@@ -252,6 +266,10 @@ class GenericShipper(GenericBatchMixin, GenericSearchMixin, Shipper):
             await self._collect_carrier_tracking(
                 sensor_type, found_data, account, cache
             )
+        )
+
+        result.update(
+            await self._ready_deadlines(sensor_type, account, found_data, cache)
         )
 
         if is_delivered:

@@ -38,7 +38,14 @@ class GenericSearchMixin:
         if (
             since_date
             and sensor_type.endswith(
-                ("_delivering", "_exception", "_delivered", "_packages", "_pickup")
+                (
+                    "_delivering",
+                    "_exception",
+                    "_delivered",
+                    "_packages",
+                    "_pickup",
+                    "_ready",
+                )
             )
             and sensor_type not in {"dpd_uk_delivering", "post_de_delivering"}
         ):
@@ -137,7 +144,7 @@ class GenericSearchMixin:
             account=account,
             address=email_addresses,
             date=date,
-            subject=subjects,
+            subject=[] if ctx.config.get("local_subject") else subjects,
             body=ctx.config.get(ATTR_BODY, ""),
             header=ctx.forwarding_header,
         )

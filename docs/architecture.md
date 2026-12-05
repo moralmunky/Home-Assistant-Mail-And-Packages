@@ -194,3 +194,35 @@ Known gaps, stated plainly:
 - **eBay delivered-side support is missing** until a genuine eBay delivered email sample is available to build from.
 - **PledgeBox and 4PX delivered-side support is missing, and there is no direct 4PX email parsing**, until genuine delivered / direct-carrier email samples are available to build from; only the sample-backed PledgeBox in-transit notice is parsed today.
 - **The USPS Informed Delivery Daily Digest's PACKAGES section is not parsed.** The digest is processed for mailpiece images and counts only; packages that appear solely in the digest are not tracked.
+
+
+## Proposed pickup-point lifecycle (draft)
+
+This proposal adds opt-in `*_ready` sensors for parcels physically waiting at a
+locker or pickup point, and `zpackages_ready` for their combined count. It does
+not admit general accepted-for-shipping or intermediate transit emails, change
+`*_delivering` (same-day courier delivery), or introduce a parallel `*_today` tier.
+InPost is the initial carrier; other carrier definitions can opt in separately.
+
+An arrival/reminder adds the tracking number to a persisted ready set. Collection
+confirmations remove it, including confirmations found earlier in the configured
+look-back window. Duplicate notices do not add packages. Ready parcels are
+excluded from courier counts and included in the carrier Packages rollup.
+Multi-mailbox summaries deduplicate by ready tracking numbers, not transit IDs.
+
+Ready sets and explicit pickup deadlines survive midnight and restart in the
+existing tracking store, with the existing MAX_TRACKING_AGE_DAYS expiry. A scan
+can discover only notices inside the configured look-back window. Missing or
+deleted collection notices can leave a parcel ready until tracking expiry.
+
+The earliest explicit deadline is exposed by `zpackages_pickup_deadline` and
+`zpackages_pickup_hours`. Dates use the HA local timezone and account for year
+rollover. Hours refresh on coordinator updates, not on a minute timer. Missing
+or invalid absolute dates stay unknown; business-day retention text is not
+guessed. Expiry returns zero hours but does not assert collection or return.
+MIME and HTML parsing runs in a worker; failed/empty IMAP fetches are ignored.
+
+Breaking migration: InPost locker arrival moves from Delivered to Ready.
+Enable Ready together with Delivered and move locker-arrival automations to
+Ready. Courier delivery/collection confirmations still populate Delivered.
+This draft requires agreement on the new state before adoption upstream.

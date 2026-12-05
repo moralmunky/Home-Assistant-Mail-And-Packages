@@ -29,8 +29,19 @@ from .const import (
 from .entity import mailbox_device_name
 
 # Totals that are already sums across shippers inside each mailbox.
-TOTAL_KEYS = {"zpackages_transit", "zpackages_delivering", "zpackages_delivered"}
-PACKAGE_SUFFIXES = ("_packages", "_delivering", "_delivered", "_exception")
+TOTAL_KEYS = {
+    "zpackages_transit",
+    "zpackages_delivering",
+    "zpackages_delivered",
+    "zpackages_ready",
+}
+PACKAGE_SUFFIXES = (
+    "_packages",
+    "_delivering",
+    "_delivered",
+    "_exception",
+    "_ready",
+)
 TIMESTAMP_KEYS = {"mail_updated"}
 
 
@@ -105,8 +116,8 @@ def tracking_key(sensor_key: str) -> str:
     prefix, _, last = sensor_key.rpartition("_")
     if not prefix:
         return f"{sensor_key}_tracking"
-    if last == "delivered":
-        return f"{prefix}_delivered_tracking"
+    if last in ("delivered", "ready"):
+        return f"{prefix}_{last}_tracking"
     return f"{prefix}_tracking"
 
 
@@ -125,9 +136,14 @@ def _total_identifiers(data: Mapping[str, Any], sensor_key: str) -> set[str]:
     for shipper in SHIPPERS:
         if shipper == "amazon":
             continue
-        key = f"{shipper}_delivered_tracking" if delivered else f"{shipper}_tracking"
+        if sensor_key == "zpackages_ready":
+            key = f"{shipper}_ready_tracking"
+        else:
+            key = (
+                f"{shipper}_delivered_tracking" if delivered else f"{shipper}_tracking"
+            )
         ids |= _identifiers(data, key)
-    if not delivered:
+    if sensor_key in ("zpackages_transit", "zpackages_delivering"):
         ids |= _identifiers(data, AMAZON_ORDER)
     return ids
 
@@ -168,6 +184,24 @@ def _as_datetime(value: Any) -> dt.datetime | None:
     return None
 
 
+def _pickup_summary(
+    sensor_key: str, mailboxes: Mapping[str, Mapping[str, Any]]
+) -> tuple[Any, dict[str, Any]]:
+    """Return the earliest known pickup deadline or its remaining hours."""
+    deadlines = [
+        stamp
+        for data in mailboxes.values()
+        if (stamp := _as_datetime(data.get("zpackages_pickup_deadline"))) is not None
+    ]
+    if not deadlines:
+        return None, {}
+    nearest = min(deadlines)
+    if sensor_key == "zpackages_pickup_hours":
+        hours = (nearest - dt.datetime.now(dt.UTC)).total_seconds() / 3600
+        return max(0, round(hours, 2)), {}
+    return nearest, {}
+
+
 def combine(
     sensor_key: str, mailboxes: Mapping[str, Mapping[str, Any]]
 ) -> tuple[Any, dict[str, Any]]:
@@ -179,6 +213,9 @@ def combine(
             if (stamp := _as_datetime(data.get(sensor_key))) is not None
         ]
         return (max(stamps) if stamps else None), {}
+
+    if sensor_key in ("zpackages_pickup_deadline", "zpackages_pickup_hours"):
+        return _pickup_summary(sensor_key, mailboxes)
 
     counts: dict[str, int] = {}
     id_sets: dict[str, set[str]] = {}
