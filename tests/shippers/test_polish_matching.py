@@ -1,4 +1,4 @@
-"""Recognize Polish notification variants without changing their lifecycle."""
+"""Recognize Polish notification variants within the pickup lifecycle."""
 
 from email.header import Header
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -14,11 +14,11 @@ from custom_components.mail_and_packages.shippers.generic import GenericShipper
     [
         ("inpost_pl_delivered", "Potwierdzenie odbioru paczki"),
         ("inpost_pl_delivering", "Kurier InPost - Kod do odbioru Twojej paczki"),
-        ("inpost_pl_delivered", "InPost - Paczka umieszczona w Paczkomacie"),
+        ("inpost_pl_ready", "InPost - Paczka umieszczona w Paczkomacie"),
     ],
 )
 def test_inpost_notification_variants(sensor, subject):
-    """Keep the old locker classification while adding confirmed variants."""
+    """Keep collection confirmations and locker arrivals in separate stages."""
     assert any(part in subject for part in SENSOR_DATA[sensor]["subject"])
 
 
