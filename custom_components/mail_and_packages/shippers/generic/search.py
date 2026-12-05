@@ -138,7 +138,8 @@ class GenericSearchMixin:
             address=email_addresses,
             date=date,
             subject=subjects,
-            body=ctx.config.get(ATTR_BODY, ""),
+            # Body regexes and date rules are evaluated on decoded MIME content.
+            body="" if ctx.config.get("local_body") else ctx.config.get(ATTR_BODY, ""),
             header=ctx.forwarding_header,
         )
 
