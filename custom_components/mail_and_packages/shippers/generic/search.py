@@ -144,6 +144,7 @@ class GenericSearchMixin:
             account=account,
             address=email_addresses,
             date=date,
+            # Verify decoded MIME subjects after a sender/date search.
             subject=[] if ctx.config.get("local_subject") else subjects,
             body=ctx.config.get(ATTR_BODY, ""),
             header=ctx.forwarding_header,

@@ -710,6 +710,7 @@ SENSOR_DATA = {
         ],
         "subject": [
             "InPost - Potwierdzenie odbioru",
+            "Potwierdzenie odbioru paczki",
         ],
     },
     "inpost_pl_delivering": {
@@ -720,6 +721,7 @@ SENSOR_DATA = {
         ],
         "subject": [
             "Kurier InPost: Twoja paczka jest w drodze",
+            "Kod do odbioru Twojej paczki",
             "prawie u Ciebie",
         ],
     },
@@ -753,7 +755,8 @@ SENSOR_DATA = {
             "KurierDPD10@dpd.com.pl",
             "powiadomienia@allegromail.pl",
         ],
-        "subject": ["została doręczona"],
+        "local_subject": True,
+        "subject": ["została doręczona", "DPD Polska - doręczone!"],
     },
     "dpd_com_pl_delivering": {
         "email": [
@@ -770,11 +773,12 @@ SENSOR_DATA = {
             "KurierDPD10@dpd.com.pl",
             "powiadomienia@allegromail.pl",
         ],
+        "local_subject": True,
         "subject": [
             "Bezpieczne doręczenie",
             "przesyłka została nadana",
         ],
-        "body": ["Dziś doręczamy", "DPD Polska"],
+        "body": ["Dziś doręczamy", "Dziś doręczymy", "DPD Polska"],
     },
     "dpd_com_pl_packages": {},
     "dpd_com_pl_tracking": {
