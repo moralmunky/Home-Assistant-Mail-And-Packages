@@ -481,6 +481,7 @@ SENSOR_DATA = {
     "fedex_delivered": {
         "email": [
             "TrackingUpdates@fedex.com",
+            "trackingmail@fedex.com",
             "fedexcanada@fedex.com",
             "noreply@fedex.com",
         ],
@@ -493,6 +494,7 @@ SENSOR_DATA = {
     "fedex_delivering": {
         "email": [
             "TrackingUpdates@fedex.com",
+            "trackingmail@fedex.com",
             "fedexcanada@fedex.com",
             "noreply@fedex.com",
         ],
@@ -500,7 +502,7 @@ SENSOR_DATA = {
             "Delivery scheduled for today",
             "Your package is scheduled for delivery today",
             "Your package is now out for delivery",
-            "Your shipment is out for delivery today",
+            "Your shipment is out for delivery",
             "out for delivery today",
             "Ihre Sendung wird voraussichtlich heute zugestellt",
         ],
@@ -509,6 +511,7 @@ SENSOR_DATA = {
     "fedex_exception": {
         "email": [
             "TrackingUpdates@fedex.com",
+            "trackingmail@fedex.com",
             "fedexcanada@fedex.com",
             "noreply@fedex.com",
         ],
