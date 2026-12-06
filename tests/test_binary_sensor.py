@@ -58,7 +58,7 @@ async def test_binary_sensor_no_updates(
 
     await hass.config_entries.async_forward_entry_unload(entry, "binary_sensor")
     await hass.config_entries.async_forward_entry_setups(entry, ["binary_sensor"])
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
     state = hass.states.get(usps_updated_id)
     assert state
