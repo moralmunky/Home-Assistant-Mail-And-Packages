@@ -299,6 +299,44 @@ def test_generic_custom_search_rules_edge_cases(hass):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("sensor", "subject"),
+    [
+        ("fedex_delivering", "Your shipment is out for delivery"),
+        ("fedex_delivered", "Your shipment was delivered"),
+        ("fedex_exception", "FedEx Delivery Exception"),
+    ],
+)
+async def test_fedex_trackingmail_sender_and_subject(hass, mock_imap, sensor, subject):
+    """Test FedEx emails from trackingmail@fedex.com and shortened out-for-delivery subject (#1618)."""
+    shipper = GenericShipper(
+        hass,
+        {
+            "image_path": "test/path/fedex/",
+            "image_name": "testfilename.jpg",
+        },
+    )
+
+    raw_email = (
+        'From: "FedEx" <trackingmail@fedex.com>\r\n'
+        "To: testuser@fake.email\r\n"
+        f"Subject: {subject}\r\n"
+        "MIME-Version: 1.0\r\n"
+        "Content-Type: text/plain; charset=UTF-8\r\n\r\n"
+        "Tracking number: 123456789012\r\n"
+    )
+    mock_imap.select.return_value = ("OK", [b""])
+    mock_imap.uid.return_value = MagicMock(result="OK", lines=[b"1"])
+    mock_imap.fetch.side_effect = _generate_fetch_side_effect(raw_email)
+
+    with patch(
+        "custom_components.mail_and_packages.shippers.generic.helpers.Path.mkdir"
+    ):
+        result = await shipper.process(mock_imap, "today", sensor)
+    assert result[ATTR_COUNT] == 1
+
+
+@pytest.mark.asyncio
 async def test_auspost_delivered_subjects(hass, mock_imap):
     """Test Australia Post delivered emails match both shipment and parcel subject lines."""
     shipper = GenericShipper(hass, {})
