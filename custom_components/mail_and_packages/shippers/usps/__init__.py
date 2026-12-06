@@ -6,6 +6,7 @@ import contextlib
 import email
 import email.utils
 import logging
+import quopri
 import re
 import shutil
 from datetime import date, datetime
@@ -58,6 +59,19 @@ from custom_components.mail_and_packages.utils.imap import email_fetch, email_se
 from .image import extract_jpeg_attachment, extract_usps_images
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _count_unscanned_mailpieces(raw_content: str) -> int:
+    """Count unscanned mailpieces in QP-decoded USPS Informed Delivery content."""
+    decoded = quopri.decodestring(raw_content.encode("utf-8", "ignore")).decode(
+        "utf-8", "ignore"
+    )
+    unscanned_matches = decoded.count("mailpiece-with-no-image-id")
+    if unscanned_matches == 0:
+        unscanned_matches = len(
+            re.findall(r"\bimage-no-mailpieces?700\.jpg\b", decoded)
+        )
+    return unscanned_matches
 
 
 def extract_digest_target_date(subject: str | None, current_date: date) -> date | None:
@@ -191,12 +205,7 @@ class USPSShipper(Shipper):
         has_mail_images = scanned_count > 0
 
         # Count unscanned mailpieces from both new and legacy USPS Informed Delivery formats
-        unscanned_matches = all_msg_content.count("mailpiece-with-no-image-id")
-        if unscanned_matches == 0:
-            legacy_matches = len(
-                re.findall(r"\bimage-no-mailpieces?700\.jpg\b", all_msg_content)
-            )
-            unscanned_matches = legacy_matches
+        unscanned_matches = _count_unscanned_mailpieces(all_msg_content)
 
         if placeholder_str in images:
             unscanned_count = max(1, unscanned_matches)
