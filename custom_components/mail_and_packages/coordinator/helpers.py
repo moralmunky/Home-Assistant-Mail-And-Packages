@@ -104,7 +104,7 @@ def initialize_data(config: dict) -> dict:
 async def setup_image_config(hass: HomeAssistant, config: dict) -> dict:
     """Configure image paths and filenames for all shippers."""
     image_path = default_image_path(hass, config)
-    config["image_path"] = image_path
+    config["image_path"] = hass.config.path(image_path)
 
     shipper_images = {
         "amazon_image": (True, False, False, False),
