@@ -74,6 +74,15 @@ class PackagesBinarySensor(CoordinatorEntity, BinarySensorEntity):
         return False
 
     @property
+    def available(self) -> bool:
+        """Return False until the coordinator has data.
+
+        The first refresh runs in the background, so reporting "off" before it
+        completes would look like a new off -> on event after every restart.
+        """
+        return super().available and self.coordinator.data is not None
+
+    @property
     def is_on(self) -> bool:
         """Return True if the image is updated."""
         if self.coordinator.data is None:
