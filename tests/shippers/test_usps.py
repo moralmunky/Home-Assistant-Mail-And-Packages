@@ -24,6 +24,7 @@ from custom_components.mail_and_packages.const import (
 )
 from custom_components.mail_and_packages.shippers.usps import (
     USPSShipper,
+    _count_unscanned_mailpieces,
     extract_digest_target_date,
     is_email_from_prior_day,
 )
@@ -1460,3 +1461,17 @@ def test_is_email_from_prior_day():
         is False
     )
     assert is_email_from_prior_day(None, None, today) is False
+
+
+def test_count_unscanned_mailpieces_handles_qp_soft_line_breaks():
+    """Test unscanned mailpiece counting handles quoted-printable soft line breaks (#1618)."""
+    # Marker split across lines by quoted-printable soft line break
+    qp_html = (
+        '<div id=3D"mailpiece-with-no-=\r\nimage-id">piece 1</div>\r\n'
+        '<div id=3D"mailpiece-with-no-image-id">piece 2</div>\r\n'
+    )
+    assert _count_unscanned_mailpieces(qp_html) == 2
+
+    # Legacy placeholder filename also works when QP-split
+    qp_legacy = "src=3Dimage-no-mail=\r\npiece700.jpg"
+    assert _count_unscanned_mailpieces(qp_legacy) == 1
