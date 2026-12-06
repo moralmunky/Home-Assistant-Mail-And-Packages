@@ -9,6 +9,8 @@ The integration automatically creates a **USPS camera entity** (`camera.mail_usp
 You can use this camera entity directly in any Lovelace card that supports cameras (picture entity card, picture elements, etc.).
 
 > **Note:** The camera entity is enabled by default. If you don't see it, check **Settings** → **Devices & services** → **Integrations** → **Mail and Packages** → **entities** to confirm it is enabled.
+>
+> **Note on mail counts:** Promotional campaign images attached to USPS Informed Delivery digests (such as `mailer-*.jpg` and `content-*.jpg`) are intentionally filtered out as junk mail. Because of this, `sensor.mail_usps_mail` can report a lower count than the digest's "Expected Today" total when a digest includes promotional mailers.
 
 ### Using Camera Proxy in Notifications (Recommended)
 
