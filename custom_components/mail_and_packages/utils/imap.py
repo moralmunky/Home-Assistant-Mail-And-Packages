@@ -95,6 +95,8 @@ class InvalidAuth(HomeAssistantError):
     """Raise exception for invalid credentials."""
 
 
+_AUTHENTICATED_STATES = frozenset({AUTH, SELECTED})
+
 _INVALID_AUTH_MARKERS = (
     "AUTHENTICATIONFAILED",
     "AUTHORIZATIONFAILED",
@@ -168,7 +170,7 @@ async def _authenticate_imap_account(
                         account.xoauth2(user, oauth_token),
                         timeout=min(timeout, 15.0),
                     )
-                    if account.protocol.state not in {AUTH, SELECTED}:
+                    if account.protocol.state not in _AUTHENTICATED_STATES:
                         if _is_transient_oauth_not_connected(res):
                             _LOGGER.warning(
                                 "OAuth login authenticated but mailbox backend is not connected for %s. Lines: %s",
@@ -188,13 +190,13 @@ async def _authenticate_imap_account(
                     raise
             else:
                 res = await account.login(user, pwd)
-                if account.protocol.state not in {AUTH, SELECTED}:
+                if account.protocol.state not in _AUTHENTICATED_STATES:
                     _raise_for_password_login_failure(res)
         except (AioImapException, OSError) as err:
             _LOGGER.error("Error logging in to IMAP Server: %s", err)
             raise
 
-    if account.protocol.state not in {AUTH, SELECTED}:
+    if account.protocol.state not in _AUTHENTICATED_STATES:
         _LOGGER.error(
             "Error logging in to IMAP Server. State: %s", account.protocol.state
         )
