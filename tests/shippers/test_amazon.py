@@ -2730,3 +2730,235 @@ async def test_amazon_out_for_delivery_multi_item_subject(hass):
     assert delivering_result["amazon_delivering"] == 1
     assert packages_result["amazon_packages"] == 1
     assert packages_result["amazon_order"] == ["111-2222222-3333333"]
+
+
+@pytest.mark.asyncio
+async def test_amazon_locker_counted_as_delivered_not_in_transit(hass):
+    """Test locker pickup email moves shipped order from in-transit to delivered."""
+    today = dt.date(2026, 12, 2)
+    shipped_raw = (
+        b"From: shipment-tracking@amazon.com\r\n"
+        b"Subject: Your Amazon.com order of Widget has shipped!\r\n"
+        b"Date: Tue, 1 Dec 2026 10:00:00 +0000\r\n"
+        b"\r\n"
+        b"Order #113-1234567-7654321\r\n"
+        b"Arriving: Wednesday, December 2\r\n"
+    )
+    locker_raw = (
+        b"From: Amazon Locker <thehub@amazon.com>\r\n"
+        b"Subject: You have a package to pick up at the Test Amazon Locker -\r\n"
+        b" 123456\r\n"
+        b"Date: Wed, 2 Dec 2026 19:12:19 +0000\r\n"
+        b"\r\n"
+        b"Hi User, Your package is ready for pickup at the Test Amazon Locker "
+        b"for Unit 101 until 12/06/2026 Order #: 113-1234567-7654321.\r\n"
+        b"Pickup code\r\n"
+        b"123456\r\n"
+    )
+    account = AsyncMock()
+
+    async def fake_fetch(_account, email_id, _part):
+        eid = email_id.decode() if isinstance(email_id, bytes) else email_id
+        if eid == "1":
+            return ("OK", [shipped_raw])
+        return ("OK", [locker_raw])
+
+    with (
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.get_today",
+            return_value=today,
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.image.get_today",
+            return_value=today,
+        ),
+        patch(
+            "custom_components.mail_and_packages.utils.amazon.get_today",
+            return_value=today,
+        ),
+        patch(
+            "custom_components.mail_and_packages.utils.amazon.email_search",
+            new_callable=AsyncMock,
+            return_value=("OK", [b"1 2"]),
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.image.email_search",
+            new_callable=AsyncMock,
+            return_value=("OK", [b"2"]),
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_fetch",
+            new_callable=AsyncMock,
+            side_effect=fake_fetch,
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.image.email_fetch",
+            new_callable=AsyncMock,
+            side_effect=fake_fetch,
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.image.cleanup_images",
+        ),
+    ):
+        shipper = AmazonShipper(hass, {"amazon_domain": "amazon.com"})
+        packages_res = await shipper.process(account, "today", AMAZON_PACKAGES)
+        delivered_res = await shipper.process(account, "today", AMAZON_DELIVERED)
+
+    assert packages_res[AMAZON_PACKAGES] == 0
+    assert packages_res["amazon_order"] == []
+    assert delivered_res[AMAZON_DELIVERED] == 1
+    assert delivered_res["amazon_delivered_order"] == ["113-1234567-7654321"]
+
+
+@pytest.mark.asyncio
+async def test_amazon_locker_reminder_not_counted_as_delivered(hass):
+    """Test locker Reminder emails are not counted as new deliveries."""
+    today = dt.date(2026, 12, 4)
+    reminder_raw = (
+        b"From: Amazon Locker <thehub@amazon.com>\r\n"
+        b"Subject: Reminder: You have a package to pick up at the Test Amazon Locker -\r\n"
+        b" 123456\r\n"
+        b"Date: Fri, 4 Dec 2026 10:00:00 +0000\r\n"
+        b"\r\n"
+        b"Hi User, Your package is ready for pickup until 12/06/2026 "
+        b"Order #: 113-1234567-7654321.\r\n"
+        b"Pickup code\r\n"
+        b"123456\r\n"
+    )
+    account = AsyncMock()
+
+    with (
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.image.get_today",
+            return_value=today,
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.image.email_search",
+            new_callable=AsyncMock,
+            return_value=("OK", [b"1"]),
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.image.email_fetch",
+            new_callable=AsyncMock,
+            return_value=("OK", [reminder_raw]),
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.image.cleanup_images",
+        ),
+    ):
+        shipper = AmazonShipper(hass, {"amazon_domain": "amazon.com"})
+        count = await shipper._amazon_search(
+            account, None, None, "amazon.com", None, None, ""
+        )
+
+    assert count == 0
+
+
+@pytest.mark.asyncio
+async def test_amazon_hub_persists_past_midnight_and_deduplicates_reminders(hass):
+    """Test _amazon_hub keeps packages until the hold deadline and deduplicates reminders."""
+    today = dt.date(2026, 12, 4)
+    original_raw = (
+        b"From: Amazon Locker <thehub@amazon.com>\r\n"
+        b"Subject: You have a package to pick up at the Test Amazon Locker -\r\n"
+        b" 123456\r\n"
+        b"Date: Wed, 2 Dec 2026 19:12:19 +0000\r\n"
+        b"\r\n"
+        b"Hi User, Your package is ready for pickup until 12/06/2026 "
+        b"Order #: 113-1234567-7654321.\r\n"
+        b"Pickup code\r\n"
+        b"123456\r\n"
+    )
+    reminder_raw = (
+        b"From: Amazon Locker <thehub@amazon.com>\r\n"
+        b"Subject: Reminder: You have a package to pick up at the Test Amazon Locker -\r\n"
+        b" 123456\r\n"
+        b"Date: Fri, 4 Dec 2026 10:00:00 +0000\r\n"
+        b"\r\n"
+        b"Hi User, Your package is ready for pickup until 12/06/2026 "
+        b"Order #: 113-1234567-7654321.\r\n"
+        b"Pickup code\r\n"
+        b"123456\r\n"
+    )
+    account = AsyncMock()
+
+    async def fake_fetch(_account, email_id, _part):
+        eid = email_id.decode() if isinstance(email_id, bytes) else email_id
+        return ("OK", [original_raw if eid == "1" else reminder_raw])
+
+    with (
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.get_today",
+            return_value=today,
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_search",
+            new_callable=AsyncMock,
+            side_effect=[("OK", [b""]), ("OK", [b"1 2"])],
+        ) as mock_search,
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_fetch",
+            new_callable=AsyncMock,
+            side_effect=fake_fetch,
+        ),
+    ):
+        shipper = AmazonShipper(hass, {"amazon_domain": "amazon.com"})
+        result = await shipper.process(account, "today", AMAZON_HUB)
+
+    assert result == {AMAZON_HUB: 1, AMAZON_HUB_CODE: ["123456"]}
+    # Verify search window looks back past midnight
+    assert mock_search.call_args_list[0].args[2] == "29-Nov-2026"
+
+
+@pytest.mark.asyncio
+async def test_amazon_hub_drops_expired_locker_package(hass):
+    """Test _amazon_hub excludes packages past their hold deadline or 3-day fallback."""
+    expired_until_raw = (
+        b"From: Amazon Locker <thehub@amazon.com>\r\n"
+        b"Subject: You have a package to pick up at the Test Amazon Locker - 111111\r\n"
+        b"Date: Wed, 2 Dec 2026 19:12:19 +0000\r\n"
+        b"\r\n"
+        b"Hi User, Your package is ready for pickup until 12/06/2026.\r\n"
+        b"Pickup code 111111\r\n"
+    )
+    expired_date_raw = (
+        b"From: Amazon Locker <thehub@amazon.com>\r\n"
+        b"Subject: You have a package to pick up at the Test Amazon Locker - 222222\r\n"
+        b"Date: Thu, 3 Dec 2026 12:00:00 +0000\r\n"
+        b"\r\n"
+        b"Pickup code 222222\r\n"
+    )
+    active_date_raw = (
+        b"From: Amazon Locker <thehub@amazon.com>\r\n"
+        b"Subject: You have a package to pick up at the Test Amazon Locker - 333333\r\n"
+        b"Date: Fri, 4 Dec 2026 12:00:00 +0000\r\n"
+        b"\r\n"
+        b"Pickup code 333333\r\n"
+    )
+    account = AsyncMock()
+    messages = {"1": expired_until_raw, "2": expired_date_raw, "3": active_date_raw}
+
+    async def fake_fetch(_account, email_id, _part):
+        eid = email_id.decode() if isinstance(email_id, bytes) else email_id
+        return ("OK", [messages[eid]])
+
+    with (
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.get_today",
+            return_value=dt.date(2026, 12, 7),
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_search",
+            new_callable=AsyncMock,
+            side_effect=[("OK", [b""]), ("OK", [b"1 2 3"])],
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_fetch",
+            new_callable=AsyncMock,
+            side_effect=fake_fetch,
+        ),
+    ):
+        shipper = AmazonShipper(hass, {"amazon_domain": "amazon.com"})
+        result = await shipper.process(account, "today", AMAZON_HUB)
+
+    assert result == {AMAZON_HUB: 1, AMAZON_HUB_CODE: ["333333"]}
