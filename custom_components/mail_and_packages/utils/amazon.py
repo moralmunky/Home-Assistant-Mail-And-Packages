@@ -17,6 +17,7 @@ from custom_components.mail_and_packages.const import (
     AMAZON_DELIVERED_SUBJECT,
     AMAZON_DOMAINS,
     AMAZON_EMAIL,
+    AMAZON_HUB_SUBJECT,
     AMAZON_ORDERED_SUBJECT,
     AMAZON_SHIPMENT_SUBJECT,
     AMAZON_SHIPMENT_TRACKING,
@@ -389,7 +390,10 @@ async def search_amazon_emails(
     past_date = get_today() - dt.timedelta(days=days)
     tfmt = past_date.strftime("%d-%b-%Y")
     amazon_subjects = (
-        AMAZON_DELIVERED_SUBJECT + AMAZON_SHIPMENT_SUBJECT + AMAZON_ORDERED_SUBJECT
+        AMAZON_DELIVERED_SUBJECT
+        + AMAZON_SHIPMENT_SUBJECT
+        + AMAZON_ORDERED_SUBJECT
+        + AMAZON_HUB_SUBJECT
     )
     if domain:
         amazon_subjects = filter_amazon_strings(amazon_subjects, domain)

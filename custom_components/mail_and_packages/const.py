@@ -270,6 +270,9 @@ AMAZON_HUB_SUBJECT = [
 ]
 AMAZON_HUB_SUBJECT_SEARCH = "(a package to pick up)(.*)(\\d{6})"
 AMAZON_HUB_BODY = "(Your pickup code is <b>|Pickup code\\s*(?:<[^>]*>\\s*)*)(\\d{6})"
+AMAZON_HUB_DEADLINE_REGEX = r"\buntil\s+(\d{1,2}/\d{1,2}/\d{4})\b"
+DEFAULT_AMAZON_HUB_DAYS = 3
+AMAZON_HUB_SEARCH_DAYS = 5
 AMAZON_TIME_PATTERN = [
     "will arrive:",
     "estimated delivery date is:",

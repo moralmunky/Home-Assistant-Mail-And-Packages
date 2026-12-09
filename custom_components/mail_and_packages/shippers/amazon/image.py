@@ -12,6 +12,8 @@ import anyio
 
 from custom_components.mail_and_packages.const import (
     AMAZON_DELIVERED_SUBJECT,
+    AMAZON_HUB_EMAIL,
+    AMAZON_HUB_SUBJECT,
     ASSET_ROOT,
     CONF_DURATION,
 )
@@ -55,7 +57,7 @@ class AmazonImageMixin:
     ) -> int:
         """Find Amazon Delivered email and handle images."""
         _LOGGER.debug("=== AMAZON DELIVERED SEARCH START ===")
-        subjects = AMAZON_DELIVERED_SUBJECT
+        subjects = [*AMAZON_DELIVERED_SUBJECT, *AMAZON_HUB_SUBJECT]
         today = get_today().strftime("%d-%b-%Y")
         count = 0
         all_image_urls = []
@@ -65,7 +67,11 @@ class AmazonImageMixin:
             f"{image_path or ''}amazon/",
         )
 
-        address_list = amazon_email_addresses(fwds, amazon_domain)
+        address_list = list(
+            dict.fromkeys(
+                [*amazon_email_addresses(fwds, amazon_domain), *AMAZON_HUB_EMAIL]
+            )
+        )
         _LOGGER.debug("Amazon email search addresses: %s", address_list)
         if amazon_domain:
             subjects = filter_amazon_strings(subjects, amazon_domain)

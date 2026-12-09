@@ -27,6 +27,7 @@ from custom_components.mail_and_packages.const import (
     AMAZON_HUB_BODY,
     AMAZON_HUB_CODE,
     AMAZON_HUB_EMAIL,
+    AMAZON_HUB_SEARCH_DAYS,
     AMAZON_HUB_SUBJECT,
     AMAZON_ORDERED_SUBJECT,
     AMAZON_OTP,
@@ -42,6 +43,7 @@ from custom_components.mail_and_packages.const import (
     AMAZON_OTP_SUBJECT,
     AMAZON_PATTERN,
     DEFAULT_AMAZON_DAYS,
+    DEFAULT_AMAZON_HUB_DAYS,
 )
 from custom_components.mail_and_packages.utils.amazon import (
     amazon_email_addresses,
@@ -66,6 +68,7 @@ from .helpers import (
     _extract_exception_from_parts,
     _extract_first_order_id,
     _extract_hub_code_from_parts,
+    _is_hub_email_active,
     _iter_visible_texts,
 )
 from .image import AmazonImageMixin
@@ -194,7 +197,9 @@ class AmazonSearchMixin(AmazonImageMixin):
             return self._parsed_context_cache[cache_key]
 
         today_date = get_today()
-        address_list = amazon_email_addresses(fwds, domain)
+        address_list = list(
+            dict.fromkeys([*amazon_email_addresses(fwds, domain), *AMAZON_HUB_EMAIL])
+        )
         unique_emails = await search_amazon_emails(
             account, address_list, days, domain, cache, forwarding_header
         )
@@ -295,7 +300,8 @@ class AmazonSearchMixin(AmazonImageMixin):
 
             email_msg = get_email_body(msg)
             if any(
-                s.lower() in email_subject.lower() for s in AMAZON_DELIVERED_SUBJECT
+                s.lower() in email_subject.lower()
+                for s in (*AMAZON_DELIVERED_SUBJECT, *AMAZON_HUB_SUBJECT)
             ):
                 self._handle_delivered_email(email_subject, email_msg, ctx)
                 continue
@@ -402,10 +408,12 @@ class AmazonSearchMixin(AmazonImageMixin):
     ) -> dict[str, Any]:
         """Find Amazon Hub code."""
         _LOGGER.debug("=== AMAZON HUB SEARCH START ===")
-        count = 0
-        code = []
+        code: list[str] = []
         processed_ids = []
-        today = get_today().strftime("%d-%b-%Y")
+        today_date = get_today()
+        since_date = (today_date - dt.timedelta(days=AMAZON_HUB_SEARCH_DAYS)).strftime(
+            "%d-%b-%Y"
+        )
         address_list = list(
             dict.fromkeys([*amazon_email_addresses(fwds, domain), *AMAZON_HUB_EMAIL])
         )
@@ -414,7 +422,7 @@ class AmazonSearchMixin(AmazonImageMixin):
             (server_response, data) = await email_search(
                 account,
                 address_list,
-                today,
+                since_date,
                 search_subject,
                 body=AMAZON_HUB_BODY,
                 header=forwarding_header,
@@ -431,11 +439,15 @@ class AmazonSearchMixin(AmazonImageMixin):
                 else:
                     msg_parts = (await email_fetch(account, num, "(RFC822)"))[1]
 
+                if not _is_hub_email_active(
+                    msg_parts, today_date, DEFAULT_AMAZON_HUB_DAYS
+                ):
+                    continue
+
                 if hub_code := _extract_hub_code_from_parts(msg_parts):
-                    count += 1
                     if hub_code not in code:
                         code.append(hub_code)
-        return {AMAZON_HUB: count, AMAZON_HUB_CODE: code}
+        return {AMAZON_HUB: len(code), AMAZON_HUB_CODE: code}
 
     async def _amazon_otp(
         self,
