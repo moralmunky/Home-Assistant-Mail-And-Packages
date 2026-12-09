@@ -43,7 +43,9 @@ from custom_components.mail_and_packages.const import (
 )
 from custom_components.mail_and_packages.shippers.amazon import AmazonShipper
 from custom_components.mail_and_packages.shippers.amazon.helpers import (
+    _extract_hub_hold_deadline,
     _is_amazon_delivered,
+    _is_hub_email_active,
 )
 from custom_components.mail_and_packages.shippers.amazon.search import (
     _extract_amazon_otp_code,
@@ -2962,3 +2964,15 @@ async def test_amazon_hub_drops_expired_locker_package(hass):
         result = await shipper.process(account, "today", AMAZON_HUB)
 
     assert result == {AMAZON_HUB: 1, AMAZON_HUB_CODE: ["333333"]}
+
+
+def test_amazon_hub_hold_helpers_edge_cases():
+    """Test edge cases for _extract_hub_hold_deadline and _is_hub_email_active."""
+    today = dt.date(2026, 12, 7)
+    assert _extract_hub_hold_deadline("") is None
+    assert _extract_hub_hold_deadline("ready for pickup until 99/99/2026") is None
+    assert _is_hub_email_active([None], today) is True
+    bad_date_raw = (
+        b"Date: not-a-valid-date\r\nSubject: Locker\r\n\r\nPickup code 123456"
+    )
+    assert _is_hub_email_active([bad_date_raw], today) is True
