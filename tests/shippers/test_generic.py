@@ -2298,7 +2298,7 @@ async def test_aliexpress_delivered_2026_format(hass, mock_imap_aliexpress_deliv
 async def test_aliexpress_with_local_carrier_2026_format(
     hass, mock_imap_aliexpress_with_local_carrier
 ):
-    """Test AliExpress with-local-carrier email parsing (2026 subject format)."""
+    """Test AliExpress with-local-carrier email is ignored (in-transit, not out for delivery)."""
     shipper = GenericShipper(hass, {"image_path": "test/path/"})
 
     result = await shipper.process(
@@ -2306,15 +2306,15 @@ async def test_aliexpress_with_local_carrier_2026_format(
         "today",
         "aliexpress_delivering",
     )
-    assert result[ATTR_COUNT] == 1
-    assert result[ATTR_TRACKING] == ["JY26CAA0D000551012"]
+    assert result[ATTR_COUNT] == 0
+    assert result[ATTR_TRACKING] == []
 
 
 @pytest.mark.asyncio
 async def test_aliexpress_order_shipped_2026_format(
     hass, mock_imap_aliexpress_order_shipped
 ):
-    """Test AliExpress order-shipped email parsing (2026 subject format)."""
+    """Test AliExpress order-shipped email is ignored (in-transit, not out for delivery)."""
     shipper = GenericShipper(hass, {"image_path": "test/path/"})
 
     result = await shipper.process(
@@ -2322,8 +2322,8 @@ async def test_aliexpress_order_shipped_2026_format(
         "today",
         "aliexpress_delivering",
     )
-    assert result[ATTR_COUNT] == 1
-    assert len(result[ATTR_TRACKING]) == 1
+    assert result[ATTR_COUNT] == 0
+    assert result[ATTR_TRACKING] == []
 
 
 @pytest.mark.asyncio
@@ -2426,17 +2426,16 @@ async def test_shopify_delivered_class(hass, mock_imap_shopify_delivered):
 @pytest.mark.parametrize(
     ("subject", "expected_sensor"),
     [
-        ("Order 8211968327931234: order shipped", "aliexpress_delivering"),
-        ("Order 8211968327931234: collected by the carrier", "aliexpress_delivering"),
-        (
-            "Package JY26CAA0D000551012: left the departure region",
-            "aliexpress_delivering",
-        ),
-        ("Package JY26CAA0D000551012: at customs", "aliexpress_delivering"),
-        ("Package JY26CAA0D000551012 has cleared customs", "aliexpress_delivering"),
-        ("Package JY26CAA0D000551012: in your country/region", "aliexpress_delivering"),
-        ("Package HM0000010001198611: in local transit", "aliexpress_delivering"),
-        ("Package JY26CAA0D000551012: with local carrier", "aliexpress_delivering"),
+        # Intermediate in-transit statuses must not trigger delivering
+        ("Order 8211968327931234: order shipped", None),
+        ("Order 8211968327931234: collected by the carrier", None),
+        ("Package JY26CAA0D000551012: left the departure region", None),
+        ("Package JY26CAA0D000551012: at customs", None),
+        ("Package JY26CAA0D000551012 has cleared customs", None),
+        ("Package JY26CAA0D000551012: in your country/region", None),
+        ("Package HM0000010001198611: in local transit", None),
+        ("Package JY26CAA0D000551012: with local carrier", None),
+        # Actionable same-day statuses
         ("Package JY26CAA0D000551012 is out for delivery", "aliexpress_delivering"),
         ("Package JY26CAA0D000551012 has been delivered", "aliexpress_delivered"),
         # Non-shipping notifications from the same sender must not match
