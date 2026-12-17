@@ -25,6 +25,7 @@ This repository is a **Home Assistant Custom Integration** that connects to an I
 
 ### Architecture & Design Reference
 - For detailed system architecture, sensor lifecycle definitions, and design rationales (such as why general in-transit emails are not tracked), consult [docs/architecture.md](file:///home/firstof9/github/Home-Assistant-Mail-And-Packages/docs/architecture.md).
+- **Do NOT Track Intermediate Shipping/Transit Statuses**: `*_delivering` sensors must **only** match actionable same-day delivery notices (e.g., "out for delivery" or scheduled for delivery today). **Never** add subject or body patterns for general shipped, picked up, collected by carrier, customs, departed, or other intermediate in-transit notifications—they cause sensors to turn on prematurely and stay stuck across multi-day transit windows.
 
 ### IMAP Integration & Compatibility Guidelines
 - **IMAP RFC Compliance**: All IMAP query keys and arguments used in search commands (e.g. `search()`) must strictly conform to the IMAP RFC specifications (e.g., RFC 3501). Do not use FETCH-specific section/body specifiers (like `BODY[TEXT]`) inside `SEARCH` commands; instead, use standard search keys such as `BODY` or `TEXT` to prevent setup/login timeouts or parse errors on strictly compliant IMAP servers.
