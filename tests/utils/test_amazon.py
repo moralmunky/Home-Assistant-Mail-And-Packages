@@ -830,3 +830,50 @@ def test_extract_amazon_order_details_single_quotes():
         "Dispatched: ‘Wireless Mouse’ and 2 more items", "", None
     )
     assert fallback_curved == {"name": "Wireless Mouse"}
+
+
+def test_amazon_domains_includes_mexico():
+    """amazon.com.mx is offered as a marketplace."""
+    assert "amazon.com.mx" in AMAZON_DOMAINS
+
+
+def test_amazon_email_addresses_com_mx():
+    """amazon.com.mx searches the senders Amazon México actually uses."""
+    addresses = amazon_email_addresses(domain="amazon.com.mx")
+    assert addresses == [
+        "order-update@amazon.com.mx",
+        "shipment-tracking@amazon.com.mx",
+        "auto-confirm@amazon.com.mx",
+        "pickup-point@amazon.com.mx",
+    ]
+
+
+def test_filter_amazon_strings_com_mx_keeps_spanish_subjects():
+    """Amazon México searches its Spanish subjects, not only the English ones."""
+    subjects = (
+        AMAZON_DELIVERED_SUBJECT + AMAZON_SHIPMENT_SUBJECT + AMAZON_ORDERED_SUBJECT
+    )
+    filtered = filter_amazon_strings(subjects, "amazon.com.mx")
+
+    assert "Entregado:" in filtered
+    assert "Enviado:" in filtered
+    assert "En proceso de entrega:" in filtered
+    assert "Pedido:" in filtered
+
+
+def test_amazon_com_mx_out_for_delivery_subject():
+    """Amazon México's out-for-delivery subject counts as delivering."""
+    subject = "En proceso de entrega: «Estuche de almacenamiento...»"
+    assert any(s.lower() in subject.lower() for s in AMAZON_DELIVERING_SUBJECT)
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("Entregado\n\nLlega el martes\n\nJuan - CIUDAD, MEXICO", "martes"),
+        ("Entregado\n\nLlega el 9 de diciembre\n\nJuan", "9 de diciembre"),
+    ],
+)
+def test_amazon_date_regex_com_mx(message, expected):
+    """Amazon México's weekday and day-month arrival wording is extracted."""
+    assert amazon_date_regex(message) == expected

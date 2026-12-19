@@ -23,6 +23,7 @@ from custom_components.mail_and_packages.const import (
     AMAZON_ATTEMPTED_SUBJECT_LIST,
     AMAZON_DELIVERED,
     AMAZON_DELIVERED_ORDER,
+    AMAZON_DELIVERING,
     AMAZON_EXCEPTION,
     AMAZON_EXCEPTION_ORDER,
     AMAZON_HUB,
@@ -2976,3 +2977,63 @@ def test_amazon_hub_hold_helpers_edge_cases():
         b"Date: not-a-valid-date\r\nSubject: Locker\r\n\r\nPickup code 123456"
     )
     assert _is_hub_email_active([bad_date_raw], today) is True
+
+
+def _amazon_mx_emails() -> dict[str, bytes]:
+    """Load the Amazon México out-for-delivery and shipped emails by IMAP id."""
+    return {
+        "1": Path("tests/test_emails/amazon_mx_out_for_delivery.eml").read_bytes(),
+        "2": Path("tests/test_emails/amazon_mx_shipped.eml").read_bytes(),
+    }
+
+
+@pytest.mark.asyncio
+async def test_amazon_com_mx_shipped_and_out_for_delivery(hass):
+    """Amazon México emails are found by their Spanish subjects and counted."""
+    shipper = AmazonShipper(hass, {"amazon_domain": "amazon.com.mx"})
+    mock_account = AsyncMock()
+    emails = _amazon_mx_emails()
+    today = dt.date(2026, 12, 8)  # a Tuesday: "Llega el martes" means today
+
+    async def _imap_subject_search(account, address, date, subject, header=""):
+        # Like an IMAP SUBJECT search: only subjects we ask for come back.
+        found = [
+            email_id
+            for email_id, subject_prefix in (
+                ("1", "En proceso de entrega:"),
+                ("2", "Enviado:"),
+            )
+            if subject_prefix in subject
+            and any(
+                addr.endswith("@amazon.com.mx") and addr.startswith("shipment-tracking")
+                for addr in address
+            )
+        ]
+        return ("OK", [" ".join(found).encode()])
+
+    async def _fetch(account, email_id, parts):
+        return ("OK", [bytearray(emails[email_id])])
+
+    with (
+        patch(
+            "custom_components.mail_and_packages.utils.amazon.email_search",
+            side_effect=_imap_subject_search,
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_fetch",
+            side_effect=_fetch,
+        ),
+        patch(
+            "custom_components.mail_and_packages.utils.amazon.get_today",
+            return_value=today,
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.get_today",
+            return_value=today,
+        ),
+    ):
+        delivering = await shipper.process(mock_account, "today", AMAZON_DELIVERING)
+        packages = await shipper.process(mock_account, "today", AMAZON_PACKAGES)
+
+    assert delivering[AMAZON_DELIVERING] == 1
+    assert packages[AMAZON_PACKAGES] == 2

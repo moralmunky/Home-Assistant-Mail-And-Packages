@@ -325,7 +325,8 @@
         "amazon_fr": "France (amazon.fr)",
         "amazon_ae": "United Arab Emirates (amazon.ae)",
         "amazon_nl": "Netherlands (amazon.nl)",
-        "amazon_se": "Sweden (amazon.se)"
+        "amazon_se": "Sweden (amazon.se)",
+        "amazon_com_mx": "Mexico (amazon.com.mx)"
       }
     }
   },
