@@ -414,7 +414,11 @@ SENSOR_DATA = {
     },
     "usps_delivering": {
         "email": ["auto-reply@usps.com", "auto-reply@tracking.usps.com"],
-        "subject": ["Expected Delivery on", "Out for Delivery"],
+        "subject": [
+            "Expected Delivery on",
+            "Expected Delivery by",
+            "Out for Delivery",
+        ],
         "body": ["Your item is out for delivery"],
     },
     "usps_exception": {
