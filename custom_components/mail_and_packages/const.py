@@ -1602,6 +1602,19 @@ SENSOR_DATA = {
             r"\b[A-Z]{2}\d{9}[A-Z]{2}\b",
         ],
     },
+    # Mercado Libre (Mexico)
+    # Only the delivered notice is tracked: the "Tu compra está en camino"
+    # email is a multi-day shipped notice ("Llega entre el 2 y 5 de octubre")
+    # and Mercado Libre announces the same-day window in its app, not by email.
+    # The subject term is the ASCII part of "Llegó tu compra, ¡que la
+    # disfrutes!" because search terms are reduced to ASCII before searching.
+    "mercadolibre_delivered": {
+        "email": ["no-reply@info.mercadolibre.com.mx"],
+        "subject": ["que la disfrutes"],
+    },
+    "mercadolibre_delivering": {},
+    "mercadolibre_packages": {},
+    "mercadolibre_tracking": {"pattern": [r"/shipments/(\d{8,14})/"]},
 }
 
 # Sensor definitions
@@ -2602,6 +2615,25 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="bpost_packages",
     ),
+    # Mercado Libre
+    "mercadolibre_delivering": SensorEntityDescription(
+        name="Mail Mercado Libre Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="mercadolibre_delivering",
+    ),
+    "mercadolibre_delivered": SensorEntityDescription(
+        name="Mail Mercado Libre Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="mercadolibre_delivered",
+    ),
+    "mercadolibre_packages": SensorEntityDescription(
+        name="Mail Mercado Libre Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="mercadolibre_packages",
+    ),
     ###
     # !!! Insert new sensors above these summary sensors !!!
     ###
@@ -2817,6 +2849,7 @@ SHIPPERS = [
     "vinted_go",
     "mondial_relay",
     "bpost",
+    "mercadolibre",
 ]
 
 # Authentication types
