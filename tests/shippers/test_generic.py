@@ -3684,3 +3684,53 @@ async def test_hermes_de(hass, request, fixture_name, sensor_type, expected_trac
     result = await shipper.process(mock_imap, "today", sensor_type)
     assert result[ATTR_COUNT] == 1
     assert result[ATTR_TRACKING] == expected_tracking
+
+
+@pytest.mark.asyncio
+async def test_usps_expected_delivery_by_out_for_delivery(hass, mock_imap):
+    """Test USPS 'Expected Delivery by' email with out-for-delivery body matches."""
+    raw_email = (
+        b"From: auto-reply@tracking.usps.com\r\n"
+        b"Subject: USPS Expected Delivery by Saturday, December 19, 2026 arriving by 9:00pm\r\n"
+        b"Date: Sat, 19 Dec 2026 06:35:00 -0500\r\n"
+        b"Content-Type: text/plain; charset=utf-8\r\n"
+        b"\r\n"
+        b"Your item is out for delivery on December 19, 2026 at 6:10 am in "
+        b"PHILADELPHIA, PA. USPS expects to deliver your package today by 9:00pm.\r\n"
+        b"Tracking Number: 9400111899223100012345\r\n"
+    )
+    mock_imap.fetch.side_effect = None
+    mock_imap.fetch.return_value = MagicMock(
+        result="OK",
+        lines=[b"1 FETCH (RFC822 {0})", bytearray(raw_email), b")"],
+    )
+
+    shipper = GenericShipper(hass, {})
+    result = await shipper.process(mock_imap, "today", "usps_delivering")
+    assert result[ATTR_COUNT] == 1
+    assert result[ATTR_TRACKING] == ["9400111899223100012345"]
+
+
+@pytest.mark.asyncio
+async def test_usps_expected_delivery_by_estimate_only_ignored(hass, mock_imap):
+    """Test USPS 'Expected Delivery by' estimate-only email without out-for-delivery text is ignored."""
+    raw_email = (
+        b"From: auto-reply@tracking.usps.com\r\n"
+        b"Subject: USPS Expected Delivery by Monday, December 21, 2026 arriving by 9:00pm\r\n"
+        b"Date: Sat, 19 Dec 2026 06:35:00 -0500\r\n"
+        b"Content-Type: text/plain; charset=utf-8\r\n"
+        b"\r\n"
+        b"Your item is in transit to the next facility. "
+        b"USPS expects to deliver your package by 9:00pm.\r\n"
+        b"Tracking Number: 9400111899223100012345\r\n"
+    )
+    mock_imap.fetch.side_effect = None
+    mock_imap.fetch.return_value = MagicMock(
+        result="OK",
+        lines=[b"1 FETCH (RFC822 {0})", bytearray(raw_email), b")"],
+    )
+
+    shipper = GenericShipper(hass, {})
+    result = await shipper.process(mock_imap, "today", "usps_delivering")
+    assert result[ATTR_COUNT] == 0
+    assert result[ATTR_TRACKING] == []
