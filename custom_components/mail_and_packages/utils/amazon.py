@@ -89,6 +89,12 @@ DOMAIN_LANG_MAP = {
         "Chega ",
     ],
     "amazon.pl": ["Dostarczono:"],
+    "amazon.com.mx": [
+        "Entregado:",
+        "Enviado:",
+        "En proceso de entrega:",
+        "Pedido:",
+    ],
 }
 
 BASE_AMAZON_PREFIXES = [
@@ -103,6 +109,7 @@ DOMAIN_SENDER_MAP = {
     "amazon.de": ["versandbestaetigung@", *BASE_AMAZON_PREFIXES],
     "amazon.it": ["conferma-spedizione@", *BASE_AMAZON_PREFIXES],
     "amazon.es": ["confirmar-envio@", *BASE_AMAZON_PREFIXES],
+    "amazon.com.mx": BASE_AMAZON_PREFIXES,
     "amazon.nl": [
         "update-bestelling@",
         "verzending-volgen@",
