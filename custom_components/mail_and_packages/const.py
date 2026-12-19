@@ -187,6 +187,7 @@ AMAZON_DOMAINS = [
     "amazon.ae",
     "amazon.nl",
     "amazon.se",
+    "amazon.com.mx",
 ]
 AMAZON_DELIVERED_SUBJECT = [
     "Delivered",
@@ -217,6 +218,7 @@ AMAZON_DELIVERING_SUBJECT = [
     "Out for delivery",
     "In Zustellung:",
     "En cours de livraison",
+    "En proceso de entrega:",
 ]
 AMAZON_SHIPMENT_SUBJECT = [
     "Shipped",
@@ -313,6 +315,8 @@ AMAZON_TIME_PATTERN_END = [
 ]
 AMAZON_TIME_PATTERN_REGEX = [
     r"Llega\s+(hoy|mañana)",
+    r"Llega\s+el\s+(\d{1,2}\s+de\s+\w+)",
+    r"Llega\s+el\s+(\w+)",
     "Arriving (\\w+ \\d+) - (\\w+ \\d+)",
     "Arriving (\\w+ \\d+)",
     "Arriving (\\w+ ?\\d*)",
