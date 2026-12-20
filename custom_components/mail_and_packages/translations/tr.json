@@ -1,0 +1,396 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Mail and Packages için yalnızca tek bir yapılandırmaya izin verilir.",
+      "reconfigure_successful": "Yeniden Yapılandırma Başarılı",
+      "oauth_unauthorized": "OAuth yetkisiz: erişim reddedildi veya kimlik doğrulama iptal edildi.",
+      "oauth_imap_refused": "Oturum açtınız ancak {host}, {username} için posta (IMAP) erişimini reddetti. Girdiğiniz adresin oturum açtığınız hesapla aynı olduğundan, posta kutusu için IMAP erişiminin açık olduğundan (Gmail ayarları veya Microsoft 365 için Exchange yönetim merkezi > posta kutusu > E-posta uygulamaları) ve uygulamanızın posta iznini içerdiğinden emin olun. Ayrıntılar Mail and Packages wiki sayfasındaki OAuth2 kurulum bölümündedir.",
+      "oauth_cannot_connect": "Oturum açtınız ancak Home Assistant {host} sunucusuna ulaşamadı. Sunucu adını, bağlantı noktasını ve Home Assistant'ın internete erişebildiğini kontrol edip tekrar deneyin.",
+      "oauth_missing_inbox": "Oturum açtınız ancak {username} posta kutusunda Home Assistant'ın açabileceği bir gelen kutusu bulunamadı.",
+      "missing_credentials": "Mail and Packages için henüz bir OAuth uygulaması kurulmamış. Ayarlar > Cihazlar ve hizmetler > Uygulama kimlik bilgileri bölümünden Google veya Microsoft istemci kimliğinizi ve gizli anahtarınızı ekleyin, ardından tekrar deneyin. Ayrıntılar Mail and Packages wiki sayfasındaki OAuth2 kurulum bölümündedir.",
+      "missing_configuration": "Mail and Packages için henüz bir OAuth uygulaması kurulmamış. Ayarlar > Cihazlar ve hizmetler > Uygulama kimlik bilgileri bölümünden istemci kimliğinizi ve gizli anahtarınızı ekleyin.",
+      "oauth_error": "Oturum açma hizmeti bir hata döndürdü. OAuth uygulamanızın My Home Assistant OAuth yönlendirme URI'sini kullandığından ve Microsoft için uygulamanın herhangi bir kuruluştaki hesaplara izin verdiğinden emin olun. Ayrıntılar Mail and Packages wiki sayfasındaki OAuth2 kurulum bölümündedir.",
+      "oauth_failed": "Oturum açma tamamlanamadı. Lütfen tekrar deneyin.",
+      "oauth_timeout": "Oturum açma işlemi zaman aşımına uğradı. Lütfen tekrar deneyin.",
+      "authorize_url_timeout": "Oturum açma sayfası hazırlanırken zaman aşımı oluştu. Lütfen tekrar deneyin.",
+      "no_url_available": "Home Assistant'ta oturum açma yönlendirmesi için yapılandırılmış bir URL yok. Ayarlar > Sistem > Ağ bölümünden bir URL belirleyin.",
+      "user_rejected_authorize": "Oturum açma iptal edildi veya erişim izni verilmedi.",
+      "reauth_successful": "Yeniden oturum açma başarılı.",
+      "already_configured": "Tüm posta kutuları özeti zaten yapılandırılmış.",
+      "summary_needs_mailboxes": "Tüm posta kutuları özeti için en az iki posta kutusu gereklidir.",
+      "summary_not_configurable": "Tüm posta kutuları özetinin ayarları yoktur; posta kutularınızı otomatik olarak takip eder."
+    },
+    "error": {
+      "cannot_connect": "Posta sunucusuna bağlanılamadı veya oturum açılamadı. Ayrıntılar için lütfen günlüğü kontrol edin.",
+      "invalid_path": "Lütfen görüntüleri başka bir dizinde saklayın.",
+      "ffmpeg_not_found": "MP4 oluşturmak için ffmpeg gereklidir",
+      "amazon_domain": "Geçersiz yönlendirme e-posta adresi.",
+      "file_not_found": "Görüntü dosyası bulunamadı",
+      "invalid_email_format": "Geçersiz e-posta adresi biçimi.",
+      "missing_forwarded_emails": "Yönlendirilen e-posta adresleri eksik. Bu ayarı temizlemek için '(none)' yazabilirsiniz.",
+      "path_not_found": "Dizin bulunamadı",
+      "invalid_auth": "Geçersiz kimlik doğrulama bilgileri. Lütfen kullanıcı adınızı ve parolanızı kontrol edin.",
+      "ssl_error": "Bir SSL hatası oluştu. SSL şifreleme listesini değiştirip tekrar deneyin.",
+      "missing_inbox": "Oturum açıldı ancak posta kutusunda açılabilecek bir gelen kutusu bulunamadı."
+    },
+    "step": {
+      "user": {
+        "description": "Mail and Packages entegrasyonunun posta kutunuzda nasıl oturum açacağını seçin.\n\nParola seçeneği, parola veya uygulama parolası kabul eden tüm IMAP posta sunucularıyla çalışır.\n\nGoogle (Gmail) ve Microsoft (Outlook/Exchange) seçenekleri ise ilgili hesapla oturum açar. Bunlardan birini seçmeden önce Google veya Microsoft üzerinde kendi OAuth uygulamanızı kaydedin ve Ayarlar > Cihazlar ve hizmetler > Uygulama kimlik bilgileri bölümüne ekleyin. Adım adım yönergeler Mail and Packages wiki sayfasındaki OAuth2 kurulum bölümündedir.",
+        "data": {
+          "auth_type": "Kimlik Doğrulama Türü"
+        },
+        "title": "Kimlik Doğrulama Yöntemi"
+      },
+      "imap_config": {
+        "description": "Lütfen posta sunucunuzun bağlantı bilgilerini girin.\n\nGoogle veya Microsoft oturum açma yönteminde kullanıcı adı, oturum açacağınız hesabın tam adresi olmalıdır; oturum açma sayfası bunu sizin için seçer. Gmail için imap.gmail.com, Microsoft 365 için outlook.office365.com kullanılır ve her ikisi de SSL ile 993 bağlantı noktasını kullanır.\n\nMicrosoft uygulaması herhangi bir kuruluştaki hesaplara (çok kiracılı) izin vermeli ve My Home Assistant OAuth yönlendirme URI'sini içermelidir. Oturum açma başarısız olursa Mail and Packages wiki sayfasındaki OAuth2 kurulum bölümüne bakın.",
+        "data": {
+          "host": "Sunucu",
+          "password": "Parola",
+          "port": "Bağlantı noktası",
+          "username": "Kullanıcı adı",
+          "verify_ssl": "SSL Sertifikasını Doğrula",
+          "imap_security": "IMAP Güvenliği"
+        },
+        "title": "Mail and Packages (Adım 1 / 2)"
+      },
+      "config_2": {
+        "data": {
+          "folder": "Posta Klasörü",
+          "resources": "Sensör Listesi",
+          "scan_interval": "Tarama Aralığı (dakika, en az 5)",
+          "custom_days": "Kargo e-postalarının geriye dönük kontrol edileceği gün sayısı (en az 1, varsayılan 3)",
+          "image_path": "Görüntü Yolu",
+          "gif_duration": "Görüntü Süresi (saniye)",
+          "image_security": "Rastgele Görüntü Dosya Adı",
+          "imap_timeout": "Posta kutusu tarama süre sınırı (saniye, en az 10)",
+          "generate_mp4": "Görüntülerden MP4 oluştur",
+          "allow_external": "Bildirim uygulamaları için görüntü oluştur (Kullanımdan Kaldırıldı)",
+          "usps_placeholder": "GIF içine USPS görüntü yok yer tutucusu eklensin mi?",
+          "custom_img": "Özel USPS 'posta yok' görseli kullanılsın mı?",
+          "amazon_custom_img": "Özel 'Amazon teslimatı yok' görseli kullanılsın mı?",
+          "ups_custom_img": "Özel 'UPS teslimatı yok' görseli kullanılsın mı?",
+          "walmart_custom_img": "Özel 'Walmart teslimatı yok' görseli kullanılsın mı?",
+          "fedex_custom_img": "Özel 'FedEx teslimatı yok' görseli kullanılsın mı?",
+          "generic_custom_img": "Özel 'Genel teslimat yok' görseli kullanılsın mı?",
+          "post_de_custom_img": "Özel Post DE 'posta yok' görseli kullanılsın mı?",
+          "generate_grid": "LLM görüntü modelleri için görsel ızgarası oluştur",
+          "allow_forwarded_emails": "Hizmetin varsayılan adresine ek olarak yönlendirilen e-postalara izin ver (ör. no-reply@usps.com)",
+          "exchange_mode": "Microsoft Exchange / Outlook uyumluluk modu"
+        },
+        "data_description": {
+          "imap_timeout": "Yalnızca bağlantıyı değil; oturum açma ve her kargo şirketi için IMAP aramaları dahil tüm taramayı kapsar. Büyük posta kutuları zaman aşımına uğruyorsa artırın; daha hızlı hata almak için düşürün.",
+          "exchange_mode": "Microsoft Exchange/Outlook IMAP sunucuları için uyumluluk geçici çözümlerini etkinleştirir (arama sorgularında iç içe parantezlerden kaçınır ve konu toplu işleme sınırını uygular)."
+        },
+        "description": "E-posta yapınıza ve Home Assistant kurulumunuza göre aşağıdaki ayarları özelleştirerek yapılandırmayı tamamlayın.\n\nAmazon yönlendirilen e-postaları kullanıyorsanız lütfen her adresi virgülle ayırın.",
+        "title": "Mail and Packages (Adım 2 / 2)"
+      },
+      "config_3": {
+        "data": {
+          "custom_img_file": "Özel görüntü yolu (ör. images/my_custom_no_mail.jpg)",
+          "amazon_custom_img_file": "Özel Amazon görüntü yolu (ör. images/my_custom_no_amazon.jpg)",
+          "ups_custom_img_file": "Özel UPS görüntü yolu (ör. images/my_custom_no_ups.jpg)",
+          "walmart_custom_img_file": "Özel Walmart görüntü yolu (ör. images/my_custom_no_walmart.jpg)",
+          "fedex_custom_img_file": "Özel FedEx görüntü yolu (ör. images/my_custom_no_fedex.jpg)",
+          "post_de_custom_img_file": "Özel Post DE görüntü yolu (ör. images/my_custom_no_post_de.gif)"
+        },
+        "description": "Özel posta yok görselinizin yolunu ve dosya adını aşağıya girin.\n\nÖrnek: images/custom_nomail.gif",
+        "title": "Mail and Packages (Adım 3 / 3)"
+      },
+      "config_amazon": {
+        "data": {
+          "amazon_domain": "Amazon etki alanı",
+          "amazon_fwds": "Amazon yönlendirilen e-posta adresleri",
+          "amazon_days": "Amazon e-postalarının geriye dönük kontrol edileceği gün sayısı"
+        },
+        "description": "Lütfen Amazon'un e-posta gönderdiği etki alanını girin (ör. amazon.com veya amazon.de)\n\nAmazon yönlendirilen e-postaları kullanıyorsanız lütfen her adresi virgülle ayırın veya bu ayarı temizlemek için (none) yazın.\n\nNot: Önceki adımda bir yönlendirme üstbilgisi yapılandırdıysanız yönlendirme adresi alanı görünmez — üstbilgi Amazon e-posta eşleştirmesini otomatik olarak yönetir.",
+        "title": "Amazon Ayarları"
+      },
+      "reconfigure": {
+        "description": "Posta sunucunuz için kimlik doğrulama yöntemini seçin.",
+        "data": {
+          "auth_type": "Kimlik Doğrulama Türü"
+        },
+        "title": "Kimlik Doğrulama Yöntemi"
+      },
+      "reconfig_imap": {
+        "data": {
+          "host": "Sunucu",
+          "password": "Parola",
+          "port": "Bağlantı noktası",
+          "username": "Kullanıcı adı",
+          "imap_security": "IMAP Güvenliği",
+          "verify_ssl": "SSL Sertifikasını Doğrula"
+        },
+        "description": "Lütfen posta sunucunuzun bağlantı bilgilerini girin.",
+        "title": "Mail and Packages (Adım 1 / 2)"
+      },
+      "reconfig_2": {
+        "data": {
+          "folder": "Posta Klasörü",
+          "scan_interval": "Tarama Aralığı (dakika, en az 5)",
+          "custom_days": "Kargo e-postalarının geriye dönük kontrol edileceği gün sayısı (en az 1, varsayılan 3)",
+          "image_path": "Görüntü Yolu",
+          "gif_duration": "Görüntü Süresi (saniye)",
+          "image_security": "Rastgele Görüntü Dosya Adı",
+          "generate_mp4": "Görüntülerden MP4 oluştur",
+          "resources": "Sensör Listesi",
+          "imap_timeout": "Posta kutusu tarama süre sınırı (saniye, en az 10)",
+          "allow_external": "Bildirim uygulamaları için görüntü oluştur (Kullanımdan Kaldırıldı)",
+          "usps_placeholder": "GIF içine USPS görüntü yok yer tutucusu eklensin mi?",
+          "custom_img": "Özel USPS 'posta yok' görseli kullanılsın mı?",
+          "amazon_custom_img": "Özel 'Amazon teslimatı yok' görseli kullanılsın mı?",
+          "ups_custom_img": "Özel 'UPS teslimatı yok' görseli kullanılsın mı?",
+          "walmart_custom_img": "Özel 'Walmart teslimatı yok' görseli kullanılsın mı?",
+          "fedex_custom_img": "Özel 'FedEx teslimatı yok' görseli kullanılsın mı?",
+          "generic_custom_img": "Özel 'Genel teslimat yok' görseli kullanılsın mı?",
+          "post_de_custom_img": "Özel Post DE 'posta yok' görseli kullanılsın mı?",
+          "generate_grid": "LLM görüntü modelleri için görsel ızgarası oluştur",
+          "allow_forwarded_emails": "Hizmetin varsayılan adresine ek olarak yönlendirilen e-postalara izin ver (ör. no-reply@usps.com)",
+          "exchange_mode": "Microsoft Exchange / Outlook uyumluluk modu"
+        },
+        "data_description": {
+          "imap_timeout": "Yalnızca bağlantıyı değil; oturum açma ve her kargo şirketi için IMAP aramaları dahil tüm taramayı kapsar. Büyük posta kutuları zaman aşımına uğruyorsa artırın; daha hızlı hata almak için düşürün.",
+          "exchange_mode": "Microsoft Exchange/Outlook IMAP sunucuları için uyumluluk geçici çözümlerini etkinleştirir (arama sorgularında iç içe parantezlerden kaçınır ve konu toplu işleme sınırını uygular)."
+        },
+        "description": "E-posta yapınıza ve Home Assistant kurulumunuza göre aşağıdaki ayarları özelleştirerek yapılandırmayı tamamlayın.\n\nAmazon yönlendirilen e-postaları kullanıyorsanız lütfen her adresi virgülle ayırın veya bu ayarı temizlemek için (none) yazın.",
+        "title": "Mail and Packages (Adım 2 / 2)"
+      },
+      "reconfig_3": {
+        "data": {
+          "custom_img_file": "Özel görüntü yolu (ör. images/my_custom_no_mail.jpg)",
+          "amazon_custom_img_file": "Özel Amazon görüntü yolu (ör. images/my_custom_no_amazon.jpg)",
+          "ups_custom_img_file": "Özel UPS görüntü yolu (ör. images/my_custom_no_ups.jpg)",
+          "walmart_custom_img_file": "Özel Walmart görüntü yolu (ör. images/my_custom_no_walmart.jpg)",
+          "fedex_custom_img_file": "Özel FedEx görüntü yolu (ör. images/my_custom_no_fedex.jpg)",
+          "post_de_custom_img_file": "Özel Post DE görüntü yolu (ör. images/my_custom_no_post_de.gif)"
+        },
+        "description": "Özel posta yok görselinizin yolunu ve dosya adını aşağıya girin.\n\nÖrnek: images/custom_nomail.gif",
+        "title": "Mail and Packages (Adım 3 / 3)"
+      },
+      "reconfig_amazon": {
+        "data": {
+          "amazon_domain": "Amazon etki alanı",
+          "amazon_fwds": "Amazon yönlendirilen e-posta adresleri",
+          "amazon_days": "Amazon e-postalarının geriye dönük kontrol edileceği gün sayısı"
+        },
+        "description": "Lütfen Amazon'un e-posta gönderdiği etki alanını girin (ör. amazon.com veya amazon.de)\n\nAmazon yönlendirilen e-postaları kullanıyorsanız lütfen her adresi virgülle ayırın veya bu ayarı temizlemek için (none) yazın.\n\nNot: Önceki adımda bir yönlendirme üstbilgisi yapılandırdıysanız yönlendirme adresi alanı görünmez — üstbilgi Amazon e-posta eşleştirmesini otomatik olarak yönetir.",
+        "title": "Amazon Ayarları"
+      },
+      "config_storage": {
+        "data": {
+          "storage": "Görüntülerin saklanacağı dizin"
+        },
+        "description": "Lütfen görüntülerinizin saklanmasını istediğiniz dizini girin.\nVarsayılan değer otomatik olarak doldurulur.",
+        "title": "Görüntü depolama konumu"
+      },
+      "reconfig_storage": {
+        "data": {
+          "storage": "Görüntülerin saklanacağı dizin"
+        },
+        "description": "Lütfen görüntülerinizin saklanmasını istediğiniz dizini girin.\nVarsayılan değer otomatik olarak doldurulur.",
+        "title": "Görüntü depolama konumu"
+      },
+      "config_forwarded_emails": {
+        "data": {
+          "forwarding_header": "Yönlendirme Üstbilgisi (ör. X-SimpleLogin-Original-From)",
+          "forwarded_emails": "Yönlendirilen E-posta Adresleri"
+        },
+        "data_description": {
+          "forwarding_header": "Yönlendirme hizmetiniz özgün göndereni bir üstbilgide belirtiyorsa üstbilgi adını buraya girin. Bu ayar aşağıdaki adres listesine göre önceliklidir. Bunun yerine adres listesini kullanmak için '(none)' yazın veya boş bırakın.",
+          "forwarded_emails": "İletilerin geleceği yönlendirilen adreslerin virgülle ayrılmış listesi. Yukarıdaki yönlendirme üstbilgisini kullanıyorsanız '(none)' olarak bırakın."
+        },
+        "description": "Yönlendirilen e-postaların nasıl eşleştirileceğini seçin.\n\n**Seçenek 1 — Yönlendirme üstbilgisi**: Hizmetiniz (ör. SimpleLogin) özgün göndereni özel bir üstbilgide belirtiyorsa o üstbilgi adını girin. Mail and Packages bunu kullanarak kargo şirketi adreslerini otomatik eşleştirir.\n\n**Seçenek 2 — Adres listesi**: Hizmetinizin her kargo şirketi için atadığı yönlendirme adreslerini virgülle ayırarak girin.",
+        "title": "Yönlendirilen E-posta Ayarları"
+      },
+      "reconfig_forwarded_emails": {
+        "data": {
+          "forwarding_header": "Yönlendirme Üstbilgisi (ör. X-SimpleLogin-Original-From)",
+          "forwarded_emails": "Yönlendirilen E-posta Adresleri"
+        },
+        "data_description": {
+          "forwarding_header": "Yönlendirme hizmetiniz özgün göndereni bir üstbilgide belirtiyorsa üstbilgi adını buraya girin. Bu ayar aşağıdaki adres listesine göre önceliklidir. Bunun yerine adres listesini kullanmak için '(none)' yazın veya boş bırakın.",
+          "forwarded_emails": "İletilerin geleceği yönlendirilen adreslerin virgülle ayrılmış listesi. Yukarıdaki yönlendirme üstbilgisini kullanıyorsanız '(none)' olarak bırakın."
+        },
+        "description": "Yönlendirilen e-postaların nasıl eşleştirileceğini seçin.\n\n**Seçenek 1 — Yönlendirme üstbilgisi**: Hizmetiniz (ör. SimpleLogin) özgün göndereni özel bir üstbilgide belirtiyorsa o üstbilgi adını girin. Mail and Packages bunu kullanarak kargo şirketi adreslerini otomatik eşleştirir.\n\n**Seçenek 2 — Adres listesi**: Hizmetinizin her kargo şirketi için atadığı yönlendirme adreslerini virgülle ayırarak girin.",
+        "title": "Yönlendirilen E-posta Ayarları"
+      },
+      "reauth_confirm": {
+        "description": "Posta sunucunuzun kimlik doğrulaması sona erdi veya geçersiz. Devam etmek için lütfen yeniden kimlik doğrulaması yapın.",
+        "data": {
+          "username": "Kullanıcı adı",
+          "password": "Parola"
+        },
+        "title": "Posta Sunucusunu Yeniden Doğrula"
+      },
+      "summary_confirm": {
+        "title": "Tüm posta kutuları",
+        "description": "{count} adet Mail and Packages posta kutunuzu tek bir toplam kümesinde birleştirin. Birden fazla posta kutusunda görünen bir paket (örneğin yönlendirilmiş bir kargo e-postası), takip numarası veya Amazon sipariş numarasıyla eşleştirilerek yalnızca bir kez sayılır. USPS günlük posta sayısı gibi takip numarası olmayan postalar posta kutuları arasında toplanır. Mevcut posta kutusu sensörleriniz değişmez."
+      }
+    },
+    "flow_title": "{name}"
+  },
+  "options": {
+    "error": {
+      "invalid_regex": "Bir veya daha fazla gövde kalıbı geçerli bir düzenli ifade (regex) değil."
+    },
+    "step": {
+      "init": {
+        "title": "Mail and Packages Seçenekleri",
+        "menu_options": {
+          "general_settings": "Genel ayarlar",
+          "custom_search_rules": "Özel arama kuralları"
+        }
+      },
+      "general_settings": {
+        "title": "Genel ayarlar",
+        "description": "E-posta yapınıza ve Home Assistant kurulumunuza göre aşağıdaki ayarları özelleştirerek yapılandırmayı tamamlayın.\n\nAmazon yönlendirilen e-postaları kullanıyorsanız lütfen her adresi virgülle ayırın veya bu ayarı temizlemek için (none) yazın.",
+        "data": {
+          "folder": "Posta Klasörü",
+          "resources": "Sensör Listesi",
+          "scan_interval": "Tarama Aralığı (dakika, en az 5)",
+          "custom_days": "Kargo e-postalarının geriye dönük kontrol edileceği gün sayısı (en az 1, varsayılan 3)",
+          "image_path": "Görüntü Yolu",
+          "gif_duration": "Görüntü Süresi (saniye)",
+          "image_security": "Rastgele Görüntü Dosya Adı",
+          "imap_timeout": "Posta kutusu tarama süre sınırı (saniye, en az 10)",
+          "generate_mp4": "Görüntülerden MP4 oluştur",
+          "allow_external": "Bildirim uygulamaları için görüntü oluştur (Kullanımdan Kaldırıldı)",
+          "usps_placeholder": "GIF içine USPS görüntü yok yer tutucusu eklensin mi?",
+          "custom_img": "Özel USPS 'posta yok' görseli kullanılsın mı?",
+          "amazon_custom_img": "Özel 'Amazon teslimatı yok' görseli kullanılsın mı?",
+          "ups_custom_img": "Özel 'UPS teslimatı yok' görseli kullanılsın mı?",
+          "walmart_custom_img": "Özel 'Walmart teslimatı yok' görseli kullanılsın mı?",
+          "fedex_custom_img": "Özel 'FedEx teslimatı yok' görseli kullanılsın mı?",
+          "generic_custom_img": "Özel 'Genel teslimat yok' görseli kullanılsın mı?",
+          "post_de_custom_img": "Özel Post DE 'posta yok' görseli kullanılsın mı?",
+          "generate_grid": "LLM görüntü modelleri için görsel ızgarası oluştur",
+          "allow_forwarded_emails": "Hizmetin varsayılan adresine ek olarak yönlendirilen e-postalara izin ver (ör. no-reply@usps.com)",
+          "exchange_mode": "Microsoft Exchange / Outlook uyumluluk modu"
+        },
+        "data_description": {
+          "imap_timeout": "Yalnızca bağlantıyı değil; oturum açma ve her kargo şirketi için IMAP aramaları dahil tüm taramayı kapsar. Büyük posta kutuları zaman aşımına uğruyorsa artırın; daha hızlı hata almak için düşürün.",
+          "exchange_mode": "Microsoft Exchange/Outlook IMAP sunucuları için uyumluluk geçici çözümlerini etkinleştirir (arama sorgularında iç içe parantezlerden kaçınır ve konu toplu işleme sınırını uygular).",
+          "allow_external": "Kullanımdan kaldırıldı: Görüntüler artık imzalı URL'ler kullanılarak Home Assistant API uç noktaları üzerinden güvenli biçimde sunulmaktadır. Görüntüleri www/mail_and_packages/ dizinine kopyalama özelliği gelecek bir sürümde kaldırılacaktır."
+        }
+      },
+      "options_3": {
+        "title": "Özel Görüntüler",
+        "description": "Özel posta yok görselinizin yolunu ve dosya adını aşağıya girin.\n\nÖrnek: images/custom_nomail.gif",
+        "data": {
+          "custom_img_file": "Özel görüntü yolu (ör. images/my_custom_no_mail.jpg)",
+          "amazon_custom_img_file": "Özel Amazon görüntü yolu (ör. images/my_custom_no_amazon.jpg)",
+          "ups_custom_img_file": "Özel UPS görüntü yolu (ör. images/my_custom_no_ups.jpg)",
+          "walmart_custom_img_file": "Özel Walmart görüntü yolu (ör. images/my_custom_no_walmart.jpg)",
+          "fedex_custom_img_file": "Özel FedEx görüntü yolu (ör. images/my_custom_no_fedex.jpg)",
+          "post_de_custom_img_file": "Özel Post DE görüntü yolu (ör. images/my_custom_no_post_de.gif)"
+        }
+      },
+      "options_amazon": {
+        "title": "Amazon Ayarları",
+        "description": "Lütfen Amazon'un e-posta gönderdiği etki alanını girin (ör. amazon.com veya amazon.de)\n\nAmazon yönlendirilen e-postaları kullanıyorsanız lütfen her adresi virgülle ayırın veya bu ayarı temizlemek için (none) yazın.\n\nNot: Önceki adımda bir yönlendirme üstbilgisi yapılandırdıysanız yönlendirme adresi alanı görünmez — üstbilgi Amazon e-posta eşleştirmesini otomatik olarak yönetir.",
+        "data": {
+          "amazon_domain": "Amazon etki alanı",
+          "amazon_fwds": "Amazon yönlendirilen e-posta adresleri",
+          "amazon_days": "Amazon e-postalarının geriye dönük kontrol edileceği gün sayısı"
+        }
+      },
+      "options_storage": {
+        "title": "Görüntü depolama konumu",
+        "description": "Lütfen görüntülerinizin saklanmasını istediğiniz dizini girin.\nVarsayılan değer otomatik olarak doldurulur.",
+        "data": {
+          "storage": "Görüntülerin saklanacağı dizin"
+        }
+      },
+      "options_forwarded_emails": {
+        "title": "Yönlendirilen E-posta Ayarları",
+        "description": "Yönlendirilen e-postaların nasıl eşleştirileceğini seçin.\n\n**Seçenek 1 — Yönlendirme üstbilgisi**: Hizmetiniz (ör. SimpleLogin) özgün göndereni özel bir üstbilgide belirtiyorsa o üstbilgi adını girin. Mail and Packages bunu kullanarak kargo şirketi adreslerini otomatik eşleştirir.\n\n**Seçenek 2 — Adres listesi**: Hizmetinizin her kargo şirketi için atadığı yönlendirme adreslerini virgülle ayırarak girin.",
+        "data": {
+          "forwarding_header": "Yönlendirme Üstbilgisi (ör. X-SimpleLogin-Original-From)",
+          "forwarded_emails": "Yönlendirilen E-posta Adresleri"
+        },
+        "data_description": {
+          "forwarding_header": "Yönlendirme hizmetiniz özgün göndereni bir üstbilgide belirtiyorsa üstbilgi adını buraya girin. Bu ayar aşağıdaki adres listesine göre önceliklidir. Bunun yerine adres listesini kullanmak için '(none)' yazın veya boş bırakın.",
+          "forwarded_emails": "İletilerin geleceği yönlendirilen adreslerin virgülle ayrılmış listesi. Yukarıdaki yönlendirme üstbilgisini kullanıyorsanız '(none)' olarak bırakın."
+        }
+      },
+      "custom_search_rules": {
+        "title": "Özel Arama Kuralları",
+        "description": "Özel gönderen e-posta adresleri, konu satırları veya gövde arama terimleri eklemek için bir sensör seçin. Özel kurallar yerleşik varsayılanlarla birleştirilir.",
+        "data": {
+          "sensor": "Sensör"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Özel Arama Kuralları: {sensor_name}",
+        "description": "**{sensor_name}** için özel kurallar ekleyin. Bunlar aşağıdaki yerleşik varsayılanlarla birleştirilir. Varsayılanlara dönmek için tüm alanları boş bırakın.\n\n**Yerleşik e-postalar:** {default_emails}\n**Yerleşik konular:** {default_subjects}\n**Yerleşik gövde terimleri:** {default_body}\n\nÖrnekler için [Özel Arama Kuralları wiki sayfasına]({wiki_url}) bakın.",
+        "data": {
+          "email": "Ek gönderen e-posta adresleri",
+          "subject": "Ek konu satırları",
+          "body": "Ek gövde arama terimleri (regex destekler)"
+        }
+      }
+    }
+  },
+  "selector": {
+    "auth_type": {
+      "options": {
+        "password": "Parola",
+        "oauth2_microsoft": "OAuth2 - Microsoft (Outlook/Exchange)",
+        "oauth2_google": "OAuth2 - Google (Gmail)"
+      }
+    },
+    "amazon_domain": {
+      "options": {
+        "amazon_com": "Amerika Birleşik Devletleri (amazon.com)",
+        "amazon_ca": "Kanada (amazon.ca)",
+        "amazon_co_uk": "Birleşik Krallık (amazon.co.uk)",
+        "amazon_in": "Hindistan (amazon.in)",
+        "amazon_de": "Almanya (amazon.de)",
+        "amazon_it": "İtalya (amazon.it)",
+        "amazon_com_au": "Avustralya (amazon.com.au)",
+        "amazon_pl": "Polonya (amazon.pl)",
+        "amazon_es": "İspanya (amazon.es)",
+        "amazon_fr": "Fransa (amazon.fr)",
+        "amazon_ae": "Birleşik Arap Emirlikleri (amazon.ae)",
+        "amazon_nl": "Hollanda (amazon.nl)",
+        "amazon_se": "İsveç (amazon.se)",
+        "amazon_com_mx": "Meksika (amazon.com.mx)"
+      }
+    }
+  },
+  "issues": {
+    "auth_failed": {
+      "title": "Mail and Packages kimlik doğrulaması başarısız",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Posta Sunucusunu Yeniden Doğrula",
+            "description": "IMAP posta sunucunuzun kimlik doğrulaması başarısız oldu. Yeniden kimlik doğrulama akışını başlatmak için Gönder düğmesine tıklayın."
+          }
+        }
+      }
+    },
+    "deprecated_allow_external": {
+      "title": "Harici görüntü kopyalama kullanımdan kaldırıldı",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Harici Görüntü Kopyalamayı Devre Dışı Bırak",
+            "description": "'Bildirim uygulamaları için görüntü oluştur' (`allow_external`) ayarı kullanımdan kaldırılmıştır ve gelecek bir sürümde tamamen kaldırılacaktır. Görüntüler artık `/config/www/mail_and_packages/` dizinine kopyalanmadan imzalı URL'lerle Home Assistant API uç noktaları üzerinden güvenli biçimde sunulmaktadır.\n\nYapılandırmanızda bu eski seçeneği otomatik olarak devre dışı bırakmak için Gönder düğmesine tıklayın."
+          }
+        }
+      }
+    },
+    "deprecated_storage": {
+      "title": "Özel görüntü depolama klasörü kullanımdan kaldırıldı",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Yönetilen Görüntü Depolamayı Kullan",
+            "description": "Özel görüntü depolama klasörü ayarı kullanımdan kaldırılmıştır ve gelecek bir sürümde tamamen kaldırılacaktır. Görüntüler artık girdi kapsamlı dahili dizinlerde otomatik olarak saklanmakta ve imzalı URL'lerle güvenli biçimde sunulmaktadır.\n\nBu eski ayarı kaldırıp yönetilen dahili depolamaya geçmek için Gönder düğmesine tıklayın."
+          }
+        }
+      }
+    }
+  }
+}
