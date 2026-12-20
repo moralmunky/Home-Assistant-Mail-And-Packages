@@ -20,9 +20,13 @@ from homeassistant.core import HomeAssistant
 
 from .const import (
     AMAZON_ORDER,
+    ATTR_NEXT_PICKUP_DEADLINE,
+    ATTR_PICKUP_DEADLINES,
+    ATTR_PICKUP_HOURS_REMAINING,
     CONF_ENTRY_TYPE,
     DOMAIN,
     ENTRY_TYPE_SUMMARY,
+    SENSOR_DATA,
     SHIPPERS,
     SUMMARY_UNIQUE_ID,
 )
@@ -43,6 +47,7 @@ PACKAGE_SUFFIXES = (
     "_ready",
 )
 TIMESTAMP_KEYS = {"mail_updated"}
+READY_SOURCES = tuple(key for key in SENSOR_DATA if key.endswith("_ready"))
 
 
 @dataclass
@@ -131,17 +136,19 @@ def _identifiers(data: Mapping[str, Any], key: str) -> set[str]:
 
 def _total_identifiers(data: Mapping[str, Any], sensor_key: str) -> set[str]:
     """Return identifiers behind a cross-shipper total (zpackages_*)."""
+    if sensor_key == "zpackages_ready":
+        return {
+            waybill
+            for source in READY_SOURCES
+            if data.get(source)
+            for waybill in _identifiers(data, f"{source}_tracking")
+        }
     delivered = sensor_key == "zpackages_delivered"
     ids: set[str] = set()
     for shipper in SHIPPERS:
         if shipper == "amazon":
             continue
-        if sensor_key == "zpackages_ready":
-            key = f"{shipper}_ready_tracking"
-        else:
-            key = (
-                f"{shipper}_delivered_tracking" if delivered else f"{shipper}_tracking"
-            )
+        key = f"{shipper}_delivered_tracking" if delivered else f"{shipper}_tracking"
         ids |= _identifiers(data, key)
     if sensor_key in ("zpackages_transit", "zpackages_delivering"):
         ids |= _identifiers(data, AMAZON_ORDER)
@@ -184,22 +191,57 @@ def _as_datetime(value: Any) -> dt.datetime | None:
     return None
 
 
-def _pickup_summary(
-    sensor_key: str, mailboxes: Mapping[str, Mapping[str, Any]]
-) -> tuple[Any, dict[str, Any]]:
-    """Return the earliest known pickup deadline or its remaining hours."""
-    deadlines = [
-        stamp
-        for data in mailboxes.values()
-        if (stamp := _as_datetime(data.get("zpackages_pickup_deadline"))) is not None
-    ]
-    if not deadlines:
-        return None, {}
-    nearest = min(deadlines)
-    if sensor_key == "zpackages_pickup_hours":
-        hours = (nearest - dt.datetime.now(dt.UTC)).total_seconds() / 3600
-        return max(0, round(hours, 2)), {}
-    return nearest, {}
+def _collected(sensor_key: str, mailboxes: Iterable[Mapping[str, Any]]) -> set[str]:
+    """Collect confirmations across mailboxes to exclude forwarded arrivals."""
+    prefixes = (
+        [key.removesuffix("_ready") for key in READY_SOURCES]
+        if sensor_key == "zpackages_ready"
+        else [sensor_key.removesuffix("_ready")]
+    )
+    return {
+        waybill
+        for data in mailboxes
+        for prefix in prefixes
+        for stage in ("delivered", "collected")
+        for waybill in _identifiers(data, f"{prefix}_{stage}_tracking")
+    }
+
+
+def pickup_attributes(
+    sensor_key: str,
+    mailboxes: Iterable[Mapping[str, Any]],
+    collected: set[str] | None = None,
+) -> dict[str, Any]:
+    """Merge explicit dates for waiting waybills, comparing absolute instants."""
+    deadlines: dict[str, dt.datetime] = {}
+    total = sensor_key == "zpackages_ready"
+    sources = READY_SOURCES if total else (sensor_key,)
+    excluded = collected or set()
+    for data in mailboxes:
+        for source in sources:
+            dates = data.get(f"{source}_deadlines")
+            if not isinstance(dates, Mapping) or not data.get(source):
+                continue
+            for waybill in _identifiers(data, f"{source}_tracking") - excluded:
+                stamp = _as_datetime(dates.get(waybill))
+                if stamp is not None:
+                    deadlines[waybill] = min(stamp, deadlines.get(waybill, stamp))
+
+    nearest = min(deadlines.values(), default=None)
+    hours = None
+    if nearest is not None:
+        hours = max(
+            0, round((nearest - dt.datetime.now(dt.UTC)).total_seconds() / 3600, 2)
+        )
+    attributes: dict[str, Any] = {
+        ATTR_NEXT_PICKUP_DEADLINE: nearest.isoformat() if nearest else None,
+        ATTR_PICKUP_HOURS_REMAINING: hours,
+    }
+    if not total:
+        attributes[ATTR_PICKUP_DEADLINES] = {
+            key: stamp.isoformat() for key, stamp in deadlines.items()
+        }
+    return attributes
 
 
 def combine(
@@ -213,9 +255,6 @@ def combine(
             if (stamp := _as_datetime(data.get(sensor_key))) is not None
         ]
         return (max(stamps) if stamps else None), {}
-
-    if sensor_key in ("zpackages_pickup_deadline", "zpackages_pickup_hours"):
-        return _pickup_summary(sensor_key, mailboxes)
 
     counts: dict[str, int] = {}
     id_sets: dict[str, set[str]] = {}
@@ -234,8 +273,19 @@ def combine(
     if not counts:
         return None, {}
 
-    value = deduplicated_count(list(counts.values()), list(id_sets.values()))
     attributes: dict[str, Any] = {"mailboxes": counts}
+    if sensor_key.endswith("_ready"):
+        collected = _collected(sensor_key, mailboxes.values())
+        for name, ids in id_sets.items():
+            counts[name] = max(0, counts[name] - len(ids & collected))
+            ids.difference_update(collected)
+        attributes.update(
+            pickup_attributes(
+                sensor_key, [mailboxes[name] for name in counts], collected
+            )
+        )
+
+    value = deduplicated_count(list(counts.values()), list(id_sets.values()))
     combined_ids = sorted(set().union(*id_sets.values()))
     if combined_ids:
         attributes["tracking_#"] = combined_ids

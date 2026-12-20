@@ -256,13 +256,6 @@ def aggregate_package_counts(data: dict) -> None:
             and key != "zpackages_ready"
             and isinstance(value, int)
         )
-    deadlines = [
-        deadline
-        for key, values in data.items()
-        if key.endswith("_ready_deadlines") and isinstance(values, dict)
-        for deadline in values.values()
-    ]
-    data["zpackages_pickup_deadline"] = min(deadlines) if deadlines else None
     if "zpackages_transit" in data:
         data["zpackages_transit"] = sum_transit_counts(data)
     if "zpackages_delivering" in data:

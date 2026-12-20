@@ -6,7 +6,7 @@ from email.message import EmailMessage
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, CONF_RESOURCES
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.mail_and_packages.const import DOMAIN, SENSOR_TYPES
@@ -16,7 +16,7 @@ from custom_components.mail_and_packages.coordinator.helpers import (
 from custom_components.mail_and_packages.coordinator.tracking import (
     apply_tracking_state,
 )
-from custom_components.mail_and_packages.sensor import PackagesSensor
+from custom_components.mail_and_packages.sensor import PackagesSensor, async_setup_entry
 from custom_components.mail_and_packages.shippers.generic import GenericShipper
 from custom_components.mail_and_packages.utils.pickup_deadline import (
     _message_deadlines,
@@ -139,47 +139,93 @@ async def test_ready_sensor_extracts_deadlines_only_for_ready(hass):
 
 
 @pytest.mark.asyncio
+async def test_only_ready_entities_registered(hass):
+    """Ignore obsolete draft keys even when present in saved resources."""
+    obsolete = {"zpackages_pickup_deadline", "zpackages_pickup_hours"}
+    assert obsolete.isdisjoint(SENSOR_TYPES)
+    entry = MockConfigEntry(domain=DOMAIN, data={CONF_HOST: "example.test"})
+    keys = {"inpost_pl_ready", "zpackages_ready"}
+    entry.runtime_data = MagicMock()
+    entry.runtime_data.coordinator.config = {CONF_RESOURCES: sorted(keys | obsolete)}
+    add = MagicMock()
+    await async_setup_entry(hass, entry, add)
+    sensors = [
+        entity for entity in add.call_args.args[0] if isinstance(entity, PackagesSensor)
+    ]
+    assert {sensor.type for sensor in sensors} == keys
+
+
+@pytest.mark.asyncio
 async def test_pickup_sensor_countdown_and_clearing(hass, freezer):
-    """Never retain a restored deadline after the last waiting parcel is gone."""
+    """Expose dates on the original numeric entities and refresh on scans."""
     freezer.move_to("2026-12-03T08:00:00Z")
     entry = MockConfigEntry(domain=DOMAIN, data={CONF_HOST: "example.test"})
-    coordinator = MagicMock(
-        data={"zpackages_pickup_deadline": "2026-12-03T10:30:00+01:00"}
-    )
-    deadline = PackagesSensor(
-        entry, SENSOR_TYPES["zpackages_pickup_deadline"], coordinator
-    )
-    hours = PackagesSensor(entry, SENSOR_TYPES["zpackages_pickup_hours"], coordinator)
-    assert deadline.native_value == dt.datetime.fromisoformat(
-        "2026-12-03T10:30:00+01:00"
-    )
-    assert hours.native_value == 1.5
-    freezer.move_to("2026-12-03T11:00:00Z")
-    assert hours.native_value == 0
-    coordinator.data = {"zpackages_pickup_deadline": None}
-    assert deadline.native_value is None
-    assert hours.native_value is None
-    ready = PackagesSensor(
-        entry,
-        SENSOR_TYPES["inpost_pl_ready"],
-        MagicMock(data={"inpost_pl_ready_tracking": [WAYBILL]}),
-    )
+    deadline = "2026-12-03T10:30:00+01:00"
+    data = {
+        "inpost_pl_ready": 1,
+        "zpackages_ready": 0,
+        "inpost_pl_ready_tracking": [WAYBILL],
+        "inpost_pl_ready_deadlines": {
+            WAYBILL: deadline,
+            "stale": "2026-12-01T10:30:00+01:00",
+        },
+    }
+    aggregate_package_counts(data)
+    coordinator = MagicMock(data=data)
+    ready = PackagesSensor(entry, SENSOR_TYPES["inpost_pl_ready"], coordinator)
+    total = PackagesSensor(entry, SENSOR_TYPES["zpackages_ready"], coordinator)
     assert ready.extra_state_attributes["tracking_#"] == [WAYBILL]
+    assert ready.extra_state_attributes["pickup_deadlines"] == {WAYBILL: deadline}
+    assert "pickup_deadlines" not in total.extra_state_attributes
+    for sensor in (ready, total):
+        assert sensor.unique_id == f"sensor_example.test_{sensor.type}_{entry.entry_id}"
+        assert sensor.native_value == 1
+        assert sensor.extra_state_attributes["next_pickup_deadline"] == deadline
+        assert sensor.extra_state_attributes["pickup_hours_remaining"] == 1.5
+
+    freezer.move_to("2026-12-03T11:00:00Z")
+    coordinator.data = dict(data)
+    for sensor in (ready, total):
+        assert sensor.native_value == 1
+        assert sensor.extra_state_attributes["pickup_hours_remaining"] == 0
+
+    coordinator.data = {**data, "inpost_pl_ready_deadlines": {}}
+    assert ready.extra_state_attributes["pickup_deadlines"] == {}
+    for sensor in (ready, total):
+        assert sensor.native_value == 1
+        assert sensor.extra_state_attributes["next_pickup_deadline"] is None
+        assert sensor.extra_state_attributes["pickup_hours_remaining"] is None
 
 
 def test_persisted_deadlines_pruned_after_collection():
-    """Drop the date together with the ready waybill and recompute global minimum."""
+    """Remove only the collected parcel and retain the other across scans."""
     state = {}
+    later = "2026-12-05T10:30:00+01:00"
     data = {
         "inpost_pl_ready": 0,
-        "inpost_pl_ready_deadlines": {WAYBILL: "2026-12-04T10:30:00+01:00"},
+        "inpost_pl_ready_deadlines": {
+            WAYBILL: "2026-12-04T10:30:00+01:00",
+            "other": later,
+        },
     }
-    apply_tracking_state(state, data, {"inpost_pl_ready": [WAYBILL]}, "2026-12-03", 14)
-    aggregate_package_counts(data)
-    assert data["zpackages_pickup_deadline"].endswith("+01:00")
     apply_tracking_state(
-        state, data, {"inpost_pl_delivered": [WAYBILL]}, "2026-12-04", 14
+        state, data, {"inpost_pl_ready": [WAYBILL, "other"]}, "2026-12-03", 14
+    )
+    data = {
+        "inpost_pl_ready": 0,
+        "zpackages_ready": 0,
+        "inpost_pl_delivered": 1,
+        "inpost_pl_packages": 1,
+    }
+    apply_tracking_state(
+        state,
+        data,
+        {"inpost_pl_delivered": [WAYBILL], "inpost_pl_delivering": ["courier"]},
+        "2026-12-04",
+        14,
     )
     aggregate_package_counts(data)
-    assert data["inpost_pl_ready_deadlines"] == {}
-    assert data["zpackages_pickup_deadline"] is None
+    assert data["inpost_pl_ready_deadlines"] == {"other": later}
+    assert data["inpost_pl_ready"] == data["zpackages_ready"] == 1
+    assert data["inpost_pl_delivered"] == data["inpost_pl_delivering"] == 1
+    assert data["inpost_pl_packages"] == 3

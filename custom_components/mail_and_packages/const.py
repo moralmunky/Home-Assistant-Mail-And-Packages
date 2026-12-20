@@ -50,6 +50,9 @@ ATTR_DELIVERY_WINDOW_END = "delivery_window_end"
 ATTR_DELIVERY_WINDOW_START = "delivery_window_start"
 ATTR_TRACKING = "tracking"
 ATTR_TRACKING_NUM = "tracking_#"
+ATTR_PICKUP_DEADLINES = "pickup_deadlines"
+ATTR_NEXT_PICKUP_DEADLINE = "next_pickup_deadline"
+ATTR_PICKUP_HOURS_REMAINING = "pickup_hours_remaining"
 ATTR_IMAGE = "image"
 ATTR_IMAGE_PATH = "image_path"
 ATTR_SERVER = "server"
@@ -2011,17 +2014,6 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         native_unit_of_measurement="package(s)",
         icon="mdi:package-variant-closed",
         key="zpackages_ready",
-    ),
-    "zpackages_pickup_deadline": SensorEntityDescription(
-        name="Mail Next Pickup Deadline",
-        device_class="timestamp",
-        key="zpackages_pickup_deadline",
-    ),
-    "zpackages_pickup_hours": SensorEntityDescription(
-        name="Mail Pickup Hours Remaining",
-        native_unit_of_measurement="h",
-        icon="mdi:timer-sand",
-        key="zpackages_pickup_hours",
     ),
     "allegro_one_delivering": SensorEntityDescription(
         name="Mail Allegro One Delivering",

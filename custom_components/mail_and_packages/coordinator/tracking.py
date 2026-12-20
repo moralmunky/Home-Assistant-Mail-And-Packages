@@ -182,6 +182,9 @@ def _apply_ready_state(
     max_tracking_age_days,
 ):
     """Keep pickup-ready parcels out of transit and retain explicit deadlines."""
+    # Keep look-back confirmations separate from today's Delivered sensor.
+    if delivered_window and f"{prefix}_ready" in const.SENSOR_TYPES:
+        data[f"{prefix}_collected_tracking"] = list(delivered_window)
     ready = list(tracking_details.get(f"{prefix}_ready", []))
     if ready or f"{prefix}_ready" in data or f"{prefix}_ready" in in_transit_tracking:
         update_tracking_for_prefix(
@@ -312,10 +315,15 @@ def apply_tracking_state(
             data[f"{prefix}_delivering"] = sum(
                 1 for seen in in_transit.values() if seen == today_iso
             )
-        if in_transit:
+        ready_count = data.get(f"{prefix}_ready", 0)
+        if in_transit or (
+            f"{prefix}_ready_tracking" in data and f"{prefix}_packages" in data
+        ):
             delivered_count = data.get(f"{prefix}_delivered", 0)
-            data[f"{prefix}_packages"] = len(in_transit) + (
-                delivered_count if isinstance(delivered_count, int) else 0
+            data[f"{prefix}_packages"] = (
+                len(in_transit)
+                + ready_count
+                + (delivered_count if isinstance(delivered_count, int) else 0)
             )
 
     apply_amazon_attempted_state(

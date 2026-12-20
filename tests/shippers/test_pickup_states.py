@@ -118,15 +118,47 @@ def test_summary_deduplicates_only_relevant_stage(stage):
         assert attributes["tracking_#"] == ["123", "456", "789"]
 
 
-def test_summary_nearest_deadline(freezer):
-    """The earliest deadline wins across mailboxes, preserving fractional hours."""
+@pytest.mark.parametrize("key", ["inpost_pl_ready", "zpackages_ready"])
+def test_summary_nearest_deadline(freezer, key):
+    """Deduplicate forwarded arrivals and honor collection in either mailbox."""
     freezer.move_to("2026-12-03T08:00:00Z")
-    mailboxes = {
-        "first": {"zpackages_pickup_deadline": "2026-12-03T10:30:00+01:00"},
-        "second": {"zpackages_pickup_deadline": "2026-12-04T10:00:00+01:00"},
+    early = "2026-12-03T10:30:00+01:00"
+    late = "2026-12-03T10:00:00+00:00"
+    first = {
+        "inpost_pl_ready": 2,
+        "zpackages_ready": 2,
+        "inpost_pl_ready_tracking": ["123", "456"],
+        "inpost_pl_ready_deadlines": {"456": late},
     }
-    assert combine("zpackages_pickup_hours", mailboxes) == (1.5, {})
-    assert combine("zpackages_pickup_deadline", mailboxes)[
-        0
-    ] == dt.datetime.fromisoformat("2026-12-03T10:30:00+01:00")
-    assert combine("zpackages_pickup_hours", {}) == (None, {})
+    second = {
+        "inpost_pl_ready": 1,
+        "zpackages_ready": 1,
+        "inpost_pl_ready_tracking": ["123"],
+        "inpost_pl_ready_deadlines": {"123": early},
+    }
+    mailboxes = {"first": first, "second": second}
+    count, attrs = combine(key, mailboxes)
+    assert count == 2
+    assert attrs["next_pickup_deadline"] == early
+    assert attrs["pickup_hours_remaining"] == 1.5
+    if key == "inpost_pl_ready":
+        assert attrs["pickup_deadlines"] == {"123": early, "456": late}
+    else:
+        assert "pickup_deadlines" not in attrs
+
+    apply_tracking_state(
+        {}, second, {"inpost_pl_delivered_window": ["123"]}, "2026-12-03", 14
+    )
+    aggregate_package_counts(second)
+    count, attrs = combine(key, mailboxes)
+    assert count == 1
+    assert attrs["tracking_#"] == ["456"]
+    assert attrs["next_pickup_deadline"] == late
+    assert attrs["pickup_hours_remaining"] == 2
+    if key == "inpost_pl_ready":
+        assert attrs["pickup_deadlines"] == {"456": late}
+    first["inpost_pl_ready_deadlines"] = {}
+    count, attrs = combine(key, mailboxes)
+    assert count == 1
+    assert attrs["next_pickup_deadline"] is None
+    assert attrs["pickup_hours_remaining"] is None

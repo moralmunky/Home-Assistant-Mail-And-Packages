@@ -215,11 +215,20 @@ existing tracking store, with the existing MAX_TRACKING_AGE_DAYS expiry. A scan
 can discover only notices inside the configured look-back window. Missing or
 deleted collection notices can leave a parcel ready until tracking expiry.
 
-The earliest explicit deadline is exposed by `zpackages_pickup_deadline` and
-`zpackages_pickup_hours`. Dates use the HA local timezone and account for year
-rollover. Hours refresh on coordinator updates, not on a minute timer. Missing
-or invalid absolute dates stay unknown; business-day retention text is not
-guessed. Expiry returns zero hours but does not assert collection or return.
+Both Ready sensors keep their numeric package counts and existing IDs.
+On `inpost_pl_ready`, `pickup_deadlines` maps waiting waybills to explicit
+ISO 8601 timestamps with local UTC offsets. The map is empty when no waiting
+parcel has a known deadline. Both this sensor and `zpackages_ready` expose
+`next_pickup_deadline` and `pickup_hours_remaining` for the earliest explicit
+deadline in their scope. The total considers all active Ready sources.
+All-mailbox summaries merge forwarded notices by waybill and exclude parcels
+confirmed collected in any mailbox, including within the look-back window.
+
+Dates use the HA local timezone and account for year rollover. Remaining hours
+refresh on coordinator scans and are rounded to two decimal places. Without
+an explicit deadline both scalar attributes are null. Business-day notices
+alone supply no date. A passed deadline yields zero hours and leaves the
+parcel Ready until collection or tracking expiry.
 MIME and HTML parsing runs in a worker; failed/empty IMAP fetches are ignored.
 
 Breaking migration: InPost locker arrival moves from Delivered to Ready.

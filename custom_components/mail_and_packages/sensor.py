@@ -75,7 +75,7 @@ from .const import (
     VERSION,
 )
 from .entity import mailbox_device_name
-from .summary import combine, is_summary_entry, loaded_mailbox_data
+from .summary import combine, is_summary_entry, loaded_mailbox_data, pickup_attributes
 from .utils.image import default_image_path
 
 _LOGGER = logging.getLogger(__name__)
@@ -191,9 +191,6 @@ class PackagesSensor(CoordinatorEntity, RestoreSensor):
             self._attr_native_value = self._amazon_otp_code_value()
             return self._attr_native_value
 
-        if self.type in ("zpackages_pickup_deadline", "zpackages_pickup_hours"):
-            return self._pickup_time_value()
-
         value = self.coordinator.data.get(self.type)
 
         if self.type == "mail_updated":
@@ -215,18 +212,6 @@ class PackagesSensor(CoordinatorEntity, RestoreSensor):
         """No need to poll. Coordinator notifies entity of updates."""
         return False
 
-    def _pickup_time_value(self):
-        """Return an explicit pickup deadline or its remaining hours."""
-        deadline = self.coordinator.data.get("zpackages_pickup_deadline")
-        parsed = dt.datetime.fromisoformat(deadline) if deadline else None
-        if self.type == "zpackages_pickup_deadline":
-            return parsed
-        return (
-            max(0, round((parsed - dt_util.now()).total_seconds() / 3600, 2))
-            if parsed
-            else None
-        )
-
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return device specific state attributes."""
@@ -247,6 +232,9 @@ class PackagesSensor(CoordinatorEntity, RestoreSensor):
         ):
             if tracking := data.get(self._tracking_key):
                 attr[ATTR_TRACKING_NUM] = tracking
+
+        if self.type.endswith("_ready"):
+            attr.update(pickup_attributes(self.type, [data]))
 
         if self.type == "usps_pickup":
             attr.update(data.get("usps_pickup_details") or {})
