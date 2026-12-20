@@ -47,7 +47,7 @@ Content-Transfer-Encoding: quoted-printable
     <p style=3D"margin:0;">Fecha del pedido: lun, 7 de dic de 2026</p>
     <p style=3D"margin:0;">N=C3=BAmero de pedido: {ORDER_NUMBER}</p>
     {body}
-    <p>Direcci=C3=B3n de env=C3=ADo a domicilio: Calle Falsa 123, Ciudad de M=C3=A9xico</p>
+    <p>Direcci=C3=B3n de env=C3=ADo a domicilio: Av. Ejemplo 123, Ciudad de M=C3=A9xico</p>
     <p>Cereal 860 g UPC: 00750100000001 Pza: 1 $95.00 c/u</p>
 </body>
 </html>
