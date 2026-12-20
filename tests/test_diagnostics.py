@@ -55,7 +55,7 @@ async def test_device_diagnostics(hass, mock_update):
 
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
     result = await async_get_device_diagnostics(hass, entry, None)
 

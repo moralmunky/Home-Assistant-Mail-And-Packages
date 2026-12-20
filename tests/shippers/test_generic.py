@@ -299,6 +299,44 @@ def test_generic_custom_search_rules_edge_cases(hass):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("sensor", "subject"),
+    [
+        ("fedex_delivering", "Your shipment is out for delivery"),
+        ("fedex_delivered", "Your shipment was delivered"),
+        ("fedex_exception", "FedEx Delivery Exception"),
+    ],
+)
+async def test_fedex_trackingmail_sender_and_subject(hass, mock_imap, sensor, subject):
+    """Test FedEx emails from trackingmail@fedex.com and shortened out-for-delivery subject (#1618)."""
+    shipper = GenericShipper(
+        hass,
+        {
+            "image_path": "test/path/fedex/",
+            "image_name": "testfilename.jpg",
+        },
+    )
+
+    raw_email = (
+        'From: "FedEx" <trackingmail@fedex.com>\r\n'
+        "To: testuser@fake.email\r\n"
+        f"Subject: {subject}\r\n"
+        "MIME-Version: 1.0\r\n"
+        "Content-Type: text/plain; charset=UTF-8\r\n\r\n"
+        "Tracking number: 123456789012\r\n"
+    )
+    mock_imap.select.return_value = ("OK", [b""])
+    mock_imap.uid.return_value = MagicMock(result="OK", lines=[b"1"])
+    mock_imap.fetch.side_effect = _generate_fetch_side_effect(raw_email)
+
+    with patch(
+        "custom_components.mail_and_packages.shippers.generic.helpers.Path.mkdir"
+    ):
+        result = await shipper.process(mock_imap, "today", sensor)
+    assert result[ATTR_COUNT] == 1
+
+
+@pytest.mark.asyncio
 async def test_auspost_delivered_subjects(hass, mock_imap):
     """Test Australia Post delivered emails match both shipment and parcel subject lines."""
     shipper = GenericShipper(hass, {})
@@ -2260,7 +2298,7 @@ async def test_aliexpress_delivered_2026_format(hass, mock_imap_aliexpress_deliv
 async def test_aliexpress_with_local_carrier_2026_format(
     hass, mock_imap_aliexpress_with_local_carrier
 ):
-    """Test AliExpress with-local-carrier email parsing (2026 subject format)."""
+    """Test AliExpress with-local-carrier email is ignored (in-transit, not out for delivery)."""
     shipper = GenericShipper(hass, {"image_path": "test/path/"})
 
     result = await shipper.process(
@@ -2268,15 +2306,15 @@ async def test_aliexpress_with_local_carrier_2026_format(
         "today",
         "aliexpress_delivering",
     )
-    assert result[ATTR_COUNT] == 1
-    assert result[ATTR_TRACKING] == ["JY26CAA0D000551012"]
+    assert result[ATTR_COUNT] == 0
+    assert result[ATTR_TRACKING] == []
 
 
 @pytest.mark.asyncio
 async def test_aliexpress_order_shipped_2026_format(
     hass, mock_imap_aliexpress_order_shipped
 ):
-    """Test AliExpress order-shipped email parsing (2026 subject format)."""
+    """Test AliExpress order-shipped email is ignored (in-transit, not out for delivery)."""
     shipper = GenericShipper(hass, {"image_path": "test/path/"})
 
     result = await shipper.process(
@@ -2284,8 +2322,8 @@ async def test_aliexpress_order_shipped_2026_format(
         "today",
         "aliexpress_delivering",
     )
-    assert result[ATTR_COUNT] == 1
-    assert len(result[ATTR_TRACKING]) == 1
+    assert result[ATTR_COUNT] == 0
+    assert result[ATTR_TRACKING] == []
 
 
 @pytest.mark.asyncio
@@ -2388,17 +2426,16 @@ async def test_shopify_delivered_class(hass, mock_imap_shopify_delivered):
 @pytest.mark.parametrize(
     ("subject", "expected_sensor"),
     [
-        ("Order 8211968327931234: order shipped", "aliexpress_delivering"),
-        ("Order 8211968327931234: collected by the carrier", "aliexpress_delivering"),
-        (
-            "Package JY26CAA0D000551012: left the departure region",
-            "aliexpress_delivering",
-        ),
-        ("Package JY26CAA0D000551012: at customs", "aliexpress_delivering"),
-        ("Package JY26CAA0D000551012 has cleared customs", "aliexpress_delivering"),
-        ("Package JY26CAA0D000551012: in your country/region", "aliexpress_delivering"),
-        ("Package HM0000010001198611: in local transit", "aliexpress_delivering"),
-        ("Package JY26CAA0D000551012: with local carrier", "aliexpress_delivering"),
+        # Intermediate in-transit statuses must not trigger delivering
+        ("Order 8211968327931234: order shipped", None),
+        ("Order 8211968327931234: collected by the carrier", None),
+        ("Package JY26CAA0D000551012: left the departure region", None),
+        ("Package JY26CAA0D000551012: at customs", None),
+        ("Package JY26CAA0D000551012 has cleared customs", None),
+        ("Package JY26CAA0D000551012: in your country/region", None),
+        ("Package HM0000010001198611: in local transit", None),
+        ("Package JY26CAA0D000551012: with local carrier", None),
+        # Actionable same-day statuses
         ("Package JY26CAA0D000551012 is out for delivery", "aliexpress_delivering"),
         ("Package JY26CAA0D000551012 has been delivered", "aliexpress_delivered"),
         # Non-shipping notifications from the same sender must not match
@@ -3647,3 +3684,53 @@ async def test_hermes_de(hass, request, fixture_name, sensor_type, expected_trac
     result = await shipper.process(mock_imap, "today", sensor_type)
     assert result[ATTR_COUNT] == 1
     assert result[ATTR_TRACKING] == expected_tracking
+
+
+@pytest.mark.asyncio
+async def test_usps_expected_delivery_by_out_for_delivery(hass, mock_imap):
+    """Test USPS 'Expected Delivery by' email with out-for-delivery body matches."""
+    raw_email = (
+        b"From: auto-reply@tracking.usps.com\r\n"
+        b"Subject: USPS Expected Delivery by Saturday, December 19, 2026 arriving by 9:00pm\r\n"
+        b"Date: Sat, 19 Dec 2026 06:35:00 -0500\r\n"
+        b"Content-Type: text/plain; charset=utf-8\r\n"
+        b"\r\n"
+        b"Your item is out for delivery on December 19, 2026 at 6:10 am in "
+        b"PHILADELPHIA, PA. USPS expects to deliver your package today by 9:00pm.\r\n"
+        b"Tracking Number: 9400111899223100012345\r\n"
+    )
+    mock_imap.fetch.side_effect = None
+    mock_imap.fetch.return_value = MagicMock(
+        result="OK",
+        lines=[b"1 FETCH (RFC822 {0})", bytearray(raw_email), b")"],
+    )
+
+    shipper = GenericShipper(hass, {})
+    result = await shipper.process(mock_imap, "today", "usps_delivering")
+    assert result[ATTR_COUNT] == 1
+    assert result[ATTR_TRACKING] == ["9400111899223100012345"]
+
+
+@pytest.mark.asyncio
+async def test_usps_expected_delivery_by_estimate_only_ignored(hass, mock_imap):
+    """Test USPS 'Expected Delivery by' estimate-only email without out-for-delivery text is ignored."""
+    raw_email = (
+        b"From: auto-reply@tracking.usps.com\r\n"
+        b"Subject: USPS Expected Delivery by Monday, December 21, 2026 arriving by 9:00pm\r\n"
+        b"Date: Sat, 19 Dec 2026 06:35:00 -0500\r\n"
+        b"Content-Type: text/plain; charset=utf-8\r\n"
+        b"\r\n"
+        b"Your item is in transit to the next facility. "
+        b"USPS expects to deliver your package by 9:00pm.\r\n"
+        b"Tracking Number: 9400111899223100012345\r\n"
+    )
+    mock_imap.fetch.side_effect = None
+    mock_imap.fetch.return_value = MagicMock(
+        result="OK",
+        lines=[b"1 FETCH (RFC822 {0})", bytearray(raw_email), b")"],
+    )
+
+    shipper = GenericShipper(hass, {})
+    result = await shipper.process(mock_imap, "today", "usps_delivering")
+    assert result[ATTR_COUNT] == 0
+    assert result[ATTR_TRACKING] == []

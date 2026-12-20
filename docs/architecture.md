@@ -130,7 +130,7 @@ Mail and Packages provides camera entities for mail visualization and shipper de
 ### USPS Informed Delivery Camera
 - **Digest Date Filtering**: The date in the decoded email subject takes precedence over the email's `Date` header when excluding prior-day digests, including MIME-encoded and folded subjects. Undecodable subjects retain the existing raw-subject and `Date` header fallback.
 - **Mail Piece Assembly**: Images attached to USPS Informed Delivery emails are parsed and converted into an animated GIF or MP4 showing all scanned letters for the day.
-- **Attachment Filtering**: Known announcement filenames are excluded before JPEG attachments receive randomized output names. Saved attachments still use generated names, never untrusted email paths.
+- **Attachment Filtering**: Known announcement and promotional campaign filenames (such as `mailer-*.jpg` / `content-*.jpg`) are excluded before JPEG attachments receive randomized output names. Because promotional campaign images are filtered out as junk mail, `sensor.mail_usps_mail` can report a lower count than the digest's "Expected Today" total when a digest includes promotional mailers. Saved attachments still use generated names, never untrusted email paths.
 - **Vision Grid Generation**: An optional composite image grid can be generated containing tiled mail piece images, optimized for downstream LLM vision integrations.
 - **Midnight Reset**: Mail cameras revert to a placeholder image after midnight local time or when no new mail images have arrived.
 

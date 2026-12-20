@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import email
 import logging
 import re
+from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from typing import Any
 
@@ -12,9 +14,11 @@ from custom_components.mail_and_packages.const import (
     AMAZON_DELIVERING_SUBJECT,
     AMAZON_EXCEPTION_BODY,
     AMAZON_HUB_BODY,
+    AMAZON_HUB_DEADLINE_REGEX,
     AMAZON_HUB_SUBJECT_SEARCH,
     AMAZON_ORDERED_SUBJECT,
     AMAZON_SHIPMENT_SUBJECT,
+    DEFAULT_AMAZON_HUB_DAYS,
 )
 from custom_components.mail_and_packages.utils.amazon import (
     _extract_hub_code,
@@ -130,6 +134,11 @@ def _is_amazon_delivered(msg_data: list, subjects: list[str]) -> tuple[bool, lis
         if not subject:
             continue
 
+        # Skip reminder emails (e.g. "Reminder: You have a package to pick up...")
+        # so they are not double-counted as a new delivery on a later day.
+        if subject.lstrip().lower().startswith("reminder:"):
+            continue
+
         # Check if subject contains any delivered keyword (case-insensitive)
         has_delivered = any(s.lower() in subject.lower() for s in subjects)
         # Check if subject contains ordered or shipped keywords (case-insensitive)
@@ -143,6 +152,46 @@ def _is_amazon_delivered(msg_data: list, subjects: list[str]) -> tuple[bool, lis
             urls = extract_amazon_image_urls(msg)
             return True, urls
     return False, []
+
+
+def _extract_hub_hold_deadline(body: str) -> dt.date | None:
+    """Extract the locker hold deadline (e.g. 'until 12/06/2026') from a body."""
+    if not body:
+        return None
+    if match := re.search(AMAZON_HUB_DEADLINE_REGEX, body, re.IGNORECASE):
+        try:
+            return dt.datetime.strptime(match.group(1), "%m/%d/%Y").date()
+        except ValueError:
+            return None
+    return None
+
+
+def _is_hub_email_active(
+    msg_parts: list[Any],
+    today: dt.date,
+    hold_days: int = DEFAULT_AMAZON_HUB_DAYS,
+) -> bool:
+    """Return True if a locker pickup email is still within its hold period."""
+    for response_part in msg_parts:
+        if not isinstance(response_part, (bytes, bytearray)):
+            continue
+        msg = email.message_from_bytes(response_part)
+        body = get_email_body(msg)
+        if deadline := _extract_hub_hold_deadline(body):
+            return today <= deadline
+
+        date_str = msg.get("Date")
+        if date_str:
+            try:
+                parsed = parsedate_to_datetime(date_str)
+            except (TypeError, ValueError):
+                parsed = None
+            if parsed is not None:
+                email_date = (
+                    parsed.astimezone().date() if parsed.tzinfo else parsed.date()
+                )
+                return today <= email_date + dt.timedelta(days=hold_days)
+    return True
 
 
 def _extract_hub_code_from_parts(

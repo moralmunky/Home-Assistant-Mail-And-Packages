@@ -95,20 +95,61 @@ class InvalidAuth(HomeAssistantError):
     """Raise exception for invalid credentials."""
 
 
-def _is_transient_oauth_not_connected(res: object) -> bool:
-    """Return True if an XOAUTH2 response indicates a transient Exchange backend error."""
+_AUTHENTICATED_STATES = frozenset({AUTH, SELECTED})
+
+_INVALID_AUTH_MARKERS = (
+    "AUTHENTICATIONFAILED",
+    "AUTHORIZATIONFAILED",
+    "EXPIRED",
+    "INVALID CREDENTIALS",
+    "AUTHENTICATION FAILED",
+    "LOGIN FAILED",
+    "WRONG PASSWORD",
+    "INVALID USER",
+    "BAD USERNAME",
+)
+
+
+def _decode_imap_lines(res: object) -> str:
+    """Decode IMAP response lines into a single string for logging and inspection."""
     lines = getattr(res, "lines", None)
     if not isinstance(lines, (list, tuple)):
+        return ""
+    return " ".join(
+        line.decode("utf-8", "ignore")
+        if isinstance(line, (bytes, bytearray))
+        else str(line)
+        for line in lines
+    )
+
+
+def _is_invalid_credentials_response(res: object) -> bool:
+    """Return True if an IMAP auth response indicates invalid credentials."""
+    text = _decode_imap_lines(res).upper()
+    if not text:
         return False
-    for line in lines:
-        text = (
-            line.decode("utf-8", "ignore")
-            if isinstance(line, (bytes, bytearray))
-            else str(line)
-        )
-        if "user is authenticated but not connected" in text.lower():
-            return True
-    return False
+    return any(marker in text for marker in _INVALID_AUTH_MARKERS)
+
+
+def _raise_for_password_login_failure(res: object) -> None:
+    """Log and raise the appropriate exception for a refused LOGIN response."""
+    result = getattr(res, "result", None)
+    if result not in {"NO", "BAD"}:
+        return
+    response_text = _decode_imap_lines(res)
+    _LOGGER.error(
+        "Password login failed. Result: %s, Lines: %s",
+        result,
+        response_text,
+    )
+    if _is_invalid_credentials_response(res):
+        raise InvalidAuth(response_text)
+    raise AioImapException(f"Login refused (transient): {response_text or result}")
+
+
+def _is_transient_oauth_not_connected(res: object) -> bool:
+    """Return True if an XOAUTH2 response indicates a transient Exchange backend error."""
+    return "user is authenticated but not connected" in _decode_imap_lines(res).lower()
 
 
 async def _authenticate_imap_account(
@@ -129,7 +170,7 @@ async def _authenticate_imap_account(
                         account.xoauth2(user, oauth_token),
                         timeout=min(timeout, 15.0),
                     )
-                    if account.protocol.state not in {AUTH, SELECTED}:
+                    if account.protocol.state not in _AUTHENTICATED_STATES:
                         if _is_transient_oauth_not_connected(res):
                             _LOGGER.warning(
                                 "OAuth login authenticated but mailbox backend is not connected for %s. Lines: %s",
@@ -148,12 +189,14 @@ async def _authenticate_imap_account(
                     _LOGGER.warning("OAuth authentication timed out for %s", user)
                     raise
             else:
-                await account.login(user, pwd)
+                res = await account.login(user, pwd)
+                if account.protocol.state not in _AUTHENTICATED_STATES:
+                    _raise_for_password_login_failure(res)
         except (AioImapException, OSError) as err:
             _LOGGER.error("Error logging in to IMAP Server: %s", err)
             raise
 
-    if account.protocol.state not in {AUTH, SELECTED}:
+    if account.protocol.state not in _AUTHENTICATED_STATES:
         _LOGGER.error(
             "Error logging in to IMAP Server. State: %s", account.protocol.state
         )
@@ -310,8 +353,12 @@ async def logout(account: IMAP4_SSL | IMAP4) -> None:
     try:
         await account.logout()
     except asyncio.CancelledError:
-        # Runs from a finally during timeout teardown; suppressing cancellation
-        # here leaves the coordinator wedged until Home Assistant restarts.
+        # Runs from a finally during timeout teardown; close the transport
+        # synchronously so the socket does not linger on the server, then
+        # re-raise so the coordinator is not left wedged.
+        transport = getattr(getattr(account, "protocol", None), "transport", None)
+        if transport is not None:
+            transport.close()
         raise
     except (TimeoutError, AioImapException, OSError) as err:
         _LOGGER.debug("Error logging out of IMAP Server: %s", err)

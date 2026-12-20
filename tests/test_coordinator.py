@@ -17,6 +17,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.mail_and_packages.const import CONF_FOLDER, DOMAIN
 from custom_components.mail_and_packages.coordinator import MailDataUpdateCoordinator
 from custom_components.mail_and_packages.coordinator.helpers import (
+    setup_image_config,
     sum_delivered_counts,
     sum_delivering_counts,
     sum_transit_counts,
@@ -2513,3 +2514,27 @@ def test_apply_tracking_state_delivery_closes_open_exception():
         {},
     )
     assert data3["ups_delivered"] == 0
+
+
+@pytest.mark.asyncio
+async def test_setup_image_config_resolves_relative_path(hass):
+    """Test setup_image_config resolves relative image_path against hass.config.path (#1614)."""
+    config = {"entry_id": "test_entry"}
+    with patch(
+        "custom_components.mail_and_packages.coordinator.helpers.image_file_name",
+        return_value="test.jpg",
+    ):
+        result = await setup_image_config(hass, config)
+
+    expected = hass.config.path("mail_and_packages/test_entry/")
+    assert result["image_path"] == expected
+
+    # Absolute custom storage paths are preserved untouched
+    abs_config = {"storage": "/custom/storage"}
+    with patch(
+        "custom_components.mail_and_packages.coordinator.helpers.image_file_name",
+        return_value="test.jpg",
+    ):
+        abs_result = await setup_image_config(hass, abs_config)
+
+    assert abs_result["image_path"] == "/custom/storage/"

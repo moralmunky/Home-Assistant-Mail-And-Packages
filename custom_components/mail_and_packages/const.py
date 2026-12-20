@@ -187,6 +187,7 @@ AMAZON_DOMAINS = [
     "amazon.ae",
     "amazon.nl",
     "amazon.se",
+    "amazon.com.mx",
 ]
 AMAZON_DELIVERED_SUBJECT = [
     "Delivered",
@@ -217,6 +218,7 @@ AMAZON_DELIVERING_SUBJECT = [
     "Out for delivery",
     "In Zustellung:",
     "En cours de livraison",
+    "En proceso de entrega:",
 ]
 AMAZON_SHIPMENT_SUBJECT = [
     "Shipped",
@@ -270,6 +272,9 @@ AMAZON_HUB_SUBJECT = [
 ]
 AMAZON_HUB_SUBJECT_SEARCH = "(a package to pick up)(.*)(\\d{6})"
 AMAZON_HUB_BODY = "(Your pickup code is <b>|Pickup code\\s*(?:<[^>]*>\\s*)*)(\\d{6})"
+AMAZON_HUB_DEADLINE_REGEX = r"\buntil\s+(\d{1,2}/\d{1,2}/\d{4})\b"
+DEFAULT_AMAZON_HUB_DAYS = 3
+AMAZON_HUB_SEARCH_DAYS = 5
 AMAZON_TIME_PATTERN = [
     "will arrive:",
     "estimated delivery date is:",
@@ -310,6 +315,8 @@ AMAZON_TIME_PATTERN_END = [
 ]
 AMAZON_TIME_PATTERN_REGEX = [
     r"Llega\s+(hoy|mañana)",
+    r"Llega\s+el\s+(\d{1,2}\s+de\s+\w+)",
+    r"Llega\s+el\s+(\w+)",
     "Arriving (\\w+ \\d+) - (\\w+ \\d+)",
     "Arriving (\\w+ \\d+)",
     "Arriving (\\w+ ?\\d*)",
@@ -407,7 +414,11 @@ SENSOR_DATA = {
     },
     "usps_delivering": {
         "email": ["auto-reply@usps.com", "auto-reply@tracking.usps.com"],
-        "subject": ["Expected Delivery on", "Out for Delivery"],
+        "subject": [
+            "Expected Delivery on",
+            "Expected Delivery by",
+            "Out for Delivery",
+        ],
         "body": ["Your item is out for delivery"],
     },
     "usps_exception": {
@@ -481,6 +492,7 @@ SENSOR_DATA = {
     "fedex_delivered": {
         "email": [
             "TrackingUpdates@fedex.com",
+            "trackingmail@fedex.com",
             "fedexcanada@fedex.com",
             "noreply@fedex.com",
         ],
@@ -493,6 +505,7 @@ SENSOR_DATA = {
     "fedex_delivering": {
         "email": [
             "TrackingUpdates@fedex.com",
+            "trackingmail@fedex.com",
             "fedexcanada@fedex.com",
             "noreply@fedex.com",
         ],
@@ -500,7 +513,7 @@ SENSOR_DATA = {
             "Delivery scheduled for today",
             "Your package is scheduled for delivery today",
             "Your package is now out for delivery",
-            "Your shipment is out for delivery today",
+            "Your shipment is out for delivery",
             "out for delivery today",
             "Ihre Sendung wird voraussichtlich heute zugestellt",
         ],
@@ -509,6 +522,7 @@ SENSOR_DATA = {
     "fedex_exception": {
         "email": [
             "TrackingUpdates@fedex.com",
+            "trackingmail@fedex.com",
             "fedexcanada@fedex.com",
             "noreply@fedex.com",
         ],
@@ -739,6 +753,29 @@ SENSOR_DATA = {
         ],
         "subject": ["Paczka już na Ciebie czeka", "Paczka umieszczona w Paczkomacie"],
     },
+    "allegro_one_delivering": {
+        "email": ["powiadomienia@allegro.pl"],
+        "subject": ["w drodze"],
+        "delivery_date_pattern": [
+            r"(?s)(?=.*\bA[0-9]{3}[A-Z0-9]{6}\b)Przewidywana dostawa.{0,500}?(\d{1,2}\s+(?:sty|lut|mar|kwi|maj|cze|lip|sie|wrz|paź|lis|gru))"  # codespell:ignore sie
+        ],
+    },
+    "allegro_one_delivered": {
+        "email": ["powiadomienia@allegro.pl"],
+        "subject": ["dostarczona"],
+        "local_body": True,
+        "body": [r"\bA[0-9]{3}[A-Z0-9]{6}\b"],
+    },
+    "allegro_one_packages": {},
+    "allegro_one_tracking": {"pattern": [r"\bA[0-9]{3}[A-Z0-9]{6}\b"]},
+    "orlen_paczka_delivered": {
+        "email": ["info@orlenpaczka.pl", "powiadomienia@allegromail.pl"],
+        "subject": ["odebrana"],
+        "local_body": True,
+        "body": [r"\b[0-9]{13}\b"],
+    },
+    "orlen_paczka_packages": {},
+    "orlen_paczka_tracking": {"pattern": [r"\b[0-9]{13}\b"]},
     # DPD Poland
     "dpd_com_pl_delivered": {
         "email": [
@@ -1303,26 +1340,13 @@ SENSOR_DATA = {
             "Your package is on the way",
             "Ihre Sendung ist unterwegs",
             "Sendung wird versandt",
-            # 2026 formats: "Order <N>: <status>" and "Package <ID>: <status>"
-            "order shipped",
-            "collected by the carrier",
-            "left the departure region",
-            "at customs",
-            "has cleared customs",
-            "in your country/region",
-            "in local transit",
-            "with local carrier",
+            # 2026 format: "Package <ID> is out for delivery"
             "out for delivery",
         ],
         "body": [
             "on the way",
             "unterwegs",
             "wird versandt",
-            "shipped",
-            "carrier",
-            "customs",
-            "transit",
-            "departure",
             "out for delivery",
         ],
     },
@@ -1594,6 +1618,19 @@ SENSOR_DATA = {
             r"\b[A-Z]{2}\d{9}[A-Z]{2}\b",
         ],
     },
+    # Mercado Libre (Mexico)
+    # Only the delivered notice is tracked: the "Tu compra está en camino"
+    # email is a multi-day shipped notice ("Llega entre el 2 y 5 de octubre")
+    # and Mercado Libre announces the same-day window in its app, not by email.
+    # The subject term is the ASCII part of "Llegó tu compra, ¡que la
+    # disfrutes!" because search terms are reduced to ASCII before searching.
+    "mercadolibre_delivered": {
+        "email": ["no-reply@info.mercadolibre.com.mx"],
+        "subject": ["que la disfrutes"],
+    },
+    "mercadolibre_delivering": {},
+    "mercadolibre_packages": {},
+    "mercadolibre_tracking": {"pattern": [r"/shipments/(\d{8,14})/"]},
 }
 
 # Sensor definitions
@@ -1985,6 +2022,36 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         native_unit_of_measurement="h",
         icon="mdi:timer-sand",
         key="zpackages_pickup_hours",
+    ),
+    "allegro_one_delivering": SensorEntityDescription(
+        name="Mail Allegro One Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="allegro_one_delivering",
+    ),
+    "allegro_one_delivered": SensorEntityDescription(
+        name="Mail Allegro One Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="allegro_one_delivered",
+    ),
+    "allegro_one_packages": SensorEntityDescription(
+        name="Mail Allegro One Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="allegro_one_packages",
+    ),
+    "orlen_paczka_delivered": SensorEntityDescription(
+        name="Mail ORLEN Paczka Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="orlen_paczka_delivered",
+    ),
+    "orlen_paczka_packages": SensorEntityDescription(
+        name="Mail ORLEN Paczka Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="orlen_paczka_packages",
     ),
     # DPD Poland
     "dpd_com_pl_delivering": SensorEntityDescription(
@@ -2587,6 +2654,25 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="bpost_packages",
     ),
+    # Mercado Libre
+    "mercadolibre_delivering": SensorEntityDescription(
+        name="Mail Mercado Libre Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="mercadolibre_delivering",
+    ),
+    "mercadolibre_delivered": SensorEntityDescription(
+        name="Mail Mercado Libre Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="mercadolibre_delivered",
+    ),
+    "mercadolibre_packages": SensorEntityDescription(
+        name="Mail Mercado Libre Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="mercadolibre_packages",
+    ),
     ###
     # !!! Insert new sensors above these summary sensors !!!
     ###
@@ -2775,6 +2861,8 @@ SHIPPERS = [
     "royal",
     "auspost",
     "inpost_pl",
+    "allegro_one",
+    "orlen_paczka",
     "dpd_com_pl",
     "dpd_uk",
     "dpd",
@@ -2800,6 +2888,7 @@ SHIPPERS = [
     "vinted_go",
     "mondial_relay",
     "bpost",
+    "mercadolibre",
 ]
 
 # Authentication types

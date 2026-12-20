@@ -311,7 +311,7 @@ async def test_login_non_ssl():
 
 @pytest.mark.asyncio
 async def test_login_failure_no_auth(caplog):
-    """Test login failure when state doesn't change to AUTH."""
+    """Test login failure when server returns AUTHENTICATIONFAILED."""
     mock_hass = _mock_hass()
     caplog.set_level("ERROR")
     with patch(
@@ -319,11 +319,82 @@ async def test_login_failure_no_auth(caplog):
     ) as mock_imap_ssl:
         mock_acc = AsyncMock()
         mock_acc.protocol.state = NONAUTH
+        mock_acc.login.return_value = MagicMock(
+            result="NO",
+            lines=[b"[AUTHENTICATIONFAILED] Invalid credentials (Failure)"],
+        )
         mock_imap_ssl.return_value = mock_acc
 
-        with pytest.raises(InvalidAuth):
+        with pytest.raises(InvalidAuth, match="AUTHENTICATIONFAILED"):
             await login(mock_hass, "host", 993, "user", "pass", "SSL")
-        assert "Error logging in to IMAP Server" in caplog.text
+        assert "Password login failed" in caplog.text
+        assert "AUTHENTICATIONFAILED" in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_login_failure_invalid_credentials_plain_text(caplog):
+    """Test login failure when server returns plain-text invalid credentials."""
+    mock_hass = _mock_hass()
+    caplog.set_level("ERROR")
+    with patch(
+        "custom_components.mail_and_packages.utils.imap.IMAP4_SSL",
+    ) as mock_imap_ssl:
+        mock_acc = AsyncMock()
+        mock_acc.protocol.state = NONAUTH
+        mock_acc.login.return_value = MagicMock(
+            result="NO",
+            lines=[b"Invalid credentials"],
+        )
+        mock_imap_ssl.return_value = mock_acc
+
+        with pytest.raises(InvalidAuth, match="Invalid credentials"):
+            await login(mock_hass, "host", 993, "user", "pass", "SSL")
+        assert "Password login failed" in caplog.text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "response_line",
+    [
+        b"[UNAVAILABLE] Temporary System Problem. Try again later",
+        b"[ALERT] Too many simultaneous connections",
+        b"Server busy, please retry",
+    ],
+)
+async def test_login_failure_transient_refusal(caplog, response_line):
+    """Transient LOGIN NO replies should raise AioImapException, not InvalidAuth."""
+    mock_hass = _mock_hass()
+    caplog.set_level("ERROR")
+    with patch(
+        "custom_components.mail_and_packages.utils.imap.IMAP4_SSL",
+    ) as mock_imap_ssl:
+        mock_acc = AsyncMock()
+        mock_acc.protocol.state = NONAUTH
+        mock_acc.login.return_value = MagicMock(
+            result="NO",
+            lines=[response_line],
+        )
+        mock_imap_ssl.return_value = mock_acc
+
+        with pytest.raises(AioImapException, match="Login refused"):
+            await login(mock_hass, "host", 993, "user", "pass", "SSL")
+        assert "Password login failed" in caplog.text
+        assert response_line.decode() in caplog.text
+        mock_acc.logout.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_logout_closes_transport_on_cancellation():
+    """logout() must close the transport before re-raising CancelledError."""
+    mock_acc = AsyncMock()
+    mock_transport = MagicMock()
+    mock_acc.protocol.transport = mock_transport
+    mock_acc.logout.side_effect = asyncio.CancelledError
+
+    with pytest.raises(asyncio.CancelledError):
+        await logout(mock_acc)
+
+    mock_transport.close.assert_called_once()
 
 
 @pytest.mark.asyncio
