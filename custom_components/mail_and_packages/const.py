@@ -1083,6 +1083,26 @@ SENSOR_DATA = {
         "subject": ["delivery is delayed"],
     },
     "walmart_tracking": {"pattern": [r"\b#?[0-9]{7}-[0-9]{7,8}\b"]},
+    # Walmart Mexico (walmart.com.mx). It writes from a different sender, in
+    # Spanish, and its subjects never say whether the order arrives today;
+    # the body does, so delivering is gated on the body's same-day line.
+    # Subject terms stay ASCII whole words because search terms are reduced
+    # to ASCII before the IMAP search ("está" would become "esta").
+    "walmart_mx_delivering": {
+        "email": ["noreply@walmart.com"],
+        "subject": ["en camino"],
+        "body": ["llegará hoy"],
+    },
+    "walmart_mx_delivered": {
+        "email": ["noreply@walmart.com"],
+        "subject": ["Tu pedido se"],
+        "body": ["se entregó en la dirección"],
+    },
+    "walmart_mx_packages": {},
+    # "Número de pedido: 600000123456789" appears in both notices. \s, not a
+    # literal space: get_tracking treats a pattern containing a space as
+    # the DHL format and splits the match on it.
+    "walmart_mx_tracking": {"pattern": [r"de\spedido:\s#?(\d{15})\b"]},
     # Home Depot
     "home_depot_delivering": {
         "email": ["homedepot@order.homedepot.com", "order.homedepot.com"],
@@ -2218,6 +2238,25 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:archive-alert",
         key="walmart_exception",
     ),
+    # Walmart Mexico
+    "walmart_mx_delivering": SensorEntityDescription(
+        name="Mail Walmart Mexico Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="walmart_mx_delivering",
+    ),
+    "walmart_mx_delivered": SensorEntityDescription(
+        name="Mail Walmart Mexico Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="walmart_mx_delivered",
+    ),
+    "walmart_mx_packages": SensorEntityDescription(
+        name="Mail Walmart Mexico Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="walmart_mx_packages",
+    ),
     # Home Depot
     "home_depot_delivering": SensorEntityDescription(
         name="Mail Home Depot Delivering",
@@ -2858,6 +2897,7 @@ SHIPPERS = [
     "mondial_relay",
     "bpost",
     "mercadolibre",
+    "walmart_mx",
 ]
 
 # Authentication types
