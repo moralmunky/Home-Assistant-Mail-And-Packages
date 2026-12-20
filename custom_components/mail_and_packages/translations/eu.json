@@ -1,0 +1,396 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Mail and Packages-en konfigurazio bakarra onartzen da.",
+      "reconfigure_successful": "Birkonfigurazioa ondo burutu da",
+      "oauth_unauthorized": "OAuth baimenik gabe: sarbidea ukatu da edo autentifikazioa bertan behera utzi da.",
+      "oauth_imap_refused": "Saioa hasi duzu, baina {host} zerbitzariak {username} erabiltzaileari postarako (IMAP) sarbidea ukatu dio. Egiaztatu sartutako helbidea saioa hasteko erabili duzun kontuarena dela, postontzian IMAP gaituta dagoela (Gmail-en ezarpenak, edo Microsoft 365 erabiltzen baduzu, Exchange administrazio-zentroa > postontzia > posta-aplikazioak) eta zure aplikazioak posta-baimena duela. Mail and Packages-en wikiko OAuth2 konfigurazioaren atalean daude xehetasunak.",
+      "oauth_cannot_connect": "Saioa hasi duzu, baina Home Assistant ezin izan da {host} zerbitzarira konektatu. Egiaztatu zerbitzariaren izena eta ataka, baita Home Assistantek Interneteko sarbidea duela ere, eta saiatu berriro.",
+      "oauth_missing_inbox": "Saioa hasi duzu, baina {username} erabiltzailearen postontziak ez du Home Assistantek ireki dezakeen sarrera-ontzirik.",
+      "missing_credentials": "Oraindik ez dago Mail and Packages-erako OAuth aplikaziorik konfiguratuta. Gehitu Google edo Microsoft bezeroaren IDa eta sekretua Ezarpenak > Gailuak eta zerbitzuak > Aplikazioaren kredentzialak atalean, eta saiatu berriro. Mail and Packages-en wikiko OAuth2 konfigurazioaren atalean daude xehetasunak.",
+      "missing_configuration": "Oraindik ez dago Mail and Packages-erako OAuth aplikaziorik konfiguratuta. Gehitu bezeroaren IDa eta sekretua Ezarpenak > Gailuak eta zerbitzuak > Aplikazioaren kredentzialak atalean.",
+      "oauth_error": "Saioa hasteko zerbitzuak errorea itzuli du. Egiaztatu zure OAuth aplikazioak My Home Assistant-en OAuth birbideratze-URIa erabiltzen duela eta, Microsoften kasuan, aplikazioak edozein erakunde-direktoriotako kontuak onartzen dituela. Mail and Packages-en wikiko OAuth2 konfigurazioaren atalean daude xehetasunak.",
+      "oauth_failed": "Saioa hastea ez da amaitu. Saiatu berriro.",
+      "oauth_timeout": "Saioa hasteak denbora gehiegi behar izan du. Saiatu berriro.",
+      "authorize_url_timeout": "Saioa hasteko orria prestatzean denbora-muga gainditu da. Saiatu berriro.",
+      "no_url_available": "Home Assistantek ez du URLrik konfiguratuta saioa hasteko birbideratzerako. Ezarri bat Ezarpenak > Sistema > Sarea atalean.",
+      "user_rejected_authorize": "Saioa hastea bertan behera utzi da edo sarbidea ez da eman.",
+      "reauth_successful": "Saioa berriro ondo hasi da.",
+      "already_configured": "Postontzi guztien laburpena dagoeneko konfiguratuta dago.",
+      "summary_needs_mailboxes": "Postontzi guztien laburpenak gutxienez bi postontzi behar ditu.",
+      "summary_not_configurable": "Postontzi guztien laburpenak ez du ezarpenik; automatikoki jarraitzen die zure postontziei."
+    },
+    "error": {
+      "cannot_connect": "Ezin izan da posta-zerbitzarira konektatu edo saioa hasi. Kontsultatu erregistroa xehetasunak ikusteko.",
+      "invalid_path": "Gorde irudiak beste direktorio batean.",
+      "ffmpeg_not_found": "MP4 sortzeko ffmpeg behar da",
+      "amazon_domain": "Birbidaltze-helbide elektroniko baliogabea.",
+      "file_not_found": "Ez da irudi-fitxategia aurkitu",
+      "invalid_email_format": "Helbide elektronikoaren formatua baliogabea da.",
+      "missing_forwarded_emails": "Birbidalitako mezuen helbide elektronikoak falta dira. Sartu '(none)' ezarpen hau garbitzeko.",
+      "path_not_found": "Direktorioa ez da aurkitu",
+      "invalid_auth": "Autentifikazio-datuak baliogabeak dira. Egiaztatu erabiltzaile-izena eta pasahitza.",
+      "ssl_error": "SSL errorea gertatu da. Aldatu SSL zifratze-algoritmoen zerrenda eta saiatu berriro.",
+      "missing_inbox": "Saioa hasi da, baina postontziak ez du ireki daitekeen sarrera-ontzirik."
+    },
+    "step": {
+      "user": {
+        "description": "Hautatu nola hasiko duen saioa Mail and Packages-ek zure postontzian.\n\nPasahitzak pasahitza edo aplikazioaren pasahitza onartzen duen edozein IMAP posta-zerbitzarirekin funtzionatzen du.\n\nGoogle (Gmail) eta Microsoft (Outlook/Exchange) aukerek kontu horrekin hasten dute saioa. Horietako bat hautatu aurretik, erregistratu zure OAuth aplikazioa Google edo Microsoftekin eta gehitu Ezarpenak > Gailuak eta zerbitzuak > Aplikazioaren kredentzialak atalean. Mail and Packages-en wikiko OAuth2 konfigurazioaren atalean daude urratsez urratseko argibideak.",
+        "data": {
+          "auth_type": "Autentifikazio mota"
+        },
+        "title": "Autentifikazio-metodoa"
+      },
+      "imap_config": {
+        "description": "Sartu zure posta-zerbitzariaren konexio-datuak.\n\nGoogle edo Microsoft bidez saioa hasteko, erabiltzaile-izenak saioa hasteko erabiliko duzun kontuaren helbide zehatza izan behar du; saioa hasteko orriak hautatzen du zure ordez. Gmail-ek imap.gmail.com erabiltzen du, eta Microsoft 365-ek outlook.office365.com, biak 993 atakan SSL bidez.\n\nMicrosoft aplikazio batek edozein erakunde-direktoriotako kontuak onartu behar ditu (multitenant), eta My Home Assistant-en OAuth birbideratze-URIa izan behar du. Saioa hasteak huts egiten badu, ikusi Mail and Packages-en wikiko OAuth2 konfigurazioaren atala.",
+        "data": {
+          "host": "Ostalaria",
+          "password": "Pasahitza",
+          "port": "Ataka",
+          "username": "Erabiltzaile-izena",
+          "verify_ssl": "Egiaztatu SSL ziurtagiria",
+          "imap_security": "IMAP segurtasuna"
+        },
+        "title": "Mail and Packages (2tik 1. urratsa)"
+      },
+      "config_2": {
+        "data": {
+          "folder": "Posta-karpeta",
+          "resources": "Sentsoreen zerrenda",
+          "scan_interval": "Eskaneatze-tartea (minutuak, gutxienez 5)",
+          "custom_days": "Paketeen mezu elektronikoak bilatzeko aurreko egun kopurua (gutxienez 1, lehenetsia 3)",
+          "image_path": "Irudien bidea",
+          "gif_duration": "Irudiaren iraupena (segundoak)",
+          "image_security": "Irudi-fitxategiaren ausazko izena",
+          "imap_timeout": "Postontzia eskaneatzeko denbora-muga (segundoak, gutxienez 10)",
+          "generate_mp4": "Sortu mp4 irudietatik",
+          "allow_external": "Sortu jakinarazpen-aplikazioetarako irudia (zaharkituta)",
+          "usps_placeholder": "USPSren irudirik ez dagoenerako ordezko irudia GIFean sartu?",
+          "custom_img": "USPSren posta ez dagoenerako irudi pertsonalizatua erabili?",
+          "amazon_custom_img": "Amazonen bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "ups_custom_img": "UPSren bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "walmart_custom_img": "Walmarten bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "fedex_custom_img": "FedExen bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "generic_custom_img": "Bidalketa generikorik ez dagoenerako irudi pertsonalizatua erabili?",
+          "post_de_custom_img": "Post DEren posta ez dagoenerako irudi pertsonalizatua erabili?",
+          "generate_grid": "Sortu irudi-sareta LLM ikusmen-ereduetarako",
+          "allow_forwarded_emails": "Onartu birbidalitako mezu elektronikoak, zerbitzuaren helbide lehenetsiaz gain (adib. no-reply@usps.com)",
+          "exchange_mode": "Microsoft Exchange / Outlook bateragarritasun modua"
+        },
+        "data_description": {
+          "imap_timeout": "Eskaneatze osoa hartzen du barne: saioa hastea eta garraiolari bakoitzeko IMAP bilaketa guztiak, ez konexioa soilik. Handitu balio hau postontzi handiek denbora-muga gainditzen badute; txikitu lehenago huts egin dezan.",
+          "exchange_mode": "Gaitu Microsoft Exchange/Outlook IMAP zerbitzarietarako bateragarritasun-konponbideak (bilaketa-kontsultetako parentesi habiaratuak saihesten ditu eta gaien multzokatzea mugatzen du)."
+        },
+        "description": "Amaitu konfigurazioa honako ezarpenak pertsonalizatuz, zure posta elektronikoaren egituraren eta Home Assistant instalazioaren arabera.\n\nAmazonen birbidalitako mezu elektronikoak erabiltzen badituzu, bereizi helbideak komaz.",
+        "title": "Mail and Packages (2tik 2. urratsa)"
+      },
+      "config_3": {
+        "data": {
+          "custom_img_file": "Irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_mail.jpg)",
+          "amazon_custom_img_file": "Amazonen irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_amazon.jpg)",
+          "ups_custom_img_file": "UPSren irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_ups.jpg)",
+          "walmart_custom_img_file": "Walmarten irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_walmart.jpg)",
+          "fedex_custom_img_file": "FedExen irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_fedex.jpg)",
+          "post_de_custom_img_file": "Post DEren irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_post_de.gif)"
+        },
+        "description": "Sartu behean postarik ez dagoenerako irudi pertsonalizatuaren bidea eta fitxategi-izena.\n\nAdibidea: images/custom_nomail.gif",
+        "title": "Mail and Packages (3tik 3. urratsa)"
+      },
+      "config_amazon": {
+        "data": {
+          "amazon_domain": "Amazonen domeinua",
+          "amazon_fwds": "Amazon mezuak birbidaltzen dituzten helbide elektronikoak",
+          "amazon_days": "Amazon mezuak bilatzeko atzera begiratu beharreko egunak"
+        },
+        "description": "Sartu Amazonek mezu elektronikoak bidaltzeko erabiltzen duen domeinua (adib.: amazon.com edo amazon.de)\n\nAmazonen birbidalitako mezu elektronikoak erabiltzen badituzu, bereizi helbideak komaz edo sartu (none) ezarpen hau garbitzeko.\n\nOharra: aurreko urratsean birbidaltze-goiburua konfiguratu baduzu, birbidaltze-helbidearen eremua ez da agertuko; goiburuak Amazonen mezuen bat-etortzea automatikoki kudeatzen du.",
+        "title": "Amazonen ezarpenak"
+      },
+      "reconfigure": {
+        "description": "Hautatu zure posta-zerbitzariaren autentifikazio-metodoa.",
+        "data": {
+          "auth_type": "Autentifikazio mota"
+        },
+        "title": "Autentifikazio-metodoa"
+      },
+      "reconfig_imap": {
+        "data": {
+          "host": "Ostalaria",
+          "password": "Pasahitza",
+          "port": "Ataka",
+          "username": "Erabiltzaile-izena",
+          "imap_security": "IMAP segurtasuna",
+          "verify_ssl": "Egiaztatu SSL ziurtagiria"
+        },
+        "description": "Sartu zure posta-zerbitzariaren konexio-informazioa.",
+        "title": "Mail and Packages (2tik 1. urratsa)"
+      },
+      "reconfig_2": {
+        "data": {
+          "folder": "Posta-karpeta",
+          "scan_interval": "Eskaneatze-tartea (minutuak, gutxienez 5)",
+          "custom_days": "Paketeen mezu elektronikoak bilatzeko aurreko egun kopurua (gutxienez 1, lehenetsia 3)",
+          "image_path": "Irudien bidea",
+          "gif_duration": "Irudiaren iraupena (segundoak)",
+          "image_security": "Irudi-fitxategiaren ausazko izena",
+          "generate_mp4": "Sortu mp4 irudietatik",
+          "resources": "Sentsoreen zerrenda",
+          "imap_timeout": "Postontzia eskaneatzeko denbora-muga (segundoak, gutxienez 10)",
+          "allow_external": "Sortu jakinarazpen-aplikazioetarako irudia (zaharkituta)",
+          "usps_placeholder": "USPSren irudirik ez dagoenerako ordezko irudia GIFean sartu?",
+          "custom_img": "USPSren posta ez dagoenerako irudi pertsonalizatua erabili?",
+          "amazon_custom_img": "Amazonen bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "ups_custom_img": "UPSren bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "walmart_custom_img": "Walmarten bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "fedex_custom_img": "FedExen bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "generic_custom_img": "Bidalketa generikorik ez dagoenerako irudi pertsonalizatua erabili?",
+          "post_de_custom_img": "Post DEren posta ez dagoenerako irudi pertsonalizatua erabili?",
+          "generate_grid": "Sortu irudi-sareta LLM ikusmen-ereduetarako",
+          "allow_forwarded_emails": "Onartu birbidalitako mezu elektronikoak, zerbitzuaren helbide lehenetsiaz gain (adib. no-reply@usps.com)",
+          "exchange_mode": "Microsoft Exchange / Outlook bateragarritasun modua"
+        },
+        "data_description": {
+          "imap_timeout": "Eskaneatze osoa hartzen du barne: saioa hastea eta garraiolari bakoitzeko IMAP bilaketa guztiak, ez konexioa soilik. Handitu balio hau postontzi handiek denbora-muga gainditzen badute; txikitu lehenago huts egin dezan.",
+          "exchange_mode": "Gaitu Microsoft Exchange/Outlook IMAP zerbitzarietarako bateragarritasun-konponbideak (bilaketa-kontsultetako parentesi habiaratuak saihesten ditu eta gaien multzokatzea mugatzen du)."
+        },
+        "description": "Amaitu konfigurazioa honako ezarpenak pertsonalizatuz, zure posta elektronikoaren egituraren eta Home Assistant instalazioaren arabera.\n\nAmazonen birbidalitako mezu elektronikoak erabiltzen badituzu, bereizi helbideak komaz edo sartu (none) ezarpen hau garbitzeko.",
+        "title": "Mail and Packages (2tik 2. urratsa)"
+      },
+      "reconfig_3": {
+        "data": {
+          "custom_img_file": "Irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_mail.jpg)",
+          "amazon_custom_img_file": "Amazonen irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_amazon.jpg)",
+          "ups_custom_img_file": "UPSren irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_ups.jpg)",
+          "walmart_custom_img_file": "Walmarten irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_walmart.jpg)",
+          "fedex_custom_img_file": "FedExen irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_fedex.jpg)",
+          "post_de_custom_img_file": "Post DEren irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_post_de.gif)"
+        },
+        "description": "Sartu behean postarik ez dagoenerako irudi pertsonalizatuaren bidea eta fitxategi-izena.\n\nAdibidea: images/custom_nomail.gif",
+        "title": "Mail and Packages (3tik 3. urratsa)"
+      },
+      "reconfig_amazon": {
+        "data": {
+          "amazon_domain": "Amazonen domeinua",
+          "amazon_fwds": "Amazon mezuak birbidaltzen dituzten helbide elektronikoak",
+          "amazon_days": "Amazon mezuak bilatzeko atzera begiratu beharreko egunak"
+        },
+        "description": "Sartu Amazonek mezu elektronikoak bidaltzeko erabiltzen duen domeinua (adib.: amazon.com edo amazon.de)\n\nAmazonen birbidalitako mezu elektronikoak erabiltzen badituzu, bereizi helbideak komaz edo sartu (none) ezarpen hau garbitzeko.\n\nOharra: aurreko urratsean birbidaltze-goiburua konfiguratu baduzu, birbidaltze-helbidearen eremua ez da agertuko; goiburuak Amazonen mezuen bat-etortzea automatikoki kudeatzen du.",
+        "title": "Amazonen ezarpenak"
+      },
+      "config_storage": {
+        "data": {
+          "storage": "Irudiak gordetzeko direktorioa"
+        },
+        "description": "Sartu irudiak gordetzeko erabili nahi duzun direktorioa.\nBalio lehenetsia automatikoki betetzen da.",
+        "title": "Irudiak gordetzeko kokapena"
+      },
+      "reconfig_storage": {
+        "data": {
+          "storage": "Irudiak gordetzeko direktorioa"
+        },
+        "description": "Sartu irudiak gordetzeko erabili nahi duzun direktorioa.\nBalio lehenetsia automatikoki betetzen da.",
+        "title": "Irudiak gordetzeko kokapena"
+      },
+      "config_forwarded_emails": {
+        "data": {
+          "forwarding_header": "Birbidaltze-goiburua (adib. X-SimpleLogin-Original-From)",
+          "forwarded_emails": "Birbidalitako mezuen helbide elektronikoak"
+        },
+        "data_description": {
+          "forwarding_header": "Birbidaltze-zerbitzuak jatorrizko igorlea goiburu batean sartzen badu, sartu goiburuaren izena hemen. Horrek beheko helbide-zerrendaren gainetik lehentasuna du. Sartu '(none)' edo utzi hutsik, helbide-zerrenda erabili ahal izateko.",
+          "forwarded_emails": "Mezuak jasoko diren birbidaltze-helbideen zerrenda, komaz bereizita. Utzi '(none)' gisa goiko birbidaltze-goiburua erabiltzen baduzu."
+        },
+        "description": "Aukeratu nola bilatu birbidalitako mezu elektronikoen bat-etortzeak.\n\n**1. aukera — Birbidaltze-goiburua**: zure zerbitzuak (adib. SimpleLogin) jatorrizko igorlea goiburu pertsonalizatu batean sartzen badu, sartu goiburuaren izena. Mail and Packages-ek garraiolarien helbideak automatikoki parekatzeko erabiliko du.\n\n**2. aukera — Helbide-zerrenda**: sartu zure zerbitzuak garraiolari bakoitzari esleitutako birbidaltze-helbideak, komaz bereizita.",
+        "title": "Birbidalitako mezu elektronikoen ezarpenak"
+      },
+      "reconfig_forwarded_emails": {
+        "data": {
+          "forwarding_header": "Birbidaltze-goiburua (adib. X-SimpleLogin-Original-From)",
+          "forwarded_emails": "Birbidalitako mezuen helbide elektronikoak"
+        },
+        "data_description": {
+          "forwarding_header": "Birbidaltze-zerbitzuak jatorrizko igorlea goiburu batean sartzen badu, sartu goiburuaren izena hemen. Horrek beheko helbide-zerrendaren gainetik lehentasuna du. Sartu '(none)' edo utzi hutsik, helbide-zerrenda erabili ahal izateko.",
+          "forwarded_emails": "Mezuak jasoko diren birbidaltze-helbideen zerrenda, komaz bereizita. Utzi '(none)' gisa goiko birbidaltze-goiburua erabiltzen baduzu."
+        },
+        "description": "Aukeratu nola bilatu birbidalitako mezu elektronikoen bat-etortzeak.\n\n**1. aukera — Birbidaltze-goiburua**: zure zerbitzuak (adib. SimpleLogin) jatorrizko igorlea goiburu pertsonalizatu batean sartzen badu, sartu goiburuaren izena. Mail and Packages-ek garraiolarien helbideak automatikoki parekatzeko erabiliko du.\n\n**2. aukera — Helbide-zerrenda**: sartu zure zerbitzuak garraiolari bakoitzari esleitutako birbidaltze-helbideak, komaz bereizita.",
+        "title": "Birbidalitako mezu elektronikoen ezarpenak"
+      },
+      "reauth_confirm": {
+        "description": "Zure posta-zerbitzariaren autentifikazioa iraungi da edo baliogabea da. Autentifikatu berriro jarraitzeko.",
+        "data": {
+          "username": "Erabiltzaile-izena",
+          "password": "Pasahitza"
+        },
+        "title": "Autentifikatu posta-zerbitzaria berriro"
+      },
+      "summary_confirm": {
+        "title": "Postontzi guztiak",
+        "description": "Konbinatu Mail and Packages-en {count} postontziak guztizko multzo bakarrean. Postontzi batean baino gehiagotan agertzen den pakete bat (adibidez, birbidalitako bidalketa-mezu batean) behin zenbatzen da, jarraipen-zenbakiaren edo Amazonen eskaera-zenbakiaren arabera parekatuta. Jarraipen-zenbakirik gabeko posta, adibidez USPSren eguneroko posta kopurua, postontzi guztietako kopuruak batuz zenbatzen da. Zure postontzi-sentsoreak ez dira aldatzen."
+      }
+    },
+    "flow_title": "{name}"
+  },
+  "options": {
+    "error": {
+      "invalid_regex": "Mezuaren gorputzeko eredu bat edo gehiago ez dira baliozko adierazpen erregularrak."
+    },
+    "step": {
+      "init": {
+        "title": "Mail and Packages-en aukerak",
+        "menu_options": {
+          "general_settings": "Ezarpen orokorrak",
+          "custom_search_rules": "Bilaketa-arau pertsonalizatuak"
+        }
+      },
+      "general_settings": {
+        "title": "Ezarpen orokorrak",
+        "description": "Amaitu konfigurazioa honako ezarpenak pertsonalizatuz, zure posta elektronikoaren egituraren eta Home Assistant instalazioaren arabera.\n\nAmazonen birbidalitako mezu elektronikoak erabiltzen badituzu, bereizi helbideak komaz edo sartu (none) ezarpen hau garbitzeko.",
+        "data": {
+          "folder": "Posta-karpeta",
+          "resources": "Sentsoreen zerrenda",
+          "scan_interval": "Eskaneatze-tartea (minutuak, gutxienez 5)",
+          "custom_days": "Paketeen mezu elektronikoak bilatzeko aurreko egun kopurua (gutxienez 1, lehenetsia 3)",
+          "image_path": "Irudien bidea",
+          "gif_duration": "Irudiaren iraupena (segundoak)",
+          "image_security": "Irudi-fitxategiaren ausazko izena",
+          "imap_timeout": "Postontzia eskaneatzeko denbora-muga (segundoak, gutxienez 10)",
+          "generate_mp4": "Sortu mp4 irudietatik",
+          "allow_external": "Sortu jakinarazpen-aplikazioetarako irudia (zaharkituta)",
+          "usps_placeholder": "USPSren irudirik ez dagoenerako ordezko irudia GIFean sartu?",
+          "custom_img": "USPSren posta ez dagoenerako irudi pertsonalizatua erabili?",
+          "amazon_custom_img": "Amazonen bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "ups_custom_img": "UPSren bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "walmart_custom_img": "Walmarten bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "fedex_custom_img": "FedExen bidalketarik ez dagoenerako irudi pertsonalizatua erabili?",
+          "generic_custom_img": "Bidalketa generikorik ez dagoenerako irudi pertsonalizatua erabili?",
+          "post_de_custom_img": "Post DEren posta ez dagoenerako irudi pertsonalizatua erabili?",
+          "generate_grid": "Sortu irudi-sareta LLM ikusmen-ereduetarako",
+          "allow_forwarded_emails": "Onartu birbidalitako mezu elektronikoak, zerbitzuaren helbide lehenetsiaz gain (adib. no-reply@usps.com)",
+          "exchange_mode": "Microsoft Exchange / Outlook bateragarritasun modua"
+        },
+        "data_description": {
+          "imap_timeout": "Eskaneatze osoa hartzen du barne: saioa hastea eta garraiolari bakoitzeko IMAP bilaketa guztiak, ez konexioa soilik. Handitu balio hau postontzi handiek denbora-muga gainditzen badute; txikitu lehenago huts egin dezan.",
+          "exchange_mode": "Gaitu Microsoft Exchange/Outlook IMAP zerbitzarietarako bateragarritasun-konponbideak (bilaketa-kontsultetako parentesi habiaratuak saihesten ditu eta gaien multzokatzea mugatzen du).",
+          "allow_external": "Zaharkituta: irudiak modu seguruan zerbitzatzen dira orain Home Assistant APIaren amaiera-puntuen bidez, sinatutako URLak erabiliz. Irudiak www/mail_and_packages/ direktorioan kopiatzea etorkizuneko bertsio batean kenduko da."
+        }
+      },
+      "options_3": {
+        "title": "Irudi pertsonalizatuak",
+        "description": "Sartu behean postarik ez dagoenerako irudi pertsonalizatuaren bidea eta fitxategi-izena.\n\nAdibidea: images/custom_nomail.gif",
+        "data": {
+          "custom_img_file": "Irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_mail.jpg)",
+          "amazon_custom_img_file": "Amazonen irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_amazon.jpg)",
+          "ups_custom_img_file": "UPSren irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_ups.jpg)",
+          "walmart_custom_img_file": "Walmarten irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_walmart.jpg)",
+          "fedex_custom_img_file": "FedExen irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_fedex.jpg)",
+          "post_de_custom_img_file": "Post DEren irudi pertsonalizatuaren bidea: (adib.: images/my_custom_no_post_de.gif)"
+        }
+      },
+      "options_amazon": {
+        "title": "Amazonen ezarpenak",
+        "description": "Sartu Amazonek mezu elektronikoak bidaltzeko erabiltzen duen domeinua (adib.: amazon.com edo amazon.de)\n\nAmazonen birbidalitako mezu elektronikoak erabiltzen badituzu, bereizi helbideak komaz edo sartu (none) ezarpen hau garbitzeko.\n\nOharra: aurreko urratsean birbidaltze-goiburua konfiguratu baduzu, birbidaltze-helbidearen eremua ez da agertuko; goiburuak Amazonen mezuen bat-etortzea automatikoki kudeatzen du.",
+        "data": {
+          "amazon_domain": "Amazonen domeinua",
+          "amazon_fwds": "Amazon mezuak birbidaltzen dituzten helbide elektronikoak",
+          "amazon_days": "Amazon mezuak bilatzeko atzera begiratu beharreko egunak"
+        }
+      },
+      "options_storage": {
+        "title": "Irudiak gordetzeko kokapena",
+        "description": "Sartu irudiak gordetzeko erabili nahi duzun direktorioa.\nBalio lehenetsia automatikoki betetzen da.",
+        "data": {
+          "storage": "Irudiak gordetzeko direktorioa"
+        }
+      },
+      "options_forwarded_emails": {
+        "title": "Birbidalitako mezu elektronikoen ezarpenak",
+        "description": "Aukeratu nola bilatu birbidalitako mezu elektronikoen bat-etortzeak.\n\n**1. aukera — Birbidaltze-goiburua**: zure zerbitzuak (adib. SimpleLogin) jatorrizko igorlea goiburu pertsonalizatu batean sartzen badu, sartu goiburuaren izena. Mail and Packages-ek garraiolarien helbideak automatikoki parekatzeko erabiliko du.\n\n**2. aukera — Helbide-zerrenda**: sartu zure zerbitzuak garraiolari bakoitzari esleitutako birbidaltze-helbideak, komaz bereizita.",
+        "data": {
+          "forwarding_header": "Birbidaltze-goiburua (adib. X-SimpleLogin-Original-From)",
+          "forwarded_emails": "Birbidalitako mezuen helbide elektronikoak"
+        },
+        "data_description": {
+          "forwarding_header": "Birbidaltze-zerbitzuak jatorrizko igorlea goiburu batean sartzen badu, sartu goiburuaren izena hemen. Horrek beheko helbide-zerrendaren gainetik lehentasuna du. Sartu '(none)' edo utzi hutsik, helbide-zerrenda erabili ahal izateko.",
+          "forwarded_emails": "Mezuak jasoko diren birbidaltze-helbideen zerrenda, komaz bereizita. Utzi '(none)' gisa goiko birbidaltze-goiburua erabiltzen baduzu."
+        }
+      },
+      "custom_search_rules": {
+        "title": "Bilaketa-arau pertsonalizatuak",
+        "description": "Hautatu sentsore bat igorlearen helbide elektronikoak, gaiak edo mezuaren gorputzeko bilaketa-termino pertsonalizatuak gehitzeko. Arau pertsonalizatuak integratutako lehenetsiekin bateratzen dira.",
+        "data": {
+          "sensor": "Sentsorea"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "Bilaketa-arau pertsonalizatuak: {sensor_name}",
+        "description": "Gehitu **{sensor_name}** sentsorerako arau pertsonalizatuak. Beheko arau lehenetsiekin bateratzen dira. Utzi eremu guztiak hutsik lehenetsietara itzultzeko.\n\n**Integratutako helbide elektronikoak:** {default_emails}\n**Integratutako gaiak:** {default_subjects}\n**Integratutako mezuaren gorputzeko terminoak:** {default_body}\n\nIkusi [bilaketa-arau pertsonalizatuen wikia]({wiki_url}) adibideak ikusteko.",
+        "data": {
+          "email": "Igorlearen helbide elektroniko gehigarriak",
+          "subject": "Gai gehigarriak",
+          "body": "Mezuaren gorputzeko bilaketa-termino gehigarriak (regex onartzen du)"
+        }
+      }
+    }
+  },
+  "selector": {
+    "auth_type": {
+      "options": {
+        "password": "Pasahitza",
+        "oauth2_microsoft": "OAuth2 - Microsoft (Outlook/Exchange)",
+        "oauth2_google": "OAuth2 - Google (Gmail)"
+      }
+    },
+    "amazon_domain": {
+      "options": {
+        "amazon_com": "Ameriketako Estatu Batuak (amazon.com)",
+        "amazon_ca": "Kanada (amazon.ca)",
+        "amazon_co_uk": "Erresuma Batua (amazon.co.uk)",
+        "amazon_in": "India (amazon.in)",
+        "amazon_de": "Alemania (amazon.de)",
+        "amazon_it": "Italia (amazon.it)",
+        "amazon_com_au": "Australia (amazon.com.au)",
+        "amazon_pl": "Polonia (amazon.pl)",
+        "amazon_es": "Espainia (amazon.es)",
+        "amazon_fr": "Frantzia (amazon.fr)",
+        "amazon_ae": "Arabiar Emirerri Batuak (amazon.ae)",
+        "amazon_nl": "Herbehereak (amazon.nl)",
+        "amazon_se": "Suedia (amazon.se)",
+        "amazon_com_mx": "Mexiko (amazon.com.mx)"
+      }
+    }
+  },
+  "issues": {
+    "auth_failed": {
+      "title": "Mail and Packages-en autentifikazioak huts egin du",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Autentifikatu posta-zerbitzaria berriro",
+            "description": "Zure IMAP posta-zerbitzariaren autentifikazioak huts egin du. Sakatu Bidali berriro autentifikatzeko prozesua hasteko."
+          }
+        }
+      }
+    },
+    "deprecated_allow_external": {
+      "title": "Kanpoko irudiak kopiatzea zaharkituta dago",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Desgaitu kanpoko irudiak kopiatzea",
+            "description": "«Sortu jakinarazpen-aplikazioetarako irudia» (`allow_external`) ezarpena zaharkituta dago eta etorkizuneko bertsio batean kenduko da. Irudiak modu seguruan zerbitzatzen dira orain Home Assistant APIaren amaiera-puntuen bidez, sinatutako URLak erabiliz, fitxategiak `/config/www/mail_and_packages/` direktorioan kopiatu gabe.\n\nSakatu Bidali zaharkitutako aukera hau zure konfigurazioan automatikoki desgaitzeko."
+          }
+        }
+      }
+    },
+    "deprecated_storage": {
+      "title": "Irudiak gordetzeko karpeta pertsonalizatua zaharkituta dago",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Erabili kudeatutako irudi-biltegia",
+            "description": "Irudiak gordetzeko karpeta pertsonalizatua ezartzea zaharkituta dago eta etorkizuneko bertsio batean kenduko da. Irudiak automatikoki gordetzen dira orain konfigurazio-sarrera bakoitzaren barneko direktorioetan, eta modu seguruan zerbitzatzen dira sinatutako URLen bidez.\n\nSakatu Bidali zaharkitutako ezarpen hau kentzeko eta kudeatutako barne-biltegia erabiltzeko."
+          }
+        }
+      }
+    }
+  }
+}
