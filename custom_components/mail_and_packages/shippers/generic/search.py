@@ -38,7 +38,14 @@ class GenericSearchMixin:
         if (
             since_date
             and sensor_type.endswith(
-                ("_delivering", "_exception", "_delivered", "_packages", "_pickup")
+                (
+                    "_delivering",
+                    "_exception",
+                    "_delivered",
+                    "_packages",
+                    "_pickup",
+                    "_ready",
+                )
             )
             and sensor_type not in {"dpd_uk_delivering", "post_de_delivering"}
         ):

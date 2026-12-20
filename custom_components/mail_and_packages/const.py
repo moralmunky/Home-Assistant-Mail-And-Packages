@@ -50,6 +50,9 @@ ATTR_DELIVERY_WINDOW_END = "delivery_window_end"
 ATTR_DELIVERY_WINDOW_START = "delivery_window_start"
 ATTR_TRACKING = "tracking"
 ATTR_TRACKING_NUM = "tracking_#"
+ATTR_PICKUP_DEADLINES = "pickup_deadlines"
+ATTR_NEXT_PICKUP_DEADLINE = "next_pickup_deadline"
+ATTR_PICKUP_HOURS_REMAINING = "pickup_hours_remaining"
 ATTR_IMAGE = "image"
 ATTR_IMAGE_PATH = "image_path"
 ATTR_SERVER = "server"
@@ -725,7 +728,6 @@ SENSOR_DATA = {
         "subject": [
             "InPost - Potwierdzenie odbioru",
             "Potwierdzenie odbioru paczki",
-            "InPost - Paczka umieszczona w Paczkomacie",
         ],
     },
     "inpost_pl_delivering": {
@@ -744,6 +746,15 @@ SENSOR_DATA = {
     "inpost_pl_tracking": {
         # https://inpost.pl/sledzenie-przesylek?number=520113017830399002575123
         "pattern": ["\\d{24}"],
+    },
+    "inpost_pl_ready": {
+        "local_subject": True,
+        "email": [
+            "powiadomienia@inpost.pl",
+            "info@paczkomaty.pl",
+            "powiadomienia@allegromail.pl",
+        ],
+        "subject": ["Paczka już na Ciebie czeka", "Paczka umieszczona w Paczkomacie"],
     },
     "allegro_one_delivering": {
         "email": ["powiadomienia@allegro.pl"],
@@ -2011,6 +2022,18 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         native_unit_of_measurement="package(s)",
         icon="mdi:package-variant-closed",
         key="inpost_pl_packages",
+    ),
+    "inpost_pl_ready": SensorEntityDescription(
+        name="Mail InPost.pl Ready",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="inpost_pl_ready",
+    ),
+    "zpackages_ready": SensorEntityDescription(
+        name="Mail Packages Ready",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="zpackages_ready",
     ),
     "allegro_one_delivering": SensorEntityDescription(
         name="Mail Allegro One Delivering",

@@ -75,7 +75,7 @@ from .const import (
     VERSION,
 )
 from .entity import mailbox_device_name
-from .summary import combine, is_summary_entry, loaded_mailbox_data
+from .summary import combine, is_summary_entry, loaded_mailbox_data, pickup_attributes
 from .utils.image import default_image_path
 
 _LOGGER = logging.getLogger(__name__)
@@ -137,7 +137,9 @@ class PackagesSensor(CoordinatorEntity, RestoreSensor):
         parts = self.type.split("_")
         if len(parts) > 1:
             prefix = "_".join(parts[:-1])
-            if parts[-1] in DELIVERED_SUFFIXES:
+            if parts[-1] == "ready":
+                self._tracking_key = f"{prefix}_{parts[-1]}_tracking"
+            elif parts[-1] in DELIVERED_SUFFIXES:
                 self._tracking_key = f"{prefix}_delivered_tracking"
             elif parts[-1] in EXCEPTION_SUFFIXES:
                 self._tracking_key = f"{prefix}_exception_tracking"
@@ -220,10 +222,19 @@ class PackagesSensor(CoordinatorEntity, RestoreSensor):
 
         if any(
             sensor in self.type
-            for sensor in ["_delivering", "_delivered", "_packages", "_exception"]
+            for sensor in [
+                "_delivering",
+                "_delivered",
+                "_packages",
+                "_exception",
+                "_ready",
+            ]
         ):
             if tracking := data.get(self._tracking_key):
                 attr[ATTR_TRACKING_NUM] = tracking
+
+        if self.type.endswith("_ready"):
+            attr.update(pickup_attributes(self.type, [data]))
 
         if self.type == "usps_pickup":
             attr.update(data.get("usps_pickup_details") or {})
