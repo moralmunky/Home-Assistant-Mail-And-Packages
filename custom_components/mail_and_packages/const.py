@@ -537,6 +537,19 @@ SENSOR_DATA = {
         "subject": ["FedEx Delivery Exception"],
     },
     "fedex_tracking": {"pattern": ["\\d{12,20}"]},
+    # FedEx Mexico. Same sender as FedEx (noreply@fedex.com) but Spanish
+    # subjects, and it never sends a delivered email, so like DPD UK the
+    # delivering notice is searched for the current day only and keeps no
+    # tracking number (a persisted number would never be cleared).
+    # The term is the ASCII tail of "Tu envío salió para su entrega hoy":
+    # search terms are reduced to ASCII before the IMAP search.
+    "fedex_mx_delivered": {},
+    "fedex_mx_delivering": {
+        "email": ["noreply@fedex.com"],
+        "subject": ["para su entrega hoy"],
+    },
+    "fedex_mx_packages": {},
+    "fedex_mx_tracking": {},
     # Canada Post
     "capost_delivered": {
         "email": [
@@ -1752,6 +1765,25 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:archive-alert",
         key="fedex_exception",
     ),
+    # FedEx Mexico
+    "fedex_mx_delivering": SensorEntityDescription(
+        name="Mail FedEx Mexico Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="fedex_mx_delivering",
+    ),
+    "fedex_mx_delivered": SensorEntityDescription(
+        name="Mail FedEx Mexico Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="fedex_mx_delivered",
+    ),
+    "fedex_mx_packages": SensorEntityDescription(
+        name="Mail FedEx Mexico Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="fedex_mx_packages",
+    ),
     # Amazon
     "amazon_packages": SensorEntityDescription(
         name="Mail Amazon Packages",
@@ -2921,6 +2953,7 @@ SHIPPERS = [
     "bpost",
     "mercadolibre",
     "walmart_mx",
+    "fedex_mx",
 ]
 
 # Authentication types

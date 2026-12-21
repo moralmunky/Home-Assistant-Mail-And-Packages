@@ -47,7 +47,8 @@ class GenericSearchMixin:
                     "_ready",
                 )
             )
-            and sensor_type not in {"dpd_uk_delivering", "post_de_delivering"}
+            and sensor_type
+            not in {"dpd_uk_delivering", "fedex_mx_delivering", "post_de_delivering"}
         ):
             return since_date
         return date
