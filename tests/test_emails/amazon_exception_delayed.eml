@@ -1,0 +1,36 @@
+From: "amazon.com" <order-update@amazon.com>
+To: redacted@example.com
+Subject: Delivery update: Example Item
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="example-boundary"
+Message-ID: <amazon_exception_delayed@example.com>
+Date: Fri, 18 Dec 2026 23:10:29 +0000
+
+--example-boundary
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+    Your package is delayed
+
+Now arriving Friday
+
+Previously expected December 18. We're sorry for the delay.
+
+John - ANYTOWN, IL
+
+Order #
+111-1234567-1234567
+
+Track package
+https://www.amazon.com/progress-tracker/package?orderId=111-1234567-1234567&packageIndex=0
+
+Your invoice can be accessed here. ( https://www.amazon.com/gp/css/summary/print.html?orderID=111-1234567-1234567 )
+
+--example-boundary
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+<html><body><h1>Your package is delayed</h1><p>Now arriving Friday</p>
+<p>Order # <a href="https://www.amazon.com/progress-tracker/package?orderId=111-1234567-1234567">111-1234567-1234567</a></p></body></html>
+
+--example-boundary--

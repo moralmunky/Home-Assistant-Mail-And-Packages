@@ -223,13 +223,14 @@ def _extract_exception_from_parts(
             msg = email.message_from_bytes(response_part)
             body = get_email_body(msg)
             subject = get_decoded_subject(msg)
-            if AMAZON_EXCEPTION_BODY in body:
+            if any(phrase in body for phrase in AMAZON_EXCEPTION_BODY):
                 orders = []
                 if found := order_pattern.findall(body):
                     orders.extend(found)
                 if found := order_pattern.findall(subject):
                     orders.extend(found)
-                return orders
+                # The order number repeats in the email's links.
+                return list(dict.fromkeys(orders))
     return None
 
 
