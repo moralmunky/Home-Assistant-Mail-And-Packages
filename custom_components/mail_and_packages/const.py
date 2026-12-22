@@ -1667,6 +1667,25 @@ SENSOR_DATA = {
     "mercadolibre_delivering": {},
     "mercadolibre_packages": {},
     "mercadolibre_tracking": {"pattern": [r"/shipments/(\d{8,14})/"]},
+    # Mark Cuban Cost Plus Drug Company (online pharmacy, US)
+    # Only the delivered notice is tracked: "has shipped" is sent days before
+    # delivery with a shipping speed ("5-7 Business days") rather than a date,
+    # and Cost Plus Drugs sends no out-for-delivery notice. Refill, checkout
+    # and order-received mail comes from the same sender, so the subject term
+    # is what keeps it out.
+    "costplusdrugs_delivered": {
+        "email": ["noreply@costplusdrugs.com"],
+        "subject": ["was delivered"],
+    },
+    "costplusdrugs_delivering": {},
+    "costplusdrugs_packages": {},
+    # Order number from "Update: Your order #12345678 was delivered". Orders
+    # before late 2024 used seven letters and digits without the "#". \s, not a
+    # literal space: get_tracking treats a pattern containing a space as the
+    # DHL format and splits the match on it.
+    "costplusdrugs_tracking": {
+        "pattern": [r"Your\sorder\s#?([A-Za-z0-9]{7,10})\s(?:has|was)\s"],
+    },
 }
 
 # Sensor definitions
@@ -2736,6 +2755,25 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="mercadolibre_packages",
     ),
+    # Cost Plus Drugs
+    "costplusdrugs_delivering": SensorEntityDescription(
+        name="Mail Cost Plus Drugs Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="costplusdrugs_delivering",
+    ),
+    "costplusdrugs_delivered": SensorEntityDescription(
+        name="Mail Cost Plus Drugs Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="costplusdrugs_delivered",
+    ),
+    "costplusdrugs_packages": SensorEntityDescription(
+        name="Mail Cost Plus Drugs Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="costplusdrugs_packages",
+    ),
     ###
     # !!! Insert new sensors above these summary sensors !!!
     ###
@@ -2872,6 +2910,9 @@ MARKETPLACE_CARRIER_TRACKING = {
     # carrier shipper reports that number too, the PledgeBox copy is
     # the duplicate and is dropped (carrier wins).
     "pledgebox": r"Tracking\sCode:?\s*([A-Za-z0-9]{8,34})",
+    # Cost Plus Drugs ships by USPS or UPS and carries the number only in the
+    # "Track your order" link. The USPS link has a stray "?" before the number.
+    "costplusdrugs": r"(?:tLabels=\??|tracknum=)([A-Z0-9]{16,34})",
 }
 
 # DHL eCommerce (US) tracking numbers: "420" + 5-digit destination ZIP +
@@ -2952,6 +2993,7 @@ SHIPPERS = [
     "mondial_relay",
     "bpost",
     "mercadolibre",
+    "costplusdrugs",
     "walmart_mx",
     "fedex_mx",
 ]

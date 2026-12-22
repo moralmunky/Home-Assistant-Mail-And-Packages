@@ -52,6 +52,7 @@ Service | Setup Required
 [**AliExpress**](https://www.aliexpress.com/) | Enable order and delivery notifications in your AliExpress account settings.
 [**Etsy**](https://www.etsy.com/) | Enable dispatch and delivery email notifications on your Etsy account.
 [**eBay**](https://www.ebay.com) | Enable shipping email notifications on your eBay account. Delivering only — there is no eBay delivered sensor yet, as no genuine delivered sample is available.
+[**Cost Plus Drugs**](https://www.costplusdrugs.com/) | Delivery emails are automatically parsed. Delivered only — Cost Plus Drugs sends no out-for-delivery email, and its "has shipped" email arrives days before delivery. A package that USPS or UPS also reports counts once, under the carrier.
 [**Shopify**](https://www.shopify.com/) | Standard Shopify order and delivery notification emails are automatically parsed, including stores that mail from their own domains.
 [**PledgeBox**](https://www.pledgebox.com/) | PledgeBox shipment notification emails are automatically parsed (in-transit only — there is no PledgeBox delivered sensor yet, as no genuine delivered sample is available).
 [**4PX**](https://www.4px.com/) | No direct 4PX email is parsed yet. Full 4PX tracking numbers found in PledgeBox notices are attributed to the 4PX sensors; a package reported by both counts once (the carrier wins).
@@ -72,6 +73,7 @@ Delivery-confirmation support is **not** uniform across carriers. This is the sh
 | **eBay** | Yes / No (no delivered sample yet) | No | No |
 | **PledgeBox** | In-transit only / No (no delivered sample yet) | No | No |
 | **4PX** | In-transit only, via PledgeBox attribution / No | No | No |
+| **Cost Plus Drugs** | No / Yes (no out-for-delivery email exists) | No | No |
 | **All other supported carriers** | Yes / Yes | No | No |
 
 Attempted/missed detection exists only for Amazon and PostNL, and exception entries exist only for USPS, UPS, FedEx, Walmart, Home Depot, PostNL, and Amazon. Exception numbers never set or override the delivering counts — they exist so templates can match an exception to a later delivery and clear when it lands.
