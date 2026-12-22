@@ -19,10 +19,12 @@ from custom_components.mail_and_packages.const import (
     ATTR_EMAIL,
     ATTR_SUBJECT,
     ATTR_TRACKING,
+    ATTR_USPS_DIGEST_PACKAGES,
     CONF_CUSTOM_SEARCH_RULES,
     SENSOR_DATA,
 )
 from custom_components.mail_and_packages.shippers.base import Shipper
+from custom_components.mail_and_packages.shippers.usps import USPSShipper
 from custom_components.mail_and_packages.utils.cache import EmailCache
 from custom_components.mail_and_packages.utils.email import find_text, find_text_matches
 from custom_components.mail_and_packages.utils.gls_us import download_gls_us_pod
@@ -187,6 +189,17 @@ class GenericShipper(GenericBatchMixin, GenericSearchMixin, Shipper):
 
         return {}
 
+    async def _digest_packages(self, sensor_type, account, cache):
+        """Read USPS packages that only the Daily Digest reports for today."""
+        if sensor_type != "usps_delivering":
+            return {}
+        usps = USPSShipper(self.hass, self.config)
+        return {
+            ATTR_USPS_DIGEST_PACKAGES: await usps.expected_today_packages(
+                account, cache
+            )
+        }
+
     async def process(
         self,
         account: IMAP4_SSL,
@@ -271,6 +284,8 @@ class GenericShipper(GenericBatchMixin, GenericSearchMixin, Shipper):
         result.update(
             await self._ready_deadlines(sensor_type, account, found_data, cache)
         )
+
+        result.update(await self._digest_packages(sensor_type, account, cache))
 
         if is_delivered:
             result["pre_filtered_tracking"] = result.get(ATTR_TRACKING, [])

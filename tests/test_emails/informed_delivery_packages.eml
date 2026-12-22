@@ -1,0 +1,62 @@
+From: USPS Informed Delivery <USPSInformeddelivery@email.informeddelivery.usps.com>
+To: redacted@example.com
+Subject: Your Daily Digest for Mon, 12/21 is ready to view
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+Message-ID: <informed_delivery_packages@example.com>
+Date: Mon, 21 Dec 2026 07:22:57 -0600
+
+<html><body>
+<div id=3D"packages-section">
+<table id=3D"expected_today_header"><tr><td><h2>Expected Today</h2></td><td=
+><span id=3D"today-package-item-number">2</span></td></tr></table>
+<div id=3D"today-package-div">
+<table><tr><td>FROM: <b><span id=3D"pra-shipper-name-id">EXAMPLE RX</span><=
+/b></td>
+<td><a id=3D"tracking-number-href-id" href=3D"https://informeddelivery.usps=
+.com/"><span id=3D"pra-tracking-number-id">9200190000000000000001</span></a=
+></td></tr>
+<tr><td style=3D"display: none"><span id=3D"pra-tracking-number-id-secondar=
+y">9200190000000000000001</span></td></tr></table>
+<table><tr><td>FROM: <b><span id=3D"pra-shipper-name-id">EXAMPLE STORE</spa=
+n></b></td>
+<td><a id=3D"tracking-number-href-id" href=3D"https://informeddelivery.usps=
+.com/"><span id=3D"pra-tracking-number-id">9200190000000000000002</span></a=
+></td></tr>
+<tr><td style=3D"display: none"><span id=3D"pra-tracking-number-id-secondar=
+y">9200190000000000000002</span></td></tr></table>
+</div>
+<table id=3D"expected_1-2_days_header"><tr><td><h2>Expected 1-2 Days</h2></=
+td></tr></table>
+<div id=3D"soon-package-div">
+<table><tr><td>FROM: <b><span id=3D"pra-shipper-name-id"></span></b></td>
+<td><a id=3D"tracking-number-href-id" href=3D"https://informeddelivery.usps=
+.com/"><span id=3D"pra-tracking-number-id">9200190000000000000003</span></a=
+></td></tr>
+<tr><td style=3D"display: none"><span id=3D"pra-tracking-number-id-secondar=
+y">9200190000000000000003</span></td></tr></table>
+<p>Estimated Delivery on: <b>Wednesday, Dec 23</b></p>
+</div>
+<h2>Awaiting From Sender</h2>
+<div id=3D"awaiting-sender-package-div">
+<table><tr><td>FROM: <b><span id=3D"pra-shipper-name-id">EXAMPLE STORE</spa=
+n></b></td>
+<td><a id=3D"tracking-number-href-id" href=3D"https://informeddelivery.usps=
+.com/"><span id=3D"pra-tracking-number-id">9200190000000000000004</span></a=
+></td></tr>
+<tr><td style=3D"display: none"><span id=3D"pra-tracking-number-id-secondar=
+y">9200190000000000000004</span></td></tr></table>
+</div>
+<h2>Outbound</h2>
+<div id=3D"outbound-package-div">
+<table><tr><td>FROM: <b><span id=3D"pra-shipper-name-id">JOHN DOE</span></b=
+></td>
+<td><a id=3D"tracking-number-href-id" href=3D"https://informeddelivery.usps=
+.com/"><span id=3D"pra-tracking-number-id">9200190000000000000005</span></a=
+></td></tr>
+<tr><td style=3D"display: none"><span id=3D"pra-tracking-number-id-secondar=
+y">9200190000000000000005</span></td></tr></table>
+</div>
+</div>
+</body></html>

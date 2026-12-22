@@ -56,6 +56,7 @@ from custom_components.mail_and_packages.utils.image import (
 )
 from custom_components.mail_and_packages.utils.imap import email_fetch, email_search
 
+from .digest import expected_today_numbers
 from .image import extract_jpeg_attachment, extract_usps_images
 
 _LOGGER = logging.getLogger(__name__)
@@ -106,6 +107,30 @@ def extract_digest_target_date(subject: str | None, current_date: date) -> date 
     if candidates:
         return min(candidates, key=lambda d: abs((d - current_date).days))
     return None
+
+
+def _decoded_subject(msg: email.message.Message) -> str | None:
+    """Return the message subject with encoded words decoded where possible."""
+    subject = msg.get("Subject")
+    if subject:
+        # Decode all encoded words before applying digest-date precedence.
+        # Keep the raw subject/date fallback if a header is malformed.
+        with contextlib.suppress(LookupError, UnicodeError, HeaderParseError):
+            subject = str(make_header(decode_header(subject)))
+    return subject
+
+
+def _digest_numbers(raw: bytes | bytearray, target_date: date) -> list[str]:
+    """Return "Expected Today" numbers from a raw digest dated target_date."""
+    msg = email.message_from_bytes(raw)
+    if is_email_from_prior_day(_decoded_subject(msg), msg.get("Date"), target_date):
+        return []
+    numbers: list[str] = []
+    for part in msg.walk():
+        if part.get_content_type() == "text/html":
+            payload = part.get_payload(decode=True) or b""
+            numbers.extend(expected_today_numbers(payload.decode("utf-8", "ignore")))
+    return numbers
 
 
 def is_email_from_prior_day(
@@ -232,6 +257,27 @@ class USPSShipper(Shipper):
             ATTR_IMAGE_PATH: config["image_output_path"],
             ATTR_GRID_IMAGE_NAME: config["image_name"].replace(".gif", "_grid.png"),
         }
+
+    async def expected_today_packages(
+        self, account: IMAP4_SSL, cache: EmailCache | None = None
+    ) -> list[str]:
+        """Return tracking numbers today's digest lists under "Expected Today"."""
+        server_response, data = await self._search_informed_delivery(account)
+        if server_response != "OK" or not data or not data[0]:
+            return []
+        numbers: dict[str, None] = {}
+        for num in data[0].split():
+            if cache:
+                msg_parts = (await cache.fetch(num, "(RFC822)"))[1]
+            else:
+                msg_parts = (await email_fetch(account, num, "(RFC822)"))[1]
+            for raw in msg_parts:
+                if isinstance(raw, (bytes, bytearray)):
+                    found = await self.hass.async_add_executor_job(
+                        _digest_numbers, raw, get_today()
+                    )
+                    numbers.update(dict.fromkeys(found))
+        return list(numbers)
 
     async def process_batch(
         self,
@@ -463,14 +509,7 @@ class USPSShipper(Shipper):
         for response_part in msg_parts:
             if isinstance(response_part, (bytes, bytearray)):
                 msg = email.message_from_bytes(response_part)
-                subject = msg.get("Subject")
-                if subject:
-                    # Decode all encoded words before applying digest-date precedence.
-                    # Keep the raw subject/date fallback if a header is malformed.
-                    with contextlib.suppress(
-                        LookupError, UnicodeError, HeaderParseError
-                    ):
-                        subject = str(make_header(decode_header(subject)))
+                subject = _decoded_subject(msg)
                 date_header = msg.get("Date")
 
                 if is_email_from_prior_day(subject, date_header, check_date):
