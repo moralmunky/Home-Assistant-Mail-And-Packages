@@ -134,6 +134,8 @@ Mail and Packages provides camera entities for mail visualization and shipper de
 - **Vision Grid Generation**: An optional composite image grid can be generated containing tiled mail piece images, optimized for downstream LLM vision integrations.
 - **Midnight Reset**: Mail cameras revert to a placeholder image after midnight local time or when no new mail images have arrived.
 
+- **Digest Packages**: Tracking numbers under "Expected Today" in today's digest count in `usps_delivering` and `usps_packages` when no other email accounts for the package. A number that a carrier or marketplace email already reports is left to that email. Digest numbers are read again on each scan and are not kept in the tracking store. This runs with the `usps_delivering` sensor and does not need `usps_mail`.
+
 ### Carrier Delivery Photos
 - **Delivery Confirmation Images**: Shippers supporting delivery verification photos (e.g., FedEx, UPS, Amazon) extract photographic proof of delivery directly from incoming emails.
 - **Amazon Photo Downloads**: The integration fetches photos directly from the supported Amazon S3 hosts over HTTPS. It skips URLs that require redirects.
@@ -194,7 +196,7 @@ Known gaps, stated plainly:
 - **Exception entries exist only for USPS, UPS, FedEx, Walmart, Home Depot, PostNL, and Amazon.** DHL, Canada Post, and every other carrier have no exception sensor with identifiers.
 - **eBay delivered-side support is missing** until a genuine eBay delivered email sample is available to build from.
 - **PledgeBox and 4PX delivered-side support is missing, and there is no direct 4PX email parsing**, until genuine delivered / direct-carrier email samples are available to build from; only the sample-backed PledgeBox in-transit notice is parsed today.
-- **The USPS Informed Delivery Daily Digest's PACKAGES section is not parsed.** The digest is processed for mailpiece images and counts only; packages that appear solely in the digest are not tracked.
+- **Only "Expected Today" is read from the USPS Daily Digest's PACKAGES section.** "Expected 1-2 Days" and "Awaiting From Sender" are not same-day (section 3) and "Outbound" is not incoming. The digest has no delivered state, so a package reported only there counts in `usps_delivering` until midnight and never in `usps_delivered`.
 
 
 ## Proposed pickup-point lifecycle (draft)

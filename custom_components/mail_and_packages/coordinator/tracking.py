@@ -375,6 +375,50 @@ def latch_mail_delivered(
     return MailDeliveredLatchState(date=today_iso, latched=latched)
 
 
+def unreported_digest_packages(
+    data: dict,
+    tracking_details: dict[str, list],
+) -> list[str]:
+    """Take digest "Expected Today" numbers no other email accounts for.
+
+    The digest never says a package arrived, so it only fills a gap: a number
+    that a carrier or marketplace email already reports as delivering, ready or
+    delivered is left to that email. An exception does not count as a report,
+    because it never sets a delivering count.
+
+    Must run before dedupe_marketplace_duplicates, which consumes the
+    marketplace carrier-number mappings this step reads.
+    """
+    numbers = data.pop(const.ATTR_USPS_DIGEST_PACKAGES, None) or []
+    reported = {
+        str(num).upper()
+        for sensor, ids in tracking_details.items()
+        if not sensor.endswith("_exception")
+        for num in ids or []
+    }
+    for prefix in const.MARKETPLACE_CARRIER_TRACKING:
+        mapping = data.get(f"{prefix}_carrier_tracking") or {}
+        reported.update(str(num).upper() for num in mapping.values())
+    return [num for num in numbers if num not in reported]
+
+
+def add_digest_packages(data: dict, numbers: list[str]) -> None:
+    """Add digest-only packages to today's USPS counts.
+
+    Runs after apply_tracking_state and stays out of its saved state: the
+    numbers are read again from today's digest on every scan, so they clear at
+    midnight instead of waiting for a delivered email that may never come.
+    """
+    if not numbers or not isinstance(data.get("usps_delivering"), int):
+        return
+    tracked = data.get("usps_tracking") or []
+    new = [num for num in numbers if num not in tracked]
+    data["usps_delivering"] += len(numbers)
+    data["usps_tracking"] = [*tracked, *new]
+    if isinstance(data.get("usps_packages"), int):
+        data["usps_packages"] += len(new)
+
+
 def dedupe_marketplace_duplicates(
     data: dict,
     tracking_details: dict[str, list],

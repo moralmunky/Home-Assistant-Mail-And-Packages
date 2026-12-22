@@ -68,6 +68,7 @@ from .helpers import (
 from .models import MailAndPackagesConfigEntry, MailAndPackagesData
 from .tracking import (
     MailDeliveredLatchState,
+    add_digest_packages,
     apply_amazon_attempted_state,
     apply_tracking_state,
     attribute_dhl_marketplace_packages,
@@ -75,6 +76,7 @@ from .tracking import (
     dedupe_marketplace_duplicates,
     latch_mail_delivered,
     remove_marketplace_package,
+    unreported_digest_packages,
     update_tracking_for_prefix,
 )
 
@@ -272,10 +274,12 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
             )
             tracking_details = shipper_data.pop("_tracking_details", {})
             data.update(shipper_data)
+            digest_packages = unreported_digest_packages(data, tracking_details)
             self._attribute_dhl_marketplace_packages(data, tracking_details)
             self._attribute_fourpx_pledgebox_packages(data, tracking_details)
             self._dedupe_marketplace_duplicates(data, tracking_details)
             self._apply_tracking_state(data, tracking_details, today_iso)
+            add_digest_packages(data, digest_packages)
             self._latch_mail_delivered(data, today_iso)
 
             # Aggregate global transit and delivered sensors

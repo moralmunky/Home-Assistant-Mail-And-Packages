@@ -10,6 +10,8 @@ You can use this camera entity directly in any Lovelace card that supports camer
 
 > **Note:** The camera entity is enabled by default. If you don't see it, check **Settings** → **Devices & services** → **Integrations** → **Mail and Packages** → **entities** to confirm it is enabled.
 >
+> **Note on packages:** Packages listed under "Expected Today" in the digest count in `sensor.mail_usps_delivering` when USPS sends no separate tracking email. The digest never reports a delivery, so these packages clear at midnight.
+>
 > **Note on mail counts:** Promotional campaign images attached to USPS Informed Delivery digests (such as `mailer-*.jpg` and `content-*.jpg`) are intentionally filtered out as junk mail. Because of this, `sensor.mail_usps_mail` can report a lower count than the digest's "Expected Today" total when a digest includes promotional mailers.
 
 ### Using Camera Proxy in Notifications (Recommended)
