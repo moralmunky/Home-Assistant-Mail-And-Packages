@@ -172,7 +172,7 @@ Delivery-confirmation support is **not** uniform across carriers. This matrix st
 
 | Source | Delivering / Delivered | Exception w/ numbers | Attempted / missed detection | Dedup / attribution |
 | :--- | :--- | :--- | :--- | :--- |
-| **Amazon** (direct) | Yes / Yes | Yes — `amazon_exception` (running late), order numbers | **Yes** — `amazon_attempted`, order numbers | Matched across the lifecycle by order number (`amazon_attempted_order` vs `amazon_delivered_order`) |
+| **Amazon** (direct) | Yes / Yes | Yes — `amazon_exception` (running late or delayed), order numbers | **Yes** — `amazon_attempted`, order numbers | Matched across the lifecycle by order number (`amazon_attempted_order` vs `amazon_delivered_order`) |
 | **USPS** | Yes / Yes | Yes — `usps_exception`, tracking on `tracking_#` | No | — |
 | **UPS** | Yes / Yes | Yes — `ups_exception`, tracking on `tracking_#` | No | — |
 | **FedEx** | Yes / Yes | Yes — `fedex_exception`, tracking on `tracking_#` | No | Carrier side of marketplace dedup |

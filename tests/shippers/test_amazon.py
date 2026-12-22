@@ -2385,6 +2385,45 @@ async def test_amazon_hub_locker_new_format(hass):
     assert "thehub@amazon.com" in searched_addresses
 
 
+@pytest.fixture
+def amazon_delayed_email():
+    """Return an Amazon delay notice with the current wording."""
+    return Path("tests/test_emails/amazon_exception_delayed.eml").read_bytes()
+
+
+@pytest.mark.asyncio
+async def test_amazon_exception_package_delayed(hass, amazon_delayed_email):
+    """Current "Your package is delayed" wording counts, with one order number."""
+    order = "111-1234567-1234567"
+    assert amazon_delayed_email.count(order.encode()) > 1
+    shipper = AmazonShipper(hass, {})
+
+    with (
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_search",
+            return_value=("OK", [b"1"]),
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_fetch",
+            return_value=("OK", [amazon_delayed_email]),
+        ),
+    ):
+        result = await shipper._amazon_exception(AsyncMock())
+
+    assert result == {"amazon_exception": 1, "amazon_exception_order": [order]}
+
+
+@pytest.mark.parametrize("text", ["Your package is on time", "Now arriving Friday"])
+def test_extract_exception_from_parts_other_update(hass, text):
+    """A delivery update that reports no delay is not an exception."""
+    raw = f"Subject: Delivery update: Example\n\n{text}\n111-1234567-1234567".encode()
+    order_pattern = re.compile(r"\d{3}-\d{7}-\d{7}")
+    assert (
+        AmazonShipper(hass, {})._extract_exception_from_parts([raw], order_pattern)
+        is None
+    )
+
+
 def test_extract_exception_from_parts_none(hass):
     """Test _extract_exception_from_parts returns None when no exception body found."""
     shipper = AmazonShipper(hass, {})

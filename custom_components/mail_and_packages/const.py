@@ -364,7 +364,8 @@ AMAZON_TIME_PATTERN_REGEX = [
     "In arrivo (\\w+)",
 ]
 AMAZON_EXCEPTION_SUBJECT = "Delivery update:"
-AMAZON_EXCEPTION_BODY = "running late"
+# "running late" is the older wording; 2026 emails say "Your package is delayed".
+AMAZON_EXCEPTION_BODY = ("running late", "Your package is delayed")
 AMAZON_EXCEPTION = "amazon_exception"
 AMAZON_EXCEPTION_ORDER = "amazon_exception_order"
 AMAZON_ATTEMPTED_SUBJECT = "Delivery attempted"
