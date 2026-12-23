@@ -1690,6 +1690,23 @@ SENSOR_DATA = {
     "costplusdrugs_tracking": {
         "pattern": [r"Your\sorder\s#?([A-Za-z0-9]{7,10})\s(?:has|was)\s"],
     },
+    # Chewy (pet supplies, US)
+    # Autoship and one-time orders use different wording from the same sender.
+    # "is on the way!" is sent days before delivery, so it is not matched.
+    "chewy_delivering": {
+        "email": ["service@chewy.com"],
+        "subject": ["arrives today", "will arrive today"],
+    },
+    "chewy_delivered": {
+        "email": ["service@chewy.com"],
+        "subject": ["order was delivered", "package has arrived"],
+    },
+    "chewy_packages": {},
+    # The order number is the only identifier both emails carry. The HTML wraps
+    # it in zero-width characters: "Order #&zwnj;5200000001&zwnj;".
+    "chewy_tracking": {
+        "pattern": [r"[Oo]rder\s#(?:\s|&zwnj;|&#8204;|\u200c)*(\d{8,12})"],
+    },
 }
 
 # Sensor definitions
@@ -2778,6 +2795,25 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="costplusdrugs_packages",
     ),
+    # Chewy
+    "chewy_delivering": SensorEntityDescription(
+        name="Mail Chewy Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="chewy_delivering",
+    ),
+    "chewy_delivered": SensorEntityDescription(
+        name="Mail Chewy Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="chewy_delivered",
+    ),
+    "chewy_packages": SensorEntityDescription(
+        name="Mail Chewy Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="chewy_packages",
+    ),
     ###
     # !!! Insert new sensors above these summary sensors !!!
     ###
@@ -2998,6 +3034,7 @@ SHIPPERS = [
     "bpost",
     "mercadolibre",
     "costplusdrugs",
+    "chewy",
     "walmart_mx",
     "fedex_mx",
 ]

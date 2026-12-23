@@ -187,6 +187,7 @@ Delivery-confirmation support is **not** uniform across carriers. This matrix st
 | **PledgeBox** | In-transit only / **No** — no `pledgebox_delivered` yet; a genuine delivered sample is still needed | No | No | Marketplace-style source: the relayed carrier number dedupes against carrier mail (carrier wins); full 4PX numbers are attributed to 4PX |
 | **4PX** | In-transit only (via PledgeBox attribution) / **No** — no `fourpx_delivered` yet | No | No | Receives 4PX packages attributed from PledgeBox mail; no direct 4PX email format is sample-backed yet, so the sensors perform no IMAP search of their own |
 | **Cost Plus Drugs** | **No** — no out-for-delivery email exists, and the multi-day "has shipped" notice is excluded (section 3) / Yes | No | No | Marketplace-style source: the USPS or UPS number in the tracking link dedupes against carrier mail (carrier wins) |
+| **Chewy** | Yes / Yes | No | No | Matched by order number, the only identifier in both emails, so two boxes from one order on the same day count once. No dedup against carrier mail |
 | **Post AT / REWE Lieferservice** | Yes / Yes | No — `post_at_exception` / `rewe_lieferservice_exception` exist only as empty placeholders | No | — |
 | **All other supported carriers** | Yes / Yes (per `SENSOR_DATA`) | No — no exception entries | No | — |
 
