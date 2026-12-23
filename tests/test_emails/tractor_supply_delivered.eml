@@ -1,0 +1,28 @@
+Delivered-To: redacted@example.com
+From: Tractor Supply Company <no-reply@ta.tractorsupply.com>
+To: redacted@example.com
+Subject: Your order has been delivered!
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Message-ID: <tractor_supply_delivered@example.com>
+Date: Thu, 14 Aug 2025 11:31:00 -0500
+
+<html>
+<body>
+<a href="https://links.example.com/view">View in browser</a>
+<p style="Margin: 0;">
+  <strong>Order Number:</strong> 1190000001
+</p>
+<p style="Margin: 0;">
+  <strong>Order Date:</strong> Aug 14, 2025
+</p>
+<p>Hello John,</p>
+<p>The item(s) listed below have been delivered!</p>
+<a href="https://links.example.com/order">View Order Details</a>
+<p>Delivered Item(s)</p>
+<p>Same Day Delivery</p>
+<p>EXAMPLE FEED 40LB</p>
+<p>SKU# 1000001</p>
+<p>Quantity: 3</p>
+</body>
+</html>

@@ -1685,6 +1685,23 @@ SENSOR_DATA = {
             r"\b[A-Z]{2}\d{9}[A-Z]{2}\b",
         ],
     },
+    # Tractor Supply (farm and pet supplies, US)
+    # Both samples are "Same Day Delivery" orders. "Your order has shipped!" is
+    # sent days before delivery, so it is not matched.
+    "tractor_supply_delivering": {
+        "email": ["no-reply@ta.tractorsupply.com"],
+        "subject": ["Your order is out for delivery"],
+    },
+    "tractor_supply_delivered": {
+        "email": ["no-reply@ta.tractorsupply.com"],
+        "subject": ["Your order has been delivered"],
+    },
+    "tractor_supply_packages": {},
+    # The order number is the only identifier both emails carry. The label is
+    # bold: "<strong>Order Number:</strong> 1190000001".
+    "tractor_supply_tracking": {
+        "pattern": [r"Order\sNumber:(?:\s|&nbsp;|<[^>]*>)*(\d{8,12})"],
+    },
     # Mercado Libre (Mexico)
     # Only the delivered notice is tracked: the "Tu compra está en camino"
     # email is a multi-day shipped notice ("Llega entre el 2 y 5 de octubre")
@@ -2828,6 +2845,25 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="mercadolibre_packages",
     ),
+    # Tractor Supply
+    "tractor_supply_delivering": SensorEntityDescription(
+        name="Mail Tractor Supply Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="tractor_supply_delivering",
+    ),
+    "tractor_supply_delivered": SensorEntityDescription(
+        name="Mail Tractor Supply Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="tractor_supply_delivered",
+    ),
+    "tractor_supply_packages": SensorEntityDescription(
+        name="Mail Tractor Supply Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="tractor_supply_packages",
+    ),
     # Cost Plus Drugs
     "costplusdrugs_delivering": SensorEntityDescription(
         name="Mail Cost Plus Drugs Delivering",
@@ -3088,6 +3124,7 @@ SHIPPERS = [
     "vinted_go",
     "mondial_relay",
     "bpost",
+    "tractor_supply",
     "mercadolibre",
     "costplusdrugs",
     "chewy",

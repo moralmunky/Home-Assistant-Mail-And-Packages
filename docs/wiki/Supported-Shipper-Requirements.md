@@ -55,6 +55,7 @@ Service | Setup Required
 [**Cost Plus Drugs**](https://www.costplusdrugs.com/) | Delivery emails are automatically parsed. Delivered only — Cost Plus Drugs sends no out-for-delivery email, and its "has shipped" email arrives days before delivery. A package that USPS or UPS also reports counts once, under the carrier.
 [**Chewy**](https://www.chewy.com/) | Out-for-delivery and delivery emails are automatically parsed, for Autoship and one-time orders. Packages are matched by order number, so two boxes from one order arriving on the same day count once. A package the carrier also emails you about counts under both.
 [**Shopify**](https://www.shopify.com/) | Standard Shopify order and delivery notification emails are automatically parsed, including stores that mail from their own domains.
+[**Tractor Supply**](https://www.tractorsupply.com/) | Out-for-delivery and delivery emails are automatically parsed. Confirmed for "Same Day Delivery" orders only. Two deliveries from one order on the same day count once.
 [**Bambu Lab**](https://bambulab.com/) | Out-for-delivery and delivery emails are automatically parsed. Packages are matched by order number, so an order shipped in two boxes counts once. A package the carrier also emails you about on the same day counts once, under the carrier.
 [**PledgeBox**](https://www.pledgebox.com/) | PledgeBox shipment notification emails are automatically parsed (in-transit only — there is no PledgeBox delivered sensor yet, as no genuine delivered sample is available).
 [**4PX**](https://www.4px.com/) | No direct 4PX email is parsed yet. Full 4PX tracking numbers found in PledgeBox notices are attributed to the 4PX sensors; a package reported by both counts once (the carrier wins).
@@ -74,6 +75,7 @@ Delivery-confirmation support is **not** uniform across carriers. This is the sh
 | **DHL** (direct) | Yes / Yes | No | No — but DHL receives DHL eCommerce packages attributed from marketplace mail |
 | **eBay** | Yes / Yes | No | No |
 | **PledgeBox** | In-transit only / No (no delivered sample yet) | No | No |
+| **Tractor Supply** | Yes / Yes (Same Day Delivery orders) | No | No |
 | **4PX** | In-transit only, via PledgeBox attribution / No | No | No |
 | **Bambu Lab** | Yes / Yes | No | No |
 | **Cost Plus Drugs** | No / Yes (no out-for-delivery email exists) | No | No |
