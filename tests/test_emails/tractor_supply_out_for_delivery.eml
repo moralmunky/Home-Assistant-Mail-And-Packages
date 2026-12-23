@@ -1,0 +1,29 @@
+Delivered-To: redacted@example.com
+From: Tractor Supply Company <no-reply@ta.tractorsupply.com>
+To: redacted@example.com
+Subject: Your order is out for delivery!
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Message-ID: <tractor_supply_out_for_delivery@example.com>
+Date: Thu, 14 Aug 2025 09:05:00 -0500
+
+<html>
+<body>
+<a href="https://links.example.com/view">View in browser</a>
+<p style="Margin: 0;">
+  <strong>Order Number:</strong> 1190000001
+</p>
+<p style="Margin: 0;">
+  <strong>Order Date:</strong> Aug 14, 2025
+</p>
+<p>Hello John,</p>
+<p>The item(s) listed below are out for delivery.</p>
+<a href="https://links.example.com/order">View Order Details</a>
+<p>Item(s) in this Shipment:</p>
+<p>Same Day Delivery</p>
+<p><strong>Tracking:</strong> <span><a href="https://links.example.com/track">00000000-1111-4222-8333-444444444444</a></span></p>
+<p>EXAMPLE FEED 40LB</p>
+<p>SKU# 1000001</p>
+<p>Quantity: 3</p>
+</body>
+</html>
