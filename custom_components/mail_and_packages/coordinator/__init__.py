@@ -151,6 +151,7 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
             hass=hass, store_key=get_cache_store_key(entry_id)
         )
         self._warned_deprecated_storage = False
+        self._last_scan_key: tuple | None = None
 
         _LOGGER.debug("Data will be update every %s", self.interval)
 
@@ -257,14 +258,29 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
             cache.set_account(account)
             await cache.async_load()
 
-            await self._sync_cache_uidvalidity(account, cache)
-            await cache.async_purge_expired(custom_days=days)
-
             now = dt.datetime.now()
             today = now.strftime("%d-%b-%Y")
             today_iso = now.date().isoformat()
             days = config.get(CONF_CUSTOM_DAYS, DEFAULT_CUSTOM_DAYS)
             since_date = (now - dt.timedelta(days=days)).strftime("%d-%b-%Y")
+            folders = list(getattr(account, "_folders", ["INBOX"]))
+            resources = tuple(sorted(config.get(const.CONF_RESOURCES, [])))
+            scan_key = (today_iso, days, resources, tuple(folders))
+
+            if (
+                self._data
+                and self._last_scan_key == scan_key
+                and await self._all_folders_unchanged(account, cache, folders)
+            ):
+                _LOGGER.info(
+                    "All IMAP folders unchanged (UIDVALIDITY/UIDNEXT match); skipping search pass"
+                )
+                reused = dict(self._data)
+                reused["mail_updated"] = dt.datetime.now(dt.UTC).isoformat()
+                return reused
+
+            await self._sync_cache_uidvalidity(account, cache)
+            await cache.async_purge_expired(custom_days=days)
 
             # Process logic
             shipper_data = await self._update_shippers(
@@ -280,7 +296,9 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
 
             # Aggregate global transit and delivered sensors
             self._aggregate_package_counts(data)
+            await self._sync_cache_uidvalidity(account, cache)
             await cache.async_save()
+            self._last_scan_key = scan_key
         finally:
             await logout(account)
 
@@ -385,6 +403,27 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
             cache,
             shipper_fn=get_shipper_for_sensor,
         )
+
+    @staticmethod
+    async def _all_folders_unchanged(
+        account: IMAP4_SSL, cache: EmailCache, folders: list[str]
+    ) -> bool:
+        """Return True if every configured folder has matching UIDVALIDITY and UIDNEXT."""
+        for folder in folders:
+            if getattr(account, "_current_folder", None) != folder:
+                if not await selectfolder(account, folder):
+                    return False
+            folder_uidvals = getattr(account, "_folder_uidvalidity", None)
+            folder_uidnext = getattr(account, "_folder_uidnext", None)
+            uidval = (
+                folder_uidvals.get(folder) if isinstance(folder_uidvals, dict) else None
+            )
+            uidnext = (
+                folder_uidnext.get(folder) if isinstance(folder_uidnext, dict) else None
+            )
+            if not cache.is_folder_unchanged(folder, uidval, uidnext):
+                return False
+        return bool(folders)
 
     @staticmethod
     async def _sync_cache_uidvalidity(account: IMAP4_SSL, cache: EmailCache) -> None:
