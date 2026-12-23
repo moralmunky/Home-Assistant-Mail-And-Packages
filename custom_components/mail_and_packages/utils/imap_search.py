@@ -167,6 +167,37 @@ async def _execute_single_search(
     return await _execute_sequential_search(account, folders, search_query)
 
 
+async def _search_batches_by_folder(
+    account: "IMAP4_SSL",
+    folders: list[str],
+    batch_queries: list[str],
+) -> tuple[list[bytes], bool]:
+    """Select each folder once and run all batch queries inside it."""
+    selectfolder_fn = _get_imap_attr("selectfolder", _orig_selectfolder)
+    matched_ids: list[bytes] = []
+    batch_success = False
+    for folder in folders:
+        select_ok = await selectfolder_fn(account, folder)
+        if not select_ok:
+            continue
+        for query in batch_queries:
+            try:
+                res = await account.uid_search(query, charset=None)
+                if res.result == "OK":
+                    batch_success = True
+                    if res.lines:
+                        parsed = parse_search_response(res.lines)
+                        matched_ids.extend(
+                            f"{encode_folder_ref(folder)}/{uid.decode()}".encode()
+                            for uid in parsed
+                        )
+            except TimeoutError:
+                raise
+            except (AioImapException, OSError) as err:
+                _LOGGER.error("Error searching folder %s emails batch: %s", folder, err)
+    return matched_ids, batch_success
+
+
 async def _search_all_batches_sequential(
     account: "IMAP4_SSL",
     params: SearchBatchParams,
@@ -190,23 +221,34 @@ async def _search_all_batches_sequential(
     all_matched_ids: list[bytes] = []
     batch_success = False
     single_search_fn = _get_imap_attr("_execute_single_search", _execute_single_search)
-    for query in batch_queries:
-        try:
-            if use_multi_folder:
-                uids = await single_search_fn(account, query)
-                batch_success = True
-                all_matched_ids.extend(uids)
-            else:
-                result, lines = await _execute_uid_search(account, query)
-                if result == "OK":
+    folders = getattr(account, "_folders", ["INBOX"])
+    if (
+        use_multi_folder
+        and len(folders) > 1
+        and not _supports_multisearch(account)
+        and single_search_fn is _execute_single_search
+    ):
+        all_matched_ids, batch_success = await _search_batches_by_folder(
+            account, folders, batch_queries
+        )
+    else:
+        for query in batch_queries:
+            try:
+                if use_multi_folder:
+                    uids = await single_search_fn(account, query)
                     batch_success = True
-                    if lines:
-                        parsed = parse_search_response(lines)
-                        all_matched_ids.extend(parsed)
-        except TimeoutError:
-            raise
-        except (AioImapException, OSError) as err:
-            _LOGGER.error("Error searching emails batch: %s", err)
+                    all_matched_ids.extend(uids)
+                else:
+                    result, lines = await _execute_uid_search(account, query)
+                    if result == "OK":
+                        batch_success = True
+                        if lines:
+                            parsed = parse_search_response(lines)
+                            all_matched_ids.extend(parsed)
+            except TimeoutError:
+                raise
+            except (AioImapException, OSError) as err:
+                _LOGGER.error("Error searching emails batch: %s", err)
 
     if not batch_success and not all_matched_ids:
         return ("BAD", "All search batches failed")
