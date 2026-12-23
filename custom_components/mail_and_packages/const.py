@@ -1168,16 +1168,29 @@ SENSOR_DATA = {
         ],
         "subject": ["has been delivered"],
     },
-    # eBay (fixed ebay@ebay.com sender). Only the out-for-delivery state
-    # is sample-backed; no genuine eBay delivered email is on file, so no
-    # delivered subject is invented here.
+    # eBay (fixed ebay@ebay.com sender). The delivered subject is
+    # "📦PACKAGE DELIVERED: <item>..."; the search term leaves out the emoji.
     "ebay_delivering": {
         "email": ["ebay@ebay.com"],
         "subject": ["Out for delivery"],
     },
+    "ebay_delivered": {
+        "email": ["ebay@ebay.com"],
+        "subject": ["PACKAGE DELIVERED"],
+    },
     "ebay_packages": {},
+    # The delivered email has an order number but no tracking number, so the
+    # order number is used whenever an email has one. That lets the delivered
+    # email clear the package. The tracking number is the fallback. The HTML
+    # puts tags between "Order number:" and the number.
     "ebay_tracking": {
-        "pattern": [r"Tracking\snumber:?\s*#?([A-Za-z0-9]{8,34})"],
+        "pattern": [
+            (
+                r"(?:Order\snumber:?(?:\s|<[^>]*>)*(?=\d{2}-\d{5}-\d{5})"
+                r"|Tracking\snumber:?\s*#?(?![\s\S]*Order\snumber))"
+                r"(\d{2}-\d{5}-\d{5}|[A-Za-z0-9]{8,34})"
+            )
+        ],
     },
     # PledgeBox (crowdfunding pledge manager). PledgeBox is not a
     # carrier: its shipping updates relay the tracking code the creator
@@ -1248,6 +1261,20 @@ SENSOR_DATA = {
     # a key: the shipped notice reports a different id namespace (7 digits)
     # than the later emails for the same shipment (9 digits).
     "butcherbox_tracking": {"pattern": [r"\b(SH\d{14,22})\b"]},
+    # Bambu Lab (3D printer maker, sells direct)
+    # "is on the way" is sent days before delivery, so it is not matched.
+    "bambulab_delivering": {
+        "email": ["noreply@notify.bambulab.com"],
+        "subject": ["is out for delivery"],
+    },
+    "bambulab_delivered": {
+        "email": ["noreply@notify.bambulab.com"],
+        "subject": ["has been successfully delivered"],
+    },
+    "bambulab_packages": {},
+    # The order number is the only identifier both emails carry. US orders are
+    # "us" and 18 digits. Other regions are assumed to use their own two letters.
+    "bambulab_tracking": {"pattern": [r"[Oo]rder\s([a-z]{2}\d{18})\b"]},
     # BuildingLink
     "buildinglink_delivered": {
         "email": ["notify@buildinglink.com"],
@@ -1707,6 +1734,23 @@ SENSOR_DATA = {
     "costplusdrugs_tracking": {
         "pattern": [r"Your\sorder\s#?([A-Za-z0-9]{7,10})\s(?:has|was)\s"],
     },
+    # Chewy (pet supplies, US)
+    # Autoship and one-time orders use different wording from the same sender.
+    # "is on the way!" is sent days before delivery, so it is not matched.
+    "chewy_delivering": {
+        "email": ["service@chewy.com"],
+        "subject": ["arrives today", "will arrive today"],
+    },
+    "chewy_delivered": {
+        "email": ["service@chewy.com"],
+        "subject": ["order was delivered", "package has arrived"],
+    },
+    "chewy_packages": {},
+    # The order number is the only identifier both emails carry. The HTML wraps
+    # it in zero-width characters: "Order #&zwnj;5200000001&zwnj;".
+    "chewy_tracking": {
+        "pattern": [r"[Oo]rder\s#(?:\s|&zwnj;|&#8204;|\u200c)*(\d{8,12})"],
+    },
 }
 
 # Sensor definitions
@@ -1925,6 +1969,12 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         native_unit_of_measurement="package(s)",
         icon="mdi:truck-delivery",
         key="ebay_delivering",
+    ),
+    "ebay_delivered": SensorEntityDescription(
+        name="Mail eBay Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="ebay_delivered",
     ),
     "ebay_packages": SensorEntityDescription(
         name="Mail eBay Packages",
@@ -2415,6 +2465,25 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="butcherbox_packages",
     ),
+    # Bambu Lab
+    "bambulab_delivering": SensorEntityDescription(
+        name="Mail Bambu Lab Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="bambulab_delivering",
+    ),
+    "bambulab_delivered": SensorEntityDescription(
+        name="Mail Bambu Lab Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="bambulab_delivered",
+    ),
+    "bambulab_packages": SensorEntityDescription(
+        name="Mail Bambu Lab Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="bambulab_packages",
+    ),
     # BuildingLink
     "buildinglink_delivered": SensorEntityDescription(
         name="Mail BuildingLink Delivered",
@@ -2814,6 +2883,25 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="costplusdrugs_packages",
     ),
+    # Chewy
+    "chewy_delivering": SensorEntityDescription(
+        name="Mail Chewy Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="chewy_delivering",
+    ),
+    "chewy_delivered": SensorEntityDescription(
+        name="Mail Chewy Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="chewy_delivered",
+    ),
+    "chewy_packages": SensorEntityDescription(
+        name="Mail Chewy Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="chewy_packages",
+    ),
     ###
     # !!! Insert new sensors above these summary sensors !!!
     ###
@@ -2953,6 +3041,9 @@ MARKETPLACE_CARRIER_TRACKING = {
     # Cost Plus Drugs ships by USPS or UPS and carries the number only in the
     # "Track your order" link. The USPS link has a stray "?" before the number.
     "costplusdrugs": r"(?:tLabels=\??|tracknum=)([A-Z0-9]{16,34})",
+    # Only the out-for-delivery email has the carrier's number. It is the text
+    # of a link: "USPS tracking number: <a href=...>9200...</a>".
+    "bambulab": r"tracking\snumber:?(?:\s|<[^>]*>)*([A-Za-z0-9]{8,34})",
 }
 
 # DHL eCommerce (US) tracking numbers: "420" + 5-digit destination ZIP +
@@ -3029,12 +3120,14 @@ SHIPPERS = [
     "db_schenker",
     "shopify",
     "butcherbox",
+    "bambulab",
     "vinted_go",
     "mondial_relay",
     "bpost",
     "tractor_supply",
     "mercadolibre",
     "costplusdrugs",
+    "chewy",
     "walmart_mx",
     "fedex_mx",
 ]

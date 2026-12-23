@@ -1,0 +1,396 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Mail and Packages 只能新增一組設定。",
+      "reconfigure_successful": "重新設定成功",
+      "oauth_unauthorized": "OAuth 未授權：存取遭拒，或驗證已取消。",
+      "oauth_imap_refused": "您已成功登入，但 {host} 拒絕了 {username} 的郵件 (IMAP) 存取。請確認您輸入的地址就是您用來登入的帳號、該信箱已開啟 IMAP（Gmail 設定，或 Microsoft 365 的 Exchange 系統管理中心 > 信箱 > 電子郵件應用程式），且您的應用程式包含郵件權限。詳情請參閱 Mail and Packages wiki 的 OAuth2 設定章節。",
+      "oauth_cannot_connect": "您已成功登入，但 Home Assistant 無法連線到 {host}。請檢查伺服器名稱與連接埠，並確認 Home Assistant 可以連上網際網路，然後再試一次。",
+      "oauth_missing_inbox": "您已成功登入，但 {username} 的信箱中沒有 Home Assistant 可開啟的收件匣。",
+      "missing_credentials": "尚未為 Mail and Packages 設定 OAuth 應用程式。請到「設定 > 裝置與服務 > 應用程式憑證」新增您的 Google 或 Microsoft 用戶端 ID 與密鑰，然後再試一次。詳情請參閱 Mail and Packages wiki 的 OAuth2 設定章節。",
+      "missing_configuration": "尚未為 Mail and Packages 設定 OAuth 應用程式。請到「設定 > 裝置與服務 > 應用程式憑證」新增您的用戶端 ID 與密鑰。",
+      "oauth_error": "登入服務傳回錯誤。請確認您的 OAuth 應用程式使用 My Home Assistant 的 OAuth 重新導向 URI；若使用 Microsoft，也請確認應用程式允許任何組織目錄中的帳戶。詳情請參閱 Mail and Packages wiki 的 OAuth2 設定章節。",
+      "oauth_failed": "登入未完成，請再試一次。",
+      "oauth_timeout": "登入花費時間過長而未能完成，請再試一次。",
+      "authorize_url_timeout": "準備登入頁面逾時，請再試一次。",
+      "no_url_available": "Home Assistant 尚未設定用於登入重新導向的網址。請到「設定 > 系統 > 網路」設定。",
+      "user_rejected_authorize": "登入已取消，或未授予存取權限。",
+      "reauth_successful": "已重新登入成功。",
+      "already_configured": "「所有信箱」摘要已設定完成。",
+      "summary_needs_mailboxes": "「所有信箱」摘要至少需要兩個信箱。",
+      "summary_not_configurable": "「所有信箱」摘要沒有可調整的設定，它會自動依照您的各個信箱更新。"
+    },
+    "error": {
+      "cannot_connect": "無法連線或登入郵件伺服器。詳情請查看記錄檔。",
+      "invalid_path": "請將圖片儲存在其他目錄。",
+      "ffmpeg_not_found": "產生 MP4 需要 ffmpeg",
+      "amazon_domain": "轉寄電子郵件地址無效。",
+      "file_not_found": "找不到圖片檔案",
+      "invalid_email_format": "電子郵件地址格式無效。",
+      "missing_forwarded_emails": "缺少轉寄電子郵件地址。您可以輸入「(none)」來清除此設定。",
+      "path_not_found": "找不到目錄",
+      "invalid_auth": "驗證資訊無效。請檢查您的使用者名稱與密碼。",
+      "ssl_error": "發生 SSL 錯誤。請變更 SSL 加密套件清單後再試一次。",
+      "missing_inbox": "已登入，但信箱中沒有可開啟的收件匣。"
+    },
+    "step": {
+      "user": {
+        "description": "請選擇 Mail and Packages 登入信箱的方式。\n\n「密碼」適用於任何接受密碼或應用程式密碼的 IMAP 郵件伺服器。\n\nGoogle (Gmail) 與 Microsoft (Outlook/Exchange) 選項則改用該帳號登入。選擇前，請先向 Google 或 Microsoft 註冊您自己的 OAuth 應用程式，並到「設定 > 裝置與服務 > 應用程式憑證」新增。Mail and Packages wiki 的 OAuth2 設定章節有逐步說明。",
+        "data": {
+          "auth_type": "驗證類型"
+        },
+        "title": "驗證方式"
+      },
+      "imap_config": {
+        "description": "請輸入您郵件伺服器的連線資訊。\n\n若使用 Google 或 Microsoft 登入，使用者名稱必須與您用來登入的帳號地址完全相同，登入頁面會自動幫您選取該帳號。Gmail 使用 imap.gmail.com，Microsoft 365 使用 outlook.office365.com，兩者皆為連接埠 993 並使用 SSL。\n\nMicrosoft 應用程式必須允許任何組織目錄中的帳戶（多租用戶），並包含 My Home Assistant 的 OAuth 重新導向 URI。若登入失敗，請參閱 Mail and Packages wiki 的 OAuth2 設定章節。",
+        "data": {
+          "host": "主機",
+          "password": "密碼",
+          "port": "連接埠",
+          "username": "使用者名稱",
+          "verify_ssl": "驗證 SSL 憑證",
+          "imap_security": "IMAP 安全性"
+        },
+        "title": "Mail and Packages（第 1 步，共 2 步）"
+      },
+      "config_2": {
+        "data": {
+          "folder": "郵件資料夾",
+          "resources": "感測器清單",
+          "scan_interval": "掃描間隔（分鐘，最少 5）",
+          "custom_days": "往前檢查包裹郵件的天數（最少 1，預設 3）",
+          "image_path": "圖片路徑",
+          "gif_duration": "圖片顯示時間（秒）",
+          "image_security": "隨機圖片檔名",
+          "imap_timeout": "信箱掃描時間上限（秒，最少 10）",
+          "generate_mp4": "用圖片製作 mp4",
+          "allow_external": "建立供通知應用程式使用的圖片（已棄用）",
+          "usps_placeholder": "是否在 GIF 中加入 USPS 的「無圖片」預留圖？",
+          "custom_img": "是否使用自訂的 USPS「無郵件」圖片？",
+          "amazon_custom_img": "是否使用自訂的「無 Amazon 配送」圖片？",
+          "ups_custom_img": "是否使用自訂的「無 UPS 配送」圖片？",
+          "walmart_custom_img": "是否使用自訂的「無 Walmart 配送」圖片？",
+          "fedex_custom_img": "是否使用自訂的「無 FedEx 配送」圖片？",
+          "generic_custom_img": "是否使用自訂的「無一般配送」圖片？",
+          "post_de_custom_img": "是否使用自訂的 Post DE「無郵件」圖片？",
+          "generate_grid": "建立供 LLM 視覺模型使用的圖片拼貼",
+          "allow_forwarded_emails": "除了各服務的預設寄件者（例如 no-reply@usps.com），也允許轉寄郵件",
+          "exchange_mode": "Microsoft Exchange / Outlook 相容模式"
+        },
+        "data_description": {
+          "imap_timeout": "計算整個掃描過程（登入加上各物流業者的每次 IMAP 搜尋），不只是連線時間。若大型信箱發生逾時，請調高此值；若希望更快判定失敗，請調低。",
+          "exchange_mode": "啟用 Microsoft Exchange/Outlook IMAP 伺服器的相容性因應措施（搜尋查詢不使用巢狀括號，並限制主旨的批次數量）。"
+        },
+        "description": "請依照您的電子郵件結構與 Home Assistant 安裝環境，調整以下項目以完成設定。\n\n若使用 Amazon 轉寄郵件，請以逗號分隔各個地址。",
+        "title": "Mail and Packages（第 2 步，共 2 步）"
+      },
+      "config_3": {
+        "data": {
+          "custom_img_file": "自訂圖片路徑：（例如：images/my_custom_no_mail.jpg）",
+          "amazon_custom_img_file": "自訂 Amazon 圖片路徑：（例如：images/my_custom_no_amazon.jpg）",
+          "ups_custom_img_file": "自訂 UPS 圖片路徑：（例如：images/my_custom_no_ups.jpg）",
+          "walmart_custom_img_file": "自訂 Walmart 圖片路徑：（例如：images/my_custom_no_walmart.jpg）",
+          "fedex_custom_img_file": "自訂 FedEx 圖片路徑：（例如：images/my_custom_no_fedex.jpg）",
+          "post_de_custom_img_file": "自訂 Post DE 圖片路徑：（例如：images/my_custom_no_post_de.gif）"
+        },
+        "description": "請在下方輸入自訂「無郵件」圖片的路徑與檔名。\n\n範例：images/custom_nomail.gif",
+        "title": "Mail and Packages（第 3 步，共 3 步）"
+      },
+      "config_amazon": {
+        "data": {
+          "amazon_domain": "Amazon 網域",
+          "amazon_fwds": "Amazon 轉寄電子郵件地址",
+          "amazon_days": "往前檢查 Amazon 郵件的天數"
+        },
+        "description": "請輸入 Amazon 寄送電子郵件所用的網域（例如：amazon.com 或 amazon.de）\n\n若使用 Amazon 轉寄郵件，請以逗號分隔各個地址，或輸入 (none) 清除此設定。\n\n注意：如果您在上一步設定了轉寄標頭，就不會顯示轉寄地址欄位，Amazon 郵件會由該標頭自動比對。",
+        "title": "Amazon 設定"
+      },
+      "reconfigure": {
+        "description": "請選擇郵件伺服器的驗證方式。",
+        "data": {
+          "auth_type": "驗證類型"
+        },
+        "title": "驗證方式"
+      },
+      "reconfig_imap": {
+        "data": {
+          "host": "主機",
+          "password": "密碼",
+          "port": "連接埠",
+          "username": "使用者名稱",
+          "imap_security": "IMAP 安全性",
+          "verify_ssl": "驗證 SSL 憑證"
+        },
+        "description": "請輸入您郵件伺服器的連線資訊。",
+        "title": "Mail and Packages（第 1 步，共 2 步）"
+      },
+      "reconfig_2": {
+        "data": {
+          "folder": "郵件資料夾",
+          "scan_interval": "掃描間隔（分鐘，最少 5）",
+          "custom_days": "往前檢查包裹郵件的天數（最少 1，預設 3）",
+          "image_path": "圖片路徑",
+          "gif_duration": "圖片顯示時間（秒）",
+          "image_security": "隨機圖片檔名",
+          "generate_mp4": "用圖片製作 mp4",
+          "resources": "感測器清單",
+          "imap_timeout": "信箱掃描時間上限（秒，最少 10）",
+          "allow_external": "建立供通知應用程式使用的圖片（已棄用）",
+          "usps_placeholder": "是否在 GIF 中加入 USPS 的「無圖片」預留圖？",
+          "custom_img": "是否使用自訂的 USPS「無郵件」圖片？",
+          "amazon_custom_img": "是否使用自訂的「無 Amazon 配送」圖片？",
+          "ups_custom_img": "是否使用自訂的「無 UPS 配送」圖片？",
+          "walmart_custom_img": "是否使用自訂的「無 Walmart 配送」圖片？",
+          "fedex_custom_img": "是否使用自訂的「無 FedEx 配送」圖片？",
+          "generic_custom_img": "是否使用自訂的「無一般配送」圖片？",
+          "post_de_custom_img": "是否使用自訂的 Post DE「無郵件」圖片？",
+          "generate_grid": "建立供 LLM 視覺模型使用的圖片拼貼",
+          "allow_forwarded_emails": "除了各服務的預設寄件者（例如 no-reply@usps.com），也允許轉寄郵件",
+          "exchange_mode": "Microsoft Exchange / Outlook 相容模式"
+        },
+        "data_description": {
+          "imap_timeout": "計算整個掃描過程（登入加上各物流業者的每次 IMAP 搜尋），不只是連線時間。若大型信箱發生逾時，請調高此值；若希望更快判定失敗，請調低。",
+          "exchange_mode": "啟用 Microsoft Exchange/Outlook IMAP 伺服器的相容性因應措施（搜尋查詢不使用巢狀括號，並限制主旨的批次數量）。"
+        },
+        "description": "請依照您的電子郵件結構與 Home Assistant 安裝環境，調整以下項目以完成設定。\n\n若使用 Amazon 轉寄郵件，請以逗號分隔各個地址，或輸入 (none) 清除此設定。",
+        "title": "Mail and Packages（第 2 步，共 2 步）"
+      },
+      "reconfig_3": {
+        "data": {
+          "custom_img_file": "自訂圖片路徑：（例如：images/my_custom_no_mail.jpg）",
+          "amazon_custom_img_file": "自訂 Amazon 圖片路徑：（例如：images/my_custom_no_amazon.jpg）",
+          "ups_custom_img_file": "自訂 UPS 圖片路徑：（例如：images/my_custom_no_ups.jpg）",
+          "walmart_custom_img_file": "自訂 Walmart 圖片路徑：（例如：images/my_custom_no_walmart.jpg）",
+          "fedex_custom_img_file": "自訂 FedEx 圖片路徑：（例如：images/my_custom_no_fedex.jpg）",
+          "post_de_custom_img_file": "自訂 Post DE 圖片路徑：（例如：images/my_custom_no_post_de.gif）"
+        },
+        "description": "請在下方輸入自訂「無郵件」圖片的路徑與檔名。\n\n範例：images/custom_nomail.gif",
+        "title": "Mail and Packages（第 3 步，共 3 步）"
+      },
+      "reconfig_amazon": {
+        "data": {
+          "amazon_domain": "Amazon 網域",
+          "amazon_fwds": "Amazon 轉寄電子郵件地址",
+          "amazon_days": "往前檢查 Amazon 郵件的天數"
+        },
+        "description": "請輸入 Amazon 寄送電子郵件所用的網域（例如：amazon.com 或 amazon.de）\n\n若使用 Amazon 轉寄郵件，請以逗號分隔各個地址，或輸入 (none) 清除此設定。\n\n注意：如果您在上一步設定了轉寄標頭，就不會顯示轉寄地址欄位，Amazon 郵件會由該標頭自動比對。",
+        "title": "Amazon 設定"
+      },
+      "config_storage": {
+        "data": {
+          "storage": "儲存圖片的目錄"
+        },
+        "description": "請輸入您要儲存圖片的目錄。\n系統已自動填入預設值。",
+        "title": "圖片儲存位置"
+      },
+      "reconfig_storage": {
+        "data": {
+          "storage": "儲存圖片的目錄"
+        },
+        "description": "請輸入您要儲存圖片的目錄。\n系統已自動填入預設值。",
+        "title": "圖片儲存位置"
+      },
+      "config_forwarded_emails": {
+        "data": {
+          "forwarding_header": "轉寄標頭（例如 X-SimpleLogin-Original-From）",
+          "forwarded_emails": "轉寄電子郵件地址"
+        },
+        "data_description": {
+          "forwarding_header": "如果您的轉寄服務會在標頭中附上原始寄件者，請在此輸入標頭名稱。此設定優先於下方的地址清單。若要改用地址清單，請輸入「(none)」或留空。",
+          "forwarded_emails": "以逗號分隔的轉寄地址清單，郵件會從這些地址寄來。如果使用上方的轉寄標頭，請保留「(none)」。"
+        },
+        "description": "請選擇比對轉寄郵件的方式。\n\n**方式 1：轉寄標頭**：如果您的服務（例如 SimpleLogin）會在自訂標頭中附上原始寄件者，請輸入該標頭名稱。Mail and Packages 會用它自動比對物流業者的地址。\n\n**方式 2：地址清單**：輸入您的服務分配給各物流業者的轉寄地址，以逗號分隔。",
+        "title": "轉寄郵件設定"
+      },
+      "reconfig_forwarded_emails": {
+        "data": {
+          "forwarding_header": "轉寄標頭（例如 X-SimpleLogin-Original-From）",
+          "forwarded_emails": "轉寄電子郵件地址"
+        },
+        "data_description": {
+          "forwarding_header": "如果您的轉寄服務會在標頭中附上原始寄件者，請在此輸入標頭名稱。此設定優先於下方的地址清單。若要改用地址清單，請輸入「(none)」或留空。",
+          "forwarded_emails": "以逗號分隔的轉寄地址清單，郵件會從這些地址寄來。如果使用上方的轉寄標頭，請保留「(none)」。"
+        },
+        "description": "請選擇比對轉寄郵件的方式。\n\n**方式 1：轉寄標頭**：如果您的服務（例如 SimpleLogin）會在自訂標頭中附上原始寄件者，請輸入該標頭名稱。Mail and Packages 會用它自動比對物流業者的地址。\n\n**方式 2：地址清單**：輸入您的服務分配給各物流業者的轉寄地址，以逗號分隔。",
+        "title": "轉寄郵件設定"
+      },
+      "reauth_confirm": {
+        "description": "您郵件伺服器的驗證已過期或無效。請重新驗證以繼續。",
+        "data": {
+          "username": "使用者名稱",
+          "password": "密碼"
+        },
+        "title": "重新驗證郵件伺服器"
+      },
+      "summary_confirm": {
+        "title": "所有信箱",
+        "description": "將您的 {count} 個 Mail and Packages 信箱合併成一組總計。出現在多個信箱中的同一件包裹（例如轉寄的出貨通知信）會依追蹤號碼或 Amazon 訂單編號比對，只計算一次。沒有追蹤號碼的郵件（例如 USPS 每日郵件數量）則會跨信箱加總。各信箱原有的感測器不受影響。"
+      }
+    },
+    "flow_title": "{name}"
+  },
+  "options": {
+    "error": {
+      "invalid_regex": "有一個或多個內文比對樣式不是有效的正規表示式。"
+    },
+    "step": {
+      "init": {
+        "title": "Mail and Packages 選項",
+        "menu_options": {
+          "general_settings": "一般設定",
+          "custom_search_rules": "自訂搜尋規則"
+        }
+      },
+      "general_settings": {
+        "title": "一般設定",
+        "description": "請依照您的電子郵件結構與 Home Assistant 安裝環境，調整以下項目以完成設定。\n\n若使用 Amazon 轉寄郵件，請以逗號分隔各個地址，或輸入 (none) 清除此設定。",
+        "data": {
+          "folder": "郵件資料夾",
+          "resources": "感測器清單",
+          "scan_interval": "掃描間隔（分鐘，最少 5）",
+          "custom_days": "往前檢查包裹郵件的天數（最少 1，預設 3）",
+          "image_path": "圖片路徑",
+          "gif_duration": "圖片顯示時間（秒）",
+          "image_security": "隨機圖片檔名",
+          "imap_timeout": "信箱掃描時間上限（秒，最少 10）",
+          "generate_mp4": "用圖片製作 mp4",
+          "allow_external": "建立供通知應用程式使用的圖片（已棄用）",
+          "usps_placeholder": "是否在 GIF 中加入 USPS 的「無圖片」預留圖？",
+          "custom_img": "是否使用自訂的 USPS「無郵件」圖片？",
+          "amazon_custom_img": "是否使用自訂的「無 Amazon 配送」圖片？",
+          "ups_custom_img": "是否使用自訂的「無 UPS 配送」圖片？",
+          "walmart_custom_img": "是否使用自訂的「無 Walmart 配送」圖片？",
+          "fedex_custom_img": "是否使用自訂的「無 FedEx 配送」圖片？",
+          "generic_custom_img": "是否使用自訂的「無一般配送」圖片？",
+          "post_de_custom_img": "是否使用自訂的 Post DE「無郵件」圖片？",
+          "generate_grid": "建立供 LLM 視覺模型使用的圖片拼貼",
+          "allow_forwarded_emails": "除了各服務的預設寄件者（例如 no-reply@usps.com），也允許轉寄郵件",
+          "exchange_mode": "Microsoft Exchange / Outlook 相容模式"
+        },
+        "data_description": {
+          "imap_timeout": "計算整個掃描過程（登入加上各物流業者的每次 IMAP 搜尋），不只是連線時間。若大型信箱發生逾時，請調高此值；若希望更快判定失敗，請調低。",
+          "exchange_mode": "啟用 Microsoft Exchange/Outlook IMAP 伺服器的相容性因應措施（搜尋查詢不使用巢狀括號，並限制主旨的批次數量）。",
+          "allow_external": "已棄用：圖片現在透過 Home Assistant API 端點以簽章網址安全提供。複製圖片到 www/mail_and_packages/ 的功能將在未來版本中移除。"
+        }
+      },
+      "options_3": {
+        "title": "自訂圖片",
+        "description": "請在下方輸入自訂「無郵件」圖片的路徑與檔名。\n\n範例：images/custom_nomail.gif",
+        "data": {
+          "custom_img_file": "自訂圖片路徑：（例如：images/my_custom_no_mail.jpg）",
+          "amazon_custom_img_file": "自訂 Amazon 圖片路徑：（例如：images/my_custom_no_amazon.jpg）",
+          "ups_custom_img_file": "自訂 UPS 圖片路徑：（例如：images/my_custom_no_ups.jpg）",
+          "walmart_custom_img_file": "自訂 Walmart 圖片路徑：（例如：images/my_custom_no_walmart.jpg）",
+          "fedex_custom_img_file": "自訂 FedEx 圖片路徑：（例如：images/my_custom_no_fedex.jpg）",
+          "post_de_custom_img_file": "自訂 Post DE 圖片路徑：（例如：images/my_custom_no_post_de.gif）"
+        }
+      },
+      "options_amazon": {
+        "title": "Amazon 設定",
+        "description": "請輸入 Amazon 寄送電子郵件所用的網域（例如：amazon.com 或 amazon.de）\n\n若使用 Amazon 轉寄郵件，請以逗號分隔各個地址，或輸入 (none) 清除此設定。\n\n注意：如果您在上一步設定了轉寄標頭，就不會顯示轉寄地址欄位，Amazon 郵件會由該標頭自動比對。",
+        "data": {
+          "amazon_domain": "Amazon 網域",
+          "amazon_fwds": "Amazon 轉寄電子郵件地址",
+          "amazon_days": "往前檢查 Amazon 郵件的天數"
+        }
+      },
+      "options_storage": {
+        "title": "圖片儲存位置",
+        "description": "請輸入您要儲存圖片的目錄。\n系統已自動填入預設值。",
+        "data": {
+          "storage": "儲存圖片的目錄"
+        }
+      },
+      "options_forwarded_emails": {
+        "title": "轉寄郵件設定",
+        "description": "請選擇比對轉寄郵件的方式。\n\n**方式 1：轉寄標頭**：如果您的服務（例如 SimpleLogin）會在自訂標頭中附上原始寄件者，請輸入該標頭名稱。Mail and Packages 會用它自動比對物流業者的地址。\n\n**方式 2：地址清單**：輸入您的服務分配給各物流業者的轉寄地址，以逗號分隔。",
+        "data": {
+          "forwarding_header": "轉寄標頭（例如 X-SimpleLogin-Original-From）",
+          "forwarded_emails": "轉寄電子郵件地址"
+        },
+        "data_description": {
+          "forwarding_header": "如果您的轉寄服務會在標頭中附上原始寄件者，請在此輸入標頭名稱。此設定優先於下方的地址清單。若要改用地址清單，請輸入「(none)」或留空。",
+          "forwarded_emails": "以逗號分隔的轉寄地址清單，郵件會從這些地址寄來。如果使用上方的轉寄標頭，請保留「(none)」。"
+        }
+      },
+      "custom_search_rules": {
+        "title": "自訂搜尋規則",
+        "description": "選擇一個感測器，以新增自訂的寄件者電子郵件地址、主旨或內文搜尋字詞。自訂規則會與內建預設值合併。",
+        "data": {
+          "sensor": "感測器"
+        }
+      },
+      "custom_search_rules_edit": {
+        "title": "自訂搜尋規則：{sensor_name}",
+        "description": "為 **{sensor_name}** 新增自訂規則。這些規則會與下方的內建預設值合併。將所有欄位留空即可還原為預設值。\n\n**內建寄件地址：** {default_emails}\n**內建主旨：** {default_subjects}\n**內建內文字詞：** {default_body}\n\n範例請參閱[自訂搜尋規則 Wiki]({wiki_url})。",
+        "data": {
+          "email": "其他寄件者電子郵件地址",
+          "subject": "其他主旨",
+          "body": "其他內文搜尋字詞（支援正規表示式）"
+        }
+      }
+    }
+  },
+  "selector": {
+    "auth_type": {
+      "options": {
+        "password": "密碼",
+        "oauth2_microsoft": "OAuth2 - Microsoft (Outlook/Exchange)",
+        "oauth2_google": "OAuth2 - Google (Gmail)"
+      }
+    },
+    "amazon_domain": {
+      "options": {
+        "amazon_com": "美國（amazon.com）",
+        "amazon_ca": "加拿大（amazon.ca）",
+        "amazon_co_uk": "英國（amazon.co.uk）",
+        "amazon_in": "印度（amazon.in）",
+        "amazon_de": "德國（amazon.de）",
+        "amazon_it": "義大利（amazon.it）",
+        "amazon_com_au": "澳洲（amazon.com.au）",
+        "amazon_pl": "波蘭（amazon.pl）",
+        "amazon_es": "西班牙（amazon.es）",
+        "amazon_fr": "法國（amazon.fr）",
+        "amazon_ae": "阿拉伯聯合大公國（amazon.ae）",
+        "amazon_nl": "荷蘭（amazon.nl）",
+        "amazon_se": "瑞典（amazon.se）",
+        "amazon_com_mx": "墨西哥（amazon.com.mx）"
+      }
+    }
+  },
+  "issues": {
+    "auth_failed": {
+      "title": "Mail and Packages 驗證失敗",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "重新驗證郵件伺服器",
+            "description": "IMAP 郵件伺服器驗證失敗。請按「傳送」開始重新驗證流程。"
+          }
+        }
+      }
+    },
+    "deprecated_allow_external": {
+      "title": "外部圖片複製功能已棄用",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "停用外部圖片複製",
+            "description": "「建立供通知應用程式使用的圖片」(`allow_external`) 設定已棄用，將在未來版本中移除。圖片現在透過 Home Assistant API 端點以簽章網址安全提供，不需要將檔案複製到 `/config/www/mail_and_packages/`。\n\n按下「傳送」即可自動停用您設定中的這個棄用選項。"
+          }
+        }
+      }
+    },
+    "deprecated_storage": {
+      "title": "自訂圖片儲存資料夾已棄用",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "改用系統管理的圖片儲存空間",
+            "description": "自訂圖片儲存資料夾設定已棄用，將在未來版本中移除。圖片現在會自動儲存在各設定項目專屬的內部目錄，並以簽章網址安全提供。\n\n按下「傳送」即可移除這個棄用設定，改用系統管理的內部儲存空間。"
+          }
+        }
+      }
+    }
+  }
+}

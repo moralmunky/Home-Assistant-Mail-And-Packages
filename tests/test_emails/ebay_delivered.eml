@@ -1,0 +1,30 @@
+Delivered-To: redacted@example.com
+From: eBay <ebay@ebay.com>
+To: redacted@example.com
+Subject: =?UTF-8?B?8J+TplBBQ0tBR0UgREVMSVZFUkVEOiBFeGFtcGxlIExhYmVsIFByaW50ZXIuLi4=?=
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+Message-ID: <ebay_delivered@example.com>
+Date: Fri, 18 Dec 2026 14:20:00 -0600
+
+<html>
+<body>
+<div style="display:none">Dropped off on Fri, Dec 18 at 13:56 Local time</div>
+<h1>Your package is here. Now for the good part!</h1>
+<a href="https://www.ebay.com/vod/FetchOrderDetails?itemId=123456789012">View order details</a>
+<h3>Example Label Printer With Adapter - USED</h3>
+<h4>Item ID:
+</h4>
+<p style="margin:0">123456789012</p>
+<h4>Order number:
+</h4>
+<!--[if true]>
+<p style="margin:0">12-34567-89012</p>
+<![endif]-->
+<p style="margin:0">12-34567-89012</p>
+<h4>Seller:
+</h4>
+<p style="margin:0">exampleseller</p>
+</body>
+</html>

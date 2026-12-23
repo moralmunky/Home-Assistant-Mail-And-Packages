@@ -1,0 +1,27 @@
+Delivered-To: redacted@example.com
+From: Bambu Lab <noreply@notify.bambulab.com>
+To: redacted@example.com
+Subject: Your shipment from order us800000000000000001 is out for delivery
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+Message-ID: <bambulab_out_for_delivery@example.com>
+Date: Thu, 10 Dec 2026 14:33:00 +0000
+
+<html>
+<body>
+<div>us800000000000000001</div>
+<div>Your package is out for delivery</div>
+<div>Your package is out for delivery and will arrive soon. Please be prepar=
+ed to receive it.</div>
+<div><a href=3D"https://links.example.com/order">View your order</a></div>
+<div>or <a href=3D"https://links.example.com/store" target=3D"_blank">Visit=
+ our store</a></div>
+<div>USPS tracking number: <a href=3D"https://links.example.com/track" styl=
+e=3D"color: #00ae42;">9200190000000000000000</a> </div>
+<div>Items in this shipment</div>
+<table><tbody>
+<tr><td><span>Example Filament =C3=97 2</span></td></tr>
+</tbody></table>
+</body>
+</html>

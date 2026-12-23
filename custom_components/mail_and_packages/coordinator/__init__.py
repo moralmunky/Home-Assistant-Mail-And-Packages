@@ -75,6 +75,7 @@ from .tracking import (
     attribute_fourpx_pledgebox_packages,
     dedupe_marketplace_duplicates,
     latch_mail_delivered,
+    release_claimed_marketplace_packages,
     remove_marketplace_package,
     unreported_digest_packages,
     update_tracking_for_prefix,
@@ -107,6 +108,7 @@ __all__ = [
     "latch_mail_delivered",
     "login",
     "logout",
+    "release_claimed_marketplace_packages",
     "remove_marketplace_package",
     "selectfolder",
     "setup_image_config",
@@ -143,6 +145,7 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
         self._delivered_tracking: dict[str, dict[str, str]] = {}
         self._open_exception_tracking: dict[str, dict[str, str]] = {}
         self._amazon_open_attempted: dict[str, str] = {}
+        self._marketplace_carriers: dict[str, dict[str, str]] = {}
         self._mail_delivered_latch_state = MailDeliveredLatchState()
         entry_id = (
             self.config_entry.entry_id
@@ -277,6 +280,7 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
             digest_packages = unreported_digest_packages(data, tracking_details)
             self._attribute_dhl_marketplace_packages(data, tracking_details)
             self._attribute_fourpx_pledgebox_packages(data, tracking_details)
+            self._release_claimed_marketplace_packages(data, tracking_details)
             self._dedupe_marketplace_duplicates(data, tracking_details)
             self._apply_tracking_state(data, tracking_details, today_iso)
             add_digest_packages(data, digest_packages)
@@ -397,6 +401,19 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
         if isinstance(folder_uidvals, dict):
             for folder_name, uidval in folder_uidvals.items():
                 await cache.async_check_uidvalidity(folder_name, uidval)
+
+    def _release_claimed_marketplace_packages(
+        self,
+        data: dict,
+        tracking_details: dict[str, list],
+    ) -> None:
+        release_claimed_marketplace_packages(
+            data,
+            tracking_details,
+            self._in_transit_tracking,
+            self._delivered_tracking,
+            self._marketplace_carriers,
+        )
 
     @staticmethod
     def _dedupe_marketplace_duplicates(

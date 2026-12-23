@@ -444,6 +444,67 @@ def dedupe_marketplace_duplicates(
                 )
 
 
+def release_claimed_marketplace_packages(
+    data: dict,
+    tracking_details: dict[str, list],
+    in_transit_tracking: dict[str, dict[str, str]],
+    delivered_tracking: dict[str, dict[str, str]],
+    marketplace_carriers: dict[str, dict[str, str]],
+) -> None:
+    """Drop stored marketplace packages that a carrier now counts.
+
+    dedupe_marketplace_duplicates only edits the current scan's lists. A
+    package an earlier scan stored for the marketplace would otherwise stay
+    counted there until it expires, next to the carrier's own count.
+
+    A marketplace email is only searched on the day it arrives, so
+    ``marketplace_carriers`` remembers each stored package's carrier number
+    for a carrier that reports it on a later day. An exception notice is not a
+    claim: it never adds to a carrier's packages, so releasing on one would
+    leave the package uncounted.
+
+    Runs after attribution, which adds DHL and 4PX numbers to the carrier
+    lists, and before dedupe_marketplace_duplicates, which pops the mappings.
+    """
+    marketplace_prefixes = tuple(const.MARKETPLACE_CARRIER_TRACKING)
+    if not marketplace_prefixes:
+        return
+
+    claimed = {
+        str(num).upper()
+        for sensor, ids in tracking_details.items()
+        if not sensor.startswith(marketplace_prefixes)
+        and not sensor.endswith("_exception")
+        for num in ids or []
+    }
+
+    for prefix in marketplace_prefixes:
+        in_transit = in_transit_tracking.get(prefix, {})
+        delivered = delivered_tracking.get(prefix, {})
+        carriers = {
+            marketplace_id: number
+            for marketplace_id, number in marketplace_carriers.get(prefix, {}).items()
+            if marketplace_id in in_transit or marketplace_id in delivered
+        }
+        carriers.update(data.get(f"{prefix}_carrier_tracking") or {})
+
+        for marketplace_id, number in list(carriers.items()):
+            if str(number).upper() not in claimed:
+                continue
+            del carriers[marketplace_id]
+            was_in_transit = in_transit.pop(marketplace_id, None)
+            was_delivered = delivered.pop(marketplace_id, None)
+            if was_in_transit or was_delivered:
+                _LOGGER.debug(
+                    "Released stored %s package %s (carrier tracking %s now "
+                    "counted by a carrier shipper)",
+                    prefix,
+                    marketplace_id,
+                    number,
+                )
+        marketplace_carriers[prefix] = carriers
+
+
 def attribute_dhl_marketplace_packages(
     data: dict,
     tracking_details: dict[str, list],
