@@ -388,11 +388,15 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
 
     @staticmethod
     async def _sync_cache_uidvalidity(account: IMAP4_SSL, cache: EmailCache) -> None:
-        """Synchronize folder UIDVALIDITY values with the email cache."""
+        """Synchronize folder UIDVALIDITY and UIDNEXT values with the email cache."""
         folder_uidvals = getattr(account, "_folder_uidvalidity", None)
         if isinstance(folder_uidvals, dict):
             for folder_name, uidval in folder_uidvals.items():
                 await cache.async_check_uidvalidity(folder_name, uidval)
+        folder_uidnext = getattr(account, "_folder_uidnext", None)
+        if isinstance(folder_uidnext, dict):
+            for folder_name, uidnext in folder_uidnext.items():
+                cache.update_folder_uidnext(folder_name, uidnext)
 
     @staticmethod
     def _dedupe_marketplace_duplicates(
