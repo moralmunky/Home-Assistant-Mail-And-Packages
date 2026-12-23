@@ -1168,16 +1168,29 @@ SENSOR_DATA = {
         ],
         "subject": ["has been delivered"],
     },
-    # eBay (fixed ebay@ebay.com sender). Only the out-for-delivery state
-    # is sample-backed; no genuine eBay delivered email is on file, so no
-    # delivered subject is invented here.
+    # eBay (fixed ebay@ebay.com sender). The delivered subject is
+    # "📦PACKAGE DELIVERED: <item>..."; the search term leaves out the emoji.
     "ebay_delivering": {
         "email": ["ebay@ebay.com"],
         "subject": ["Out for delivery"],
     },
+    "ebay_delivered": {
+        "email": ["ebay@ebay.com"],
+        "subject": ["PACKAGE DELIVERED"],
+    },
     "ebay_packages": {},
+    # The delivered email has an order number but no tracking number, so the
+    # order number is used whenever an email has one. That lets the delivered
+    # email clear the package. The tracking number is the fallback. The HTML
+    # puts tags between "Order number:" and the number.
     "ebay_tracking": {
-        "pattern": [r"Tracking\snumber:?\s*#?([A-Za-z0-9]{8,34})"],
+        "pattern": [
+            (
+                r"(?:Order\snumber:?(?:\s|<[^>]*>)*(?=\d{2}-\d{5}-\d{5})"
+                r"|Tracking\snumber:?\s*#?(?![\s\S]*Order\snumber))"
+                r"(\d{2}-\d{5}-\d{5}|[A-Za-z0-9]{8,34})"
+            )
+        ],
     },
     # PledgeBox (crowdfunding pledge manager). PledgeBox is not a
     # carrier: its shipping updates relay the tracking code the creator
@@ -1925,6 +1938,12 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         native_unit_of_measurement="package(s)",
         icon="mdi:truck-delivery",
         key="ebay_delivering",
+    ),
+    "ebay_delivered": SensorEntityDescription(
+        name="Mail eBay Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="ebay_delivered",
     ),
     "ebay_packages": SensorEntityDescription(
         name="Mail eBay Packages",

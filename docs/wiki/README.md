@@ -29,6 +29,6 @@ window-start reminder if the email was processed late).
 Everything described has landed: the delivery-confirmation series
 (#1575, #1577, #1579, #1580, #1582, #1581), the Amazon OTP work
 (#1569, #1570), and PledgeBox / 4PX (#1584) are all merged.
-Known gaps are stated as gaps — for example, there is no eBay,
-PledgeBox, or 4PX delivered sensor yet, because no genuine
+Known gaps are stated as gaps — for example, there is no
+PledgeBox or 4PX delivered sensor yet, because no genuine
 delivered sample is available to build one from.

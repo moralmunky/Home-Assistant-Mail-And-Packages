@@ -51,7 +51,7 @@ Service | Setup Required
 --- | ---
 [**AliExpress**](https://www.aliexpress.com/) | Enable order and delivery notifications in your AliExpress account settings.
 [**Etsy**](https://www.etsy.com/) | Enable dispatch and delivery email notifications on your Etsy account.
-[**eBay**](https://www.ebay.com) | Enable shipping email notifications on your eBay account. Delivering only — there is no eBay delivered sensor yet, as no genuine delivered sample is available.
+[**eBay**](https://www.ebay.com) | Enable shipping email notifications on your eBay account. Out-for-delivery and delivered emails are parsed. The delivered email has no tracking number, so a delivery the carrier also emails you about can count under both.
 [**Cost Plus Drugs**](https://www.costplusdrugs.com/) | Delivery emails are automatically parsed. Delivered only — Cost Plus Drugs sends no out-for-delivery email, and its "has shipped" email arrives days before delivery. A package that USPS or UPS also reports counts once, under the carrier.
 [**Chewy**](https://www.chewy.com/) | Out-for-delivery and delivery emails are automatically parsed, for Autoship and one-time orders. Packages are matched by order number, so two boxes from one order arriving on the same day count once. A package the carrier also emails you about counts under both.
 [**Shopify**](https://www.shopify.com/) | Standard Shopify order and delivery notification emails are automatically parsed, including stores that mail from their own domains.
@@ -71,7 +71,7 @@ Delivery-confirmation support is **not** uniform across carriers. This is the sh
 | **USPS, UPS, FedEx, Walmart, Home Depot** | Yes / Yes | Yes — tracking numbers on `tracking_#` | No |
 | **PostNL** | Yes / Yes | Yes — tracking numbers on `tracking_#` | **Yes** — the "we missed you" notice is the PostNL exception email |
 | **DHL** (direct) | Yes / Yes | No | No — but DHL receives DHL eCommerce packages attributed from marketplace mail |
-| **eBay** | Yes / No (no delivered sample yet) | No | No |
+| **eBay** | Yes / Yes | No | No |
 | **PledgeBox** | In-transit only / No (no delivered sample yet) | No | No |
 | **4PX** | In-transit only, via PledgeBox attribution / No | No | No |
 | **Cost Plus Drugs** | No / Yes (no out-for-delivery email exists) | No | No |
