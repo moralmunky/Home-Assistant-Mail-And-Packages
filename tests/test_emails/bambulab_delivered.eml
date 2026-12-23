@@ -1,0 +1,22 @@
+Delivered-To: redacted@example.com
+From: Bambu Lab <noreply@notify.bambulab.com>
+To: redacted@example.com
+Subject: Your order us800000000000000001 has been successfully delivered
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+Message-ID: <bambulab_delivered@example.com>
+Date: Thu, 10 Dec 2026 17:37:01 +0000
+
+<html>
+<body>
+<table>
+<tr><td>Ordered</td><td>Packed</td><td>In Transit</td><td>Delivered</td></tr>
+</table>
+<p><b>Hi, John</b></p>
+<p>Your order us800000000000000001 has been successfully delivered, accordin=
+g to the carrier=E2=80=99s tracking information! We hope everything arrives s=
+afely and you're excited to start printing.</p>
+<div><a href=3D"https://links.example.com/order">View Order Status</a></div>
+</body>
+</html>
