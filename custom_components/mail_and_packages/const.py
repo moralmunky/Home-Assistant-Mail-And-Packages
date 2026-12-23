@@ -1261,6 +1261,20 @@ SENSOR_DATA = {
     # a key: the shipped notice reports a different id namespace (7 digits)
     # than the later emails for the same shipment (9 digits).
     "butcherbox_tracking": {"pattern": [r"\b(SH\d{14,22})\b"]},
+    # Bambu Lab (3D printer maker, sells direct)
+    # "is on the way" is sent days before delivery, so it is not matched.
+    "bambulab_delivering": {
+        "email": ["noreply@notify.bambulab.com"],
+        "subject": ["is out for delivery"],
+    },
+    "bambulab_delivered": {
+        "email": ["noreply@notify.bambulab.com"],
+        "subject": ["has been successfully delivered"],
+    },
+    "bambulab_packages": {},
+    # The order number is the only identifier both emails carry. US orders are
+    # "us" and 18 digits. Other regions are assumed to use their own two letters.
+    "bambulab_tracking": {"pattern": [r"[Oo]rder\s([a-z]{2}\d{18})\b"]},
     # BuildingLink
     "buildinglink_delivered": {
         "email": ["notify@buildinglink.com"],
@@ -2434,6 +2448,25 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="butcherbox_packages",
     ),
+    # Bambu Lab
+    "bambulab_delivering": SensorEntityDescription(
+        name="Mail Bambu Lab Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="bambulab_delivering",
+    ),
+    "bambulab_delivered": SensorEntityDescription(
+        name="Mail Bambu Lab Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="bambulab_delivered",
+    ),
+    "bambulab_packages": SensorEntityDescription(
+        name="Mail Bambu Lab Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="bambulab_packages",
+    ),
     # BuildingLink
     "buildinglink_delivered": SensorEntityDescription(
         name="Mail BuildingLink Delivered",
@@ -2972,6 +3005,9 @@ MARKETPLACE_CARRIER_TRACKING = {
     # Cost Plus Drugs ships by USPS or UPS and carries the number only in the
     # "Track your order" link. The USPS link has a stray "?" before the number.
     "costplusdrugs": r"(?:tLabels=\??|tracknum=)([A-Z0-9]{16,34})",
+    # Only the out-for-delivery email has the carrier's number. It is the text
+    # of a link: "USPS tracking number: <a href=...>9200...</a>".
+    "bambulab": r"tracking\snumber:?(?:\s|<[^>]*>)*([A-Za-z0-9]{8,34})",
 }
 
 # DHL eCommerce (US) tracking numbers: "420" + 5-digit destination ZIP +
@@ -3048,6 +3084,7 @@ SHIPPERS = [
     "db_schenker",
     "shopify",
     "butcherbox",
+    "bambulab",
     "vinted_go",
     "mondial_relay",
     "bpost",
