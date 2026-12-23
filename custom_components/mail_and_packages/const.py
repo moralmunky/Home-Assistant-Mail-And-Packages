@@ -468,6 +468,8 @@ SENSOR_DATA = {
             "Paket wurde zugestellt",
             "UPS Zustellbenachrichtigung",
             "Uw UPS pakket is bezorgd",
+            "UPS Update: Package Delivered",
+            "Actualización de UPS: Paquete entregado",
         ],
     },
     "ups_delivering": {
