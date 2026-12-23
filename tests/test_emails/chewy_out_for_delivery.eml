@@ -1,0 +1,42 @@
+Delivered-To: redacted@example.com
+From: Chewy <service@chewy.com>
+To: redacted@example.com
+Subject: Your Autoship order arrives today!
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="chewy_boundary"
+Message-ID: <chewy_out_for_delivery@example.com>
+Date: Wed, 30 Sep 2026 04:40:00 -0500
+
+--chewy_boundary
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Their must-haves arrive today!
+
+Track Package: https://www.chewy.com/app/account/order-details/track?orderId=5200000001&packageId=1000000001
+
+1 x Example Cat Food, 5.5-oz can, case of 40
+
+--chewy_boundary
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+<html>
+<body>
+<div style="display:none">It's almost here! Your package is out for delivery.</div>
+<h1>Their must-haves arrive today!</h1>
+<a href="https://links.example.com/track">Track Package</a>
+<table>
+<tr><td>Order #&zwnj;5200000001&zwnj;
+</td></tr>
+<tr><td>Placed on: Sep 28, 2026</td></tr>
+<tr><td>Arrives Today</td></tr>
+<tr><td>Example Cat Food, 5.5-oz can, case of 40</td></tr>
+<tr><td>Qty: 1</td></tr>
+<tr><td>Shipping address</td></tr>
+<tr><td>John Doe<br>123 Main St<br>ANYTOWN, IL 60000</td></tr>
+</table>
+</body>
+</html>
+
+--chewy_boundary--
