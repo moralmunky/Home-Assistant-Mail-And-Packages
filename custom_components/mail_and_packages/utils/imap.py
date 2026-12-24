@@ -348,10 +348,14 @@ async def email_search(
     )
 
 
+_LOGOUT_TIMEOUT = 5.0
+
+
 async def logout(account: IMAP4_SSL | IMAP4) -> None:
     """Logout from IMAP server asynchronously."""
     try:
-        await account.logout()
+        async with asyncio.timeout(_LOGOUT_TIMEOUT):
+            await account.logout()
     except asyncio.CancelledError:
         # Runs from a finally during timeout teardown; close the transport
         # synchronously so the socket does not linger on the server, then
@@ -361,6 +365,9 @@ async def logout(account: IMAP4_SSL | IMAP4) -> None:
             transport.close()
         raise
     except (TimeoutError, AioImapException, OSError) as err:
+        transport = getattr(getattr(account, "protocol", None), "transport", None)
+        if transport is not None:
+            transport.close()
         _LOGGER.debug("Error logging out of IMAP Server: %s", err)
 
 
