@@ -41,6 +41,7 @@ from custom_components.mail_and_packages.utils.imap import (
     quote_folder,
     selectfolder,
 )
+from custom_components.mail_and_packages.utils.imap_fetch import parse_uidnext
 from custom_components.mail_and_packages.utils.imap_search import (
     _get_imap_attr,
 )
@@ -2620,3 +2621,27 @@ async def test_selectfolder_uidvalidity_tracking():
     assert getattr(mock_acc, "_uidvalidity", None) == "112233"
     assert mock_acc._folder_uidvalidity.get("INBOX") == "998877"
     assert mock_acc._folder_uidvalidity.get("Spam") == "112233"
+
+
+@pytest.mark.asyncio
+async def test_parse_uidnext_and_selectfolder():
+    """Test parse_uidnext handles bytes, str, nested tuples, and selectfolder stores it."""
+
+    assert parse_uidnext([b"* OK [UIDNEXT 42] Predicted next UID"]) == "42"
+    assert parse_uidnext(["* OK [UIDNEXT 99] Predicted next UID"]) == "99"
+    assert parse_uidnext([(b"OK", b"[UIDNEXT 77]")]) == "77"
+    assert parse_uidnext([b"* 1 EXISTS", 123]) is None
+
+    mock_acc = AsyncMock()
+    mock_acc._current_folder = None
+    mock_acc.select.return_value = MagicMock(
+        result="OK",
+        lines=[
+            b"* 1 EXISTS",
+            b"* OK [UIDVALIDITY 111] UIDs valid",
+            b"* OK [UIDNEXT 222] Predicted next UID",
+        ],
+    )
+    assert await selectfolder(mock_acc, "INBOX") is True
+    assert getattr(mock_acc, "_uidnext", None) == "222"
+    assert getattr(mock_acc, "_folder_uidnext", {}).get("INBOX") == "222"
