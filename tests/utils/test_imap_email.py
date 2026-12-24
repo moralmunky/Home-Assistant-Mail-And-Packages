@@ -43,6 +43,7 @@ from custom_components.mail_and_packages.utils.imap import (
 )
 from custom_components.mail_and_packages.utils.imap_search import (
     _get_imap_attr,
+    _search_batches_by_folder,
 )
 
 
@@ -1915,6 +1916,36 @@ async def test_email_search_multifolders_batched_real_execution():
     assert res[0] == "OK"
     assert res[1] == [b"INBOX/101 INBOX/102 Archive/201"]
     assert mock_account.select.call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_search_batches_by_folder_error_branches():
+    """Test _search_batches_by_folder handles select failure, OSError, and TimeoutError."""
+
+    mock_account = AsyncMock()
+    mock_account._current_folder = None
+    mock_account.select.side_effect = [
+        MagicMock(result="NO", lines=[]),
+        MagicMock(result="OK", lines=[b"1"]),
+    ]
+    mock_account.uid_search.side_effect = [
+        OSError("socket reset"),
+        MagicMock(result="OK", lines=[b"55"]),
+    ]
+
+    ids, success = await _search_batches_by_folder(
+        mock_account, ["BadFolder", "GoodFolder"], ["SINCE 25-Mar-2026", "ALL"]
+    )
+    assert success is True
+    assert ids == [b"GoodFolder/55"]
+
+    # TimeoutError must propagate
+    mock_account._current_folder = "GoodFolder"
+    mock_account.uid_search.side_effect = TimeoutError()
+    with pytest.raises(TimeoutError):
+        await _search_batches_by_folder(
+            mock_account, ["GoodFolder"], ["SINCE 25-Mar-2026"]
+        )
 
 
 @pytest.mark.asyncio
