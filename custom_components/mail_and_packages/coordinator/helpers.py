@@ -142,6 +142,9 @@ async def update_shippers(
         if shipper:
             sensors_by_shipper.setdefault(shipper.name, []).append((shipper, sensor))
 
+    scan_start = monotonic()
+    timings: list[str] = []
+
     for shipper_name, shipper_group in sensors_by_shipper.items():
         shipper_instance = shipper_group[0][0]
         sensors = [s[1] for s in shipper_group]
@@ -170,12 +173,21 @@ async def update_shippers(
         ) as err:
             _LOGGER.error("Error processing shipper %s: %s", shipper_name, err)
         finally:
+            elapsed = monotonic() - shipper_start
+            timings.append(f"{shipper_name}={elapsed:.1f}s")
             _LOGGER.debug(
                 "Shipper %s %s in %.1fs",
                 shipper_name,
                 "processed" if success else "failed",
-                monotonic() - shipper_start,
+                elapsed,
             )
+
+    if timings:
+        _LOGGER.info(
+            "Shipper scan completed in %.1fs (%s)",
+            monotonic() - scan_start,
+            ", ".join(timings),
+        )
 
     return data
 

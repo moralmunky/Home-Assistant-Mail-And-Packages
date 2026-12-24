@@ -43,6 +43,7 @@ from custom_components.mail_and_packages.utils.imap import (
 )
 from custom_components.mail_and_packages.utils.imap_search import (
     _get_imap_attr,
+    _search_batches_by_folder,
 )
 
 
@@ -1900,12 +1901,12 @@ async def test_email_search_multifolders_batched_real_execution():
     mock_account.select.return_value = MagicMock(result="OK", lines=[b"1"])
     mock_account.has_capability = MagicMock(return_value=False)
 
-    # Return different UIDs across folders for sequential search
+    # Return different UIDs across folders for folder-outer sequential search
     mock_account.uid_search.side_effect = [
-        MagicMock(result="OK", lines=[b"101"]),  # Batch 1, INBOX
-        MagicMock(result="OK", lines=[b"201"]),  # Batch 1, Archive
-        MagicMock(result="OK", lines=[b"102"]),  # Batch 2, INBOX
-        MagicMock(result="OK", lines=[]),  # Batch 2, Archive
+        MagicMock(result="OK", lines=[b"101"]),  # INBOX, Batch 1
+        MagicMock(result="OK", lines=[b"102"]),  # INBOX, Batch 2
+        MagicMock(result="OK", lines=[b"201"]),  # Archive, Batch 1
+        MagicMock(result="OK", lines=[]),  # Archive, Batch 2
     ]
 
     subjects = ["Sub1", "Sub2"]
@@ -1913,7 +1914,38 @@ async def test_email_search_multifolders_batched_real_execution():
         mock_account, ["test@example.com"], "25-Mar-2026", subject=subjects
     )
     assert res[0] == "OK"
-    assert res[1] == [b"INBOX/101 Archive/201 INBOX/102"]
+    assert res[1] == [b"INBOX/101 INBOX/102 Archive/201"]
+    assert mock_account.select.call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_search_batches_by_folder_error_branches():
+    """Test _search_batches_by_folder handles select failure, OSError, and TimeoutError."""
+
+    mock_account = AsyncMock()
+    mock_account._current_folder = None
+    mock_account.select.side_effect = [
+        MagicMock(result="NO", lines=[]),
+        MagicMock(result="OK", lines=[b"1"]),
+    ]
+    mock_account.uid_search.side_effect = [
+        OSError("socket reset"),
+        MagicMock(result="OK", lines=[b"55"]),
+    ]
+
+    ids, success = await _search_batches_by_folder(
+        mock_account, ["BadFolder", "GoodFolder"], ["SINCE 25-Mar-2026", "ALL"]
+    )
+    assert success is True
+    assert ids == [b"GoodFolder/55"]
+
+    # TimeoutError must propagate
+    mock_account._current_folder = "GoodFolder"
+    mock_account.uid_search.side_effect = TimeoutError()
+    with pytest.raises(TimeoutError):
+        await _search_batches_by_folder(
+            mock_account, ["GoodFolder"], ["SINCE 25-Mar-2026"]
+        )
 
 
 @pytest.mark.asyncio
