@@ -11,6 +11,7 @@ import anyio
 from aioimaplib import IMAP4_SSL
 from homeassistant.const import (
     CONF_HOST,
+    CONF_RESOURCES,
     CONF_SCAN_INTERVAL,
 )
 from homeassistant.core import HomeAssistant
@@ -264,7 +265,7 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
             days = config.get(CONF_CUSTOM_DAYS, DEFAULT_CUSTOM_DAYS)
             since_date = (now - dt.timedelta(days=days)).strftime("%d-%b-%Y")
             folders = list(getattr(account, "_folders", ["INBOX"]))
-            resources = tuple(sorted(config.get(const.CONF_RESOURCES, [])))
+            resources = tuple(sorted(config.get(CONF_RESOURCES, [])))
             scan_key = (today_iso, days, resources, tuple(folders))
 
             if (
