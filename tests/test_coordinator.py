@@ -27,6 +27,7 @@ from custom_components.mail_and_packages.coordinator.tracking import (
     apply_tracking_state,
     latch_mail_delivered,
 )
+from custom_components.mail_and_packages.utils.cache import EmailCache
 from custom_components.mail_and_packages.utils.imap import InvalidAuth
 from tests.const import FAKE_CONFIG_DATA, FAKE_CONFIG_DATA_USPS_DELIVERED
 
@@ -2538,3 +2539,53 @@ async def test_setup_image_config_resolves_relative_path(hass):
         abs_result = await setup_image_config(hass, abs_config)
 
     assert abs_result["image_path"] == "/custom/storage/"
+
+
+@pytest.mark.asyncio
+async def test_coordinator_uidnext_unchanged_and_sync(hass):
+    """Test _all_folders_unchanged and _sync_cache_uidvalidity UIDNEXT handling."""
+
+    cache = EmailCache(hass=hass, store_key="test_coord_uidnext")
+    account = AsyncMock()
+    account._current_folder = "INBOX"
+    account._folder_uidvalidity = {"INBOX": "10"}
+    account._folder_uidnext = {"INBOX": "20"}
+
+    await MailDataUpdateCoordinator._sync_cache_uidvalidity(account, cache)
+    assert cache.is_folder_unchanged("INBOX", "10", "20") is True
+
+    # Already selected and unchanged
+    assert (
+        await MailDataUpdateCoordinator._all_folders_unchanged(
+            account, cache, ["INBOX"]
+        )
+        is True
+    )
+
+    # Empty folder list returns False
+    assert (
+        await MailDataUpdateCoordinator._all_folders_unchanged(account, cache, [])
+        is False
+    )
+
+    # Changed UIDNEXT returns False
+    account._folder_uidnext = {"INBOX": "21"}
+    assert (
+        await MailDataUpdateCoordinator._all_folders_unchanged(
+            account, cache, ["INBOX"]
+        )
+        is False
+    )
+
+    # Unselected folder failing selectfolder returns False
+    with patch(
+        "custom_components.mail_and_packages.coordinator.selectfolder",
+        new_callable=AsyncMock,
+        return_value=False,
+    ):
+        assert (
+            await MailDataUpdateCoordinator._all_folders_unchanged(
+                account, cache, ["Archive"]
+            )
+            is False
+        )

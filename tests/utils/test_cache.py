@@ -442,3 +442,27 @@ async def test_async_remove_cache(hass, caplog):
             "Failed to remove email cache for entry entry_to_remove: Remove failed"
             in caplog.text
         )
+
+
+@pytest.mark.asyncio
+async def test_cache_uidnext_tracking_and_invalidation(hass):
+    """Test UIDNEXT tracking, is_folder_unchanged, and invalidation on UIDVALIDITY change."""
+    cache = EmailCache(hass=hass, store_key="test_uidnext_cache")
+
+    # Missing values return False
+    assert cache.is_folder_unchanged("INBOX", None, "10") is False
+    assert cache.is_folder_unchanged("INBOX", "100", None) is False
+    assert cache.is_folder_unchanged("INBOX", "100", "10") is False
+
+    await cache.async_check_uidvalidity("INBOX", "100")
+    cache.update_folder_uidnext("INBOX", None)
+    assert cache.is_folder_unchanged("INBOX", "100", "10") is False
+
+    cache.update_folder_uidnext("INBOX", "10")
+    assert cache.is_folder_unchanged("INBOX", "100", "10") is True
+    assert cache.is_folder_unchanged("INBOX", "100", "11") is False
+
+    # Changing UIDVALIDITY clears stored UIDNEXT for that folder
+    await cache.async_check_uidvalidity("INBOX", "200")
+    assert cache.is_folder_unchanged("INBOX", "200", "10") is False
+    assert "INBOX" not in cache._uidnext

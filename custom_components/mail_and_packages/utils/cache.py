@@ -61,6 +61,7 @@ class EmailCache:
         # Persistent metadata mapping: eid_str -> {"fetched_at": iso_str, "shipper": name, "data": tuple}
         self._persistent_store: dict[str, dict[str, Any]] = {}
         self._uidvalidity: dict[str, str] = {}
+        self._uidnext: dict[str, str] = {}
 
     def set_account(self, account: IMAP4_SSL) -> None:
         """Set active IMAP account for the current scan cycle."""
@@ -79,10 +80,12 @@ class EmailCache:
             if isinstance(data, dict):
                 self._persistent_store = data.get("entries", {})
                 self._uidvalidity = data.get("uidvalidity", {})
+                self._uidnext = data.get("uidnext", {})
         except OSError as err:
             _LOGGER.warning("Failed to load email cache: %s", err)
             self._persistent_store = {}
             self._uidvalidity = {}
+            self._uidnext = {}
 
     async def async_save(self) -> None:
         """Save persistent cache to storage."""
@@ -93,6 +96,7 @@ class EmailCache:
                 {
                     "entries": self._persistent_store,
                     "uidvalidity": self._uidvalidity,
+                    "uidnext": self._uidnext,
                 }
             )
         except OSError as err:
@@ -114,8 +118,25 @@ class EmailCache:
                 current_uidvalidity,
             )
             self.clear_all()
+            self._uidnext.pop(folder, None)
 
         self._uidvalidity[folder] = current_uidvalidity
+
+    def is_folder_unchanged(
+        self, folder: str, uidvalidity: str | None, uidnext: str | None
+    ) -> bool:
+        """Return True if folder UIDVALIDITY and UIDNEXT match the last stored values."""
+        if not uidvalidity or not uidnext:
+            return False
+        return (
+            self._uidvalidity.get(folder) == uidvalidity
+            and self._uidnext.get(folder) == uidnext
+        )
+
+    def update_folder_uidnext(self, folder: str, uidnext: str | None) -> None:
+        """Store the latest UIDNEXT value observed for a folder."""
+        if uidnext:
+            self._uidnext[folder] = uidnext
 
     async def async_purge_expired(self, custom_days: int = 3) -> None:
         """Purge expired cache entries based on carrier expiration rules."""
