@@ -1,6 +1,7 @@
 """IMAP search query batch execution routines."""
 
 import asyncio
+import datetime as dt
 import logging
 import sys
 from typing import TYPE_CHECKING
@@ -66,6 +67,78 @@ def get_subject_batch_size(account: "IMAP4_SSL") -> int:
 
 # Backward-compatible alias
 _get_subject_batch_size = get_subject_batch_size
+
+
+def _supports_gmail_raw(account: "IMAP4_SSL") -> bool:
+    """Check if account advertises Gmail X-GM-EXT-1 capability safely."""
+    if not hasattr(account, "has_capability"):
+        return False
+    try:
+        res = account.has_capability("X-GM-EXT-1")
+        if asyncio.iscoroutine(res):
+            res.close()
+            return False
+        return bool(res)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _format_gmail_after_date(since_date: str) -> str | None:
+    """Convert IMAP SINCE date (%d-%b-%Y) to Gmail after:YYYY/MM/DD format."""
+    try:
+        parsed = dt.datetime.strptime(since_date, "%d-%b-%Y")
+    except ValueError:
+        return None
+    return parsed.strftime("%Y/%m/%d")
+
+
+def build_gmail_raw_query(
+    senders: list[str],
+    since_date: str,
+    subjects: list[str] | None = None,
+    in_anywhere: bool = True,
+) -> str:
+    """Build a Gmail X-GM-RAW search query string."""
+    parts: list[str] = []
+    if in_anywhere:
+        parts.append("in:anywhere")
+    if after_date := _format_gmail_after_date(since_date):
+        parts.append(f"after:{after_date}")
+    if senders:
+        escaped_senders = [s.replace('"', "").strip() for s in senders if s.strip()]
+        if escaped_senders:
+            parts.append(f"from:({' OR '.join(escaped_senders)})")
+    if subjects:
+        escaped_subjects = [
+            f'"{s.replace(chr(34), "").strip()}"' for s in subjects if s.strip()
+        ]
+        if escaped_subjects:
+            parts.append(f"subject:({' OR '.join(escaped_subjects)})")
+    raw = " ".join(parts).replace('"', '\\"')
+    return f'X-GM-RAW "{raw}"'
+
+
+async def _execute_gmail_raw_search(
+    account: "IMAP4_SSL",
+    senders: list[str],
+    since_date: str,
+    subjects: list[str] | None = None,
+    in_anywhere: bool = True,
+) -> list[bytes] | None:
+    """Execute a Gmail X-GM-RAW UID search; return None to signal fallback."""
+    query = build_gmail_raw_query(
+        senders, since_date, subjects=subjects, in_anywhere=in_anywhere
+    )
+    try:
+        res = await account.uid_search(query, charset=None)
+        if res.result == "OK":
+            return parse_search_response(res.lines) if res.lines else []
+        _LOGGER.debug("X-GM-RAW search returned %s; falling back", res.result)
+    except TimeoutError:
+        raise
+    except (AioImapException, OSError) as err:
+        _LOGGER.debug("X-GM-RAW search failed (%s); falling back", err)
+    return None
 
 
 def _supports_multisearch(account: "IMAP4_SSL") -> bool:

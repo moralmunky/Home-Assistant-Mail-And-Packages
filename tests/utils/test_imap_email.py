@@ -43,8 +43,11 @@ from custom_components.mail_and_packages.utils.imap import (
 )
 from custom_components.mail_and_packages.utils.imap_fetch import parse_uidnext
 from custom_components.mail_and_packages.utils.imap_search import (
+    _execute_gmail_raw_search,
     _get_imap_attr,
     _search_batches_by_folder,
+    _supports_gmail_raw,
+    build_gmail_raw_query,
 )
 
 
@@ -2677,3 +2680,60 @@ async def test_parse_uidnext_and_selectfolder():
     assert await selectfolder(mock_acc, "INBOX") is True
     assert getattr(mock_acc, "_uidnext", None) == "222"
     assert getattr(mock_acc, "_folder_uidnext", {}).get("INBOX") == "222"
+
+
+@pytest.mark.asyncio
+async def test_gmail_raw_search_helpers():
+    """Test Gmail X-GM-RAW capability check, query builder, and fallback execution."""
+    no_cap = object()
+    assert _supports_gmail_raw(no_cap) is False
+
+    acc_true = MagicMock()
+    acc_true.has_capability.return_value = True
+    assert _supports_gmail_raw(acc_true) is True
+
+    acc_coro = MagicMock()
+
+    async def _fake_cap(_name):
+        return True
+
+    acc_coro.has_capability = _fake_cap
+    assert _supports_gmail_raw(acc_coro) is False
+
+    acc_err = MagicMock()
+    acc_err.has_capability.side_effect = RuntimeError("boom")
+    assert _supports_gmail_raw(acc_err) is False
+
+    q = build_gmail_raw_query(
+        ["ups.com", "fedex.com"],
+        "23-Dec-2026",
+        subjects=["Out for delivery", "Delivered"],
+        in_anywhere=True,
+    )
+    assert "in:anywhere" in q
+    assert "after:2026/12/23" in q
+    assert "from:(ups.com OR fedex.com)" in q
+    assert 'subject:(\\"Out for delivery\\" OR \\"Delivered\\")' in q
+
+    # Invalid date and in_anywhere=False
+    q_plain = build_gmail_raw_query(["ups.com"], "not-a-date", in_anywhere=False)
+    assert q_plain == 'X-GM-RAW "from:(ups.com)"'
+
+    # Execution success
+    mock_acc = AsyncMock()
+    mock_acc.uid_search.return_value = MagicMock(result="OK", lines=[b"10 20"])
+    uids = await _execute_gmail_raw_search(mock_acc, ["ups.com"], "23-Dec-2026")
+    assert uids == [b"10", b"20"]
+
+    # Non-OK returns None for fallback
+    mock_acc.uid_search.return_value = MagicMock(result="BAD", lines=[])
+    assert await _execute_gmail_raw_search(mock_acc, ["ups.com"], "23-Dec-2026") is None
+
+    # OSError returns None for fallback
+    mock_acc.uid_search.side_effect = OSError("reset")
+    assert await _execute_gmail_raw_search(mock_acc, ["ups.com"], "23-Dec-2026") is None
+
+    # TimeoutError propagates
+    mock_acc.uid_search.side_effect = TimeoutError()
+    with pytest.raises(TimeoutError):
+        await _execute_gmail_raw_search(mock_acc, ["ups.com"], "23-Dec-2026")
