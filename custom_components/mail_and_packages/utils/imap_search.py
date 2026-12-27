@@ -141,6 +141,50 @@ async def _execute_gmail_raw_search(
     return None
 
 
+def build_sender_only_queries(
+    senders: list[str],
+    since_date: str,
+    batch_size: int = IMAP_ADDRESS_BATCH_SIZE,
+    *,
+    is_yahoo: bool = False,
+    is_exchange: bool = False,
+) -> list[str]:
+    """Build bounded sender-only IMAP SEARCH queries without subject OR chains."""
+    cleaned = list(dict.fromkeys(s.strip() for s in senders if s and s.strip()))
+    if not cleaned:
+        return []
+    step = max(1, batch_size)
+    return [
+        build_search(
+            cleaned[idx : idx + step],
+            since_date,
+            is_yahoo=is_yahoo,
+            is_exchange=is_exchange,
+        )[1]
+        for idx in range(0, len(cleaned), step)
+    ]
+
+
+def classify_headers_by_rules(
+    headers_by_uid: dict[bytes, tuple[str, str]],
+    rules: dict[str, dict[str, list[str]]],
+) -> dict[str, list[bytes]]:
+    """Classify fetched (from, subject) headers locally against carrier rules."""
+    matches: dict[str, list[bytes]] = {key: [] for key in rules}
+    for uid, (sender, subject) in headers_by_uid.items():
+        sender_lower = sender.lower()
+        subject_lower = subject.lower()
+        for rule_key, rule in rules.items():
+            rule_senders = [s.lower() for s in rule.get("senders", ()) if s]
+            rule_subjects = [s.lower() for s in rule.get("subjects", ()) if s]
+            if rule_senders and not any(s in sender_lower for s in rule_senders):
+                continue
+            if rule_subjects and not any(s in subject_lower for s in rule_subjects):
+                continue
+            matches[rule_key].append(uid)
+    return matches
+
+
 def _supports_multisearch(account: "IMAP4_SSL") -> bool:
     """Check if account supports MULTISEARCH capability safely."""
     if not hasattr(account, "has_capability"):

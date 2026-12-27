@@ -48,6 +48,8 @@ from custom_components.mail_and_packages.utils.imap_search import (
     _search_batches_by_folder,
     _supports_gmail_raw,
     build_gmail_raw_query,
+    build_sender_only_queries,
+    classify_headers_by_rules,
 )
 
 
@@ -2737,3 +2739,40 @@ async def test_gmail_raw_search_helpers():
     mock_acc.uid_search.side_effect = TimeoutError()
     with pytest.raises(TimeoutError):
         await _execute_gmail_raw_search(mock_acc, ["ups.com"], "23-Dec-2026")
+
+
+def test_build_sender_only_queries_and_classify_headers():
+    """Test chunked sender-only IMAP queries and local header classification."""
+    assert build_sender_only_queries([], "23-Dec-2026") == []
+
+    senders = [
+        "ups.com",
+        "fedex.com",
+        "usps.com",
+        "ups.com",  # duplicate removed
+        "dhl.com",
+        "ontrac.com",
+        "amazon.com",
+    ]
+    queries = build_sender_only_queries(senders, "23-Dec-2026", batch_size=5)
+    assert len(queries) == 2
+    assert "ups.com" in queries[0]
+    assert "amazon.com" in queries[1]
+    assert "SUBJECT" not in queries[0].upper()
+
+    headers = {
+        b"1": ("UPS <pkginfo@ups.com>", "UPS Delivery Notification: Out for Delivery"),
+        b"2": ("FedEx <Tracking@fedex.com>", "Your package has been delivered"),
+        b"3": ("Noise <noreply@example.com>", "Out for Delivery"),
+    }
+    rules = {
+        "ups_delivering": {"senders": ["ups.com"], "subjects": ["out for delivery"]},
+        "fedex_delivered": {"senders": ["fedex.com"], "subjects": ["delivered"]},
+        "ups_delivered": {"senders": ["ups.com"], "subjects": ["delivered"]},
+    }
+    classified = classify_headers_by_rules(headers, rules)
+    assert classified == {
+        "ups_delivering": [b"1"],
+        "fedex_delivered": [b"2"],
+        "ups_delivered": [],
+    }
