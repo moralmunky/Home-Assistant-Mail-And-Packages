@@ -21,6 +21,7 @@ from custom_components.mail_and_packages.coordinator.helpers import (
     sum_delivered_counts,
     sum_delivering_counts,
     sum_transit_counts,
+    update_shippers,
 )
 from custom_components.mail_and_packages.coordinator.tracking import (
     MailDeliveredLatchState,
@@ -2617,3 +2618,30 @@ async def test_async_update_data_preserves_partial_results_on_timeout(hass):
     assert result["fedex_delivered"] == 2
     assert result["zpackages_delivered"] == 6
     assert "_tracking_details" not in result
+
+
+@pytest.mark.asyncio
+async def test_update_shippers_populates_partial_results_with_tracking(hass):
+    """Test update_shippers mirrors results and _tracking_details into partial_results."""
+
+    shipper = AsyncMock()
+    shipper.name = "ups"
+    shipper.process_batch.return_value = {
+        "ups_delivered": 2,
+        "_tracking_details": {"ups": ["1Z123"]},
+    }
+    partial: dict = {}
+
+    result = await update_shippers(
+        hass,
+        AsyncMock(),
+        {"resources": ["ups_delivered"]},
+        "26-Dec-2026",
+        "23-Dec-2026",
+        AsyncMock(),
+        shipper_fn=lambda _h, _c, _s: shipper,
+        partial_results=partial,
+    )
+    assert result["ups_delivered"] == 2
+    assert partial["ups_delivered"] == 2
+    assert partial["_tracking_details"] == {"ups": ["1Z123"]}
