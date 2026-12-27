@@ -210,6 +210,8 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self):
         """Fetch data."""
         start = monotonic()
+        partial_data: dict = {}
+        self._partial_scan_data = partial_data
         try:
             async with asyncio.timeout(self.timeout):
                 try:
@@ -223,7 +225,7 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
                         self.config["oauth_token"] = oauth_token
 
                     data = await self.process_emails(self.hass, config)
-                except ConfigEntryAuthFailed:
+                except (ConfigEntryAuthFailed, TimeoutError):
                     raise
                 except Exception as error:
                     _LOGGER.error("Problem updating sensors: %s", error)
@@ -247,6 +249,21 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
                 monotonic() - start,
             )
             if self._data:
+                if partial_data:
+                    merged = dict(self._data)
+                    partial_updates = {
+                        k: v
+                        for k, v in partial_data.items()
+                        if k != "_tracking_details"
+                    }
+                    if partial_updates:
+                        merged.update(partial_updates)
+                        self._aggregate_package_counts(merged)
+                        _LOGGER.info(
+                            "Preserved %d partial sensor update(s) from completed shippers before timeout",
+                            len(partial_updates),
+                        )
+                        self._data = merged
                 return self._data
             raise UpdateFailed("Scan timed out and no prior data available") from None
 
@@ -411,6 +428,7 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
             since_date,
             cache,
             shipper_fn=get_shipper_for_sensor,
+            partial_results=getattr(self, "_partial_scan_data", None),
         )
 
     @staticmethod

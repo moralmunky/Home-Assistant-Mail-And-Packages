@@ -21,6 +21,7 @@ from custom_components.mail_and_packages.coordinator.helpers import (
     sum_delivered_counts,
     sum_delivering_counts,
     sum_transit_counts,
+    update_shippers,
 )
 from custom_components.mail_and_packages.coordinator.tracking import (
     MailDeliveredLatchState,
@@ -2589,3 +2590,58 @@ async def test_coordinator_uidnext_unchanged_and_sync(hass):
             )
             is False
         )
+
+
+@pytest.mark.asyncio
+async def test_async_update_data_preserves_partial_results_on_timeout(hass):
+    """Test completed shipper updates are preserved when a scan times out."""
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={"host": "imap.example.com", "scan_interval": 20}
+    )
+    entry.add_to_hass(hass)
+    coordinator = MailDataUpdateCoordinator(hass, dict(entry.data), entry)
+    coordinator._data = {
+        "ups_delivered": 1,
+        "fedex_delivered": 2,
+        "zpackages_delivered": 3,
+    }
+
+    async def _slow_process(_hass, _config):
+        coordinator._partial_scan_data["ups_delivered"] = 4
+        coordinator._partial_scan_data["_tracking_details"] = {"ups": ["1Z999"]}
+        raise TimeoutError
+
+    with patch.object(coordinator, "process_emails", side_effect=_slow_process):
+        result = await coordinator._async_update_data()
+
+    assert result["ups_delivered"] == 4
+    assert result["fedex_delivered"] == 2
+    assert result["zpackages_delivered"] == 6
+    assert "_tracking_details" not in result
+
+
+@pytest.mark.asyncio
+async def test_update_shippers_populates_partial_results_with_tracking(hass):
+    """Test update_shippers mirrors results and _tracking_details into partial_results."""
+
+    shipper = AsyncMock()
+    shipper.name = "ups"
+    shipper.process_batch.return_value = {
+        "ups_delivered": 2,
+        "_tracking_details": {"ups": ["1Z123"]},
+    }
+    partial: dict = {}
+
+    result = await update_shippers(
+        hass,
+        AsyncMock(),
+        {"resources": ["ups_delivered"]},
+        "26-Dec-2026",
+        "23-Dec-2026",
+        AsyncMock(),
+        shipper_fn=lambda _h, _c, _s: shipper,
+        partial_results=partial,
+    )
+    assert result["ups_delivered"] == 2
+    assert partial["ups_delivered"] == 2
+    assert partial["_tracking_details"] == {"ups": ["1Z123"]}
