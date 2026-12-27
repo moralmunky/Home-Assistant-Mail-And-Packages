@@ -225,7 +225,7 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
                         self.config["oauth_token"] = oauth_token
 
                     data = await self.process_emails(self.hass, config)
-                except ConfigEntryAuthFailed:
+                except (ConfigEntryAuthFailed, TimeoutError):
                     raise
                 except Exception as error:
                     _LOGGER.error("Problem updating sensors: %s", error)
