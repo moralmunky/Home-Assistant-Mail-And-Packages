@@ -131,6 +131,7 @@ async def update_shippers(
     since_date: str,
     cache: EmailCache,
     shipper_fn=get_shipper_for_sensor,
+    partial_results: dict | None = None,
 ) -> dict:
     """Group and process sensors by shipper."""
     data = {}
@@ -157,10 +158,15 @@ async def update_shippers(
             )
             if isinstance(results, dict):
                 if "_tracking_details" in results:
-                    data.setdefault("_tracking_details", {}).update(
-                        results.pop("_tracking_details")
-                    )
+                    tracking = results.pop("_tracking_details")
+                    data.setdefault("_tracking_details", {}).update(tracking)
+                    if partial_results is not None:
+                        partial_results.setdefault("_tracking_details", {}).update(
+                            tracking
+                        )
                 data.update(results)
+                if partial_results is not None:
+                    partial_results.update(results)
             success = True
         except (
             AioImapException,
