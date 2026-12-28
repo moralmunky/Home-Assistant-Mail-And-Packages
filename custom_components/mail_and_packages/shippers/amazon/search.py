@@ -299,8 +299,12 @@ class AmazonSearchMixin(AmazonImageMixin):
                 continue
 
             email_msg = get_email_body(msg)
-            if any(
-                s.lower() in email_subject.lower()
+            subject_lower = email_subject.lower()
+            is_delivering = any(
+                s.lower() in subject_lower for s in AMAZON_DELIVERING_SUBJECT
+            )
+            if not is_delivering and any(
+                s.lower() in subject_lower
                 for s in (*AMAZON_DELIVERED_SUBJECT, *AMAZON_HUB_SUBJECT)
             ):
                 self._handle_delivered_email(email_subject, email_msg, ctx)

@@ -3076,3 +3076,52 @@ async def test_amazon_com_mx_shipped_and_out_for_delivery(hass):
 
     assert delivering[AMAZON_DELIVERING] == 1
     assert packages[AMAZON_PACKAGES] == 2
+
+
+@pytest.mark.asyncio
+async def test_amazon_fr_out_for_delivery_not_counted_as_delivered(hass):
+    """Amazon.fr 'En cours de livraison' emails are delivering, not delivered (#1658)."""
+    shipper = AmazonShipper(hass, {"amazon_domain": "amazon.fr"})
+    mock_account = AsyncMock()
+    today = dt.date(2026, 12, 28)
+
+    msg = EmailMessage()
+    msg["From"] = "shipment-tracking@amazon.fr"
+    msg["Subject"] = "En cours de livraison : « Test item »"
+    msg["Date"] = format_datetime(dt.datetime(2026, 12, 28, 8, 0, tzinfo=dt.UTC))
+    msg.set_content(
+        "Votre colis est en cours de livraison!\n"
+        "Livraison prévue aujourd'hui\n"
+        "N° de commande\n"
+        "402-1234567-1234567\n"
+    )
+    raw_msg = msg.as_bytes()
+
+    async def _fetch(account, email_id, parts):
+        return ("OK", [raw_msg])
+
+    with (
+        patch(
+            "custom_components.mail_and_packages.utils.amazon.email_search",
+            return_value=("OK", [b"1"]),
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.email_fetch",
+            side_effect=_fetch,
+        ),
+        patch(
+            "custom_components.mail_and_packages.utils.amazon.get_today",
+            return_value=today,
+        ),
+        patch(
+            "custom_components.mail_and_packages.shippers.amazon.search.get_today",
+            return_value=today,
+        ),
+    ):
+        delivering = await shipper.process(mock_account, "today", AMAZON_DELIVERING)
+        packages = await shipper.process(mock_account, "today", AMAZON_PACKAGES)
+        delivered = await shipper.process(mock_account, "today", AMAZON_DELIVERED)
+
+    assert delivering[AMAZON_DELIVERING] == 1
+    assert packages[AMAZON_PACKAGES] == 1
+    assert delivered[AMAZON_DELIVERED_ORDER] == []
