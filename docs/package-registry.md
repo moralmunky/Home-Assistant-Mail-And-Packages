@@ -8,13 +8,11 @@ the original package registry proposal [#1192](https://github.com/moralmunky/Hom
 by Brandon Claps: no cloud AI, retailer cookie scraping, automated forwarding,
 or changes to the underlying mailbox authentication.
 
-## Test installation
+## Enable detailed tracking
 
-Back up Home Assistant before installing a development beta. Get the
-`mail_and_packages.zip` HACS release of the test fork and restart Home Assistant.
-Keep the existing **Mail and Packages** config entry; do not remove or re-add
-the integration. Pause updates from the original repository during testing
-so another installation cannot overwrite the beta.
+Back up Home Assistant before installing a development version, then update the
+existing integration and restart Home Assistant. Keep the existing **Mail and
+Packages** config entry; do not remove or re-add the integration.
 
 In **Settings → Devices & Services → Mail and Packages → Configure →
 General settings**, enable **Detailed package tracking (local)** for the desired
@@ -59,7 +57,7 @@ summary but aren't supported by this initial registry.
 This extra search is bounded to 40 messages and at most 10 seconds per scan
 within the existing timeout, and uses IMAP PEEK for additional downloads.
 Processed IDs are scoped by mailbox folder and UIDVALIDITY. It can take multiple
-polls to catch up on the lookback. Mail HACS credential scopes are unchanged.
+polls to catch up on the lookback. Mailbox credential scopes are unchanged.
 
 ## Forwarded messages and inbound carrier notices
 
@@ -75,7 +73,9 @@ The registry recognizes first-party FedEx Delivery Manager shipment subjects
 with a trailing 12-digit tracking ID and explicit numeric delivery estimates.
 USPS expected-delivery notices also produce inbound records rather than waiting
 for out-for-delivery mail. The bounded lookback is reevaluated after parser
-improvements; existing records are retained. Parcel and Amazon order-level
+improvements; existing records are retained. Both byte and bytearray IMAP
+FETCH literals are handled; successful fetch responses without a message
+literal are retried instead of being recorded as processed. Parcel and Amazon order-level
 counts remain separate; one order can have multiple shipments.
 
 ## Data and security
