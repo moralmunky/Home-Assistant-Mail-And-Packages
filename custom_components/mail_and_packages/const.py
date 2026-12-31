@@ -14,7 +14,7 @@ from .entity import MailandPackagesBinarySensorEntityDescription
 DOMAIN = "mail_and_packages"
 DOMAIN_DATA = f"{DOMAIN}_data"
 ASSET_ROOT: Final[Path] = Path(__file__).parent
-VERSION = "0.0.0-dev"  # Now updated by release workflow
+VERSION = "0.6.14-beta.1"  # Now updated by release workflow
 ISSUE_URL = "http://github.com/moralmunky/Home-Assistant-Mail-And-Packages"
 PLATFORM = "sensor"
 PLATFORMS = ["binary_sensor", "camera", "sensor"]
@@ -116,6 +116,7 @@ CONF_CUSTOM_DAYS = "custom_days"
 CONF_CUSTOM_SEARCH_RULES = "custom_search_rules"
 CONF_USPS_PLACEHOLDER = "usps_placeholder"
 CONF_EXCHANGE_MODE = "exchange_mode"
+CONF_REGISTRY = "package_registry_enabled"
 
 CUSTOM_SEARCH_RULES_WIKI_URL = (
     "https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/"

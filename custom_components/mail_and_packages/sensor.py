@@ -67,6 +67,7 @@ from .const import (
     ATTR_USPS_IMAGE,
     CONF_ALLOW_EXTERNAL,
     CONF_PATH,
+    CONF_REGISTRY,
     DOMAIN,
     IMAGE_SENSORS,
     SENSOR_TYPES,
@@ -75,6 +76,7 @@ from .const import (
     VERSION,
 )
 from .entity import mailbox_device_name
+from .package_registry import REGISTRY_KEY, REGISTRY_UPDATED
 from .summary import combine, is_summary_entry, loaded_mailbox_data, pickup_attributes
 from .utils.image import default_image_path
 
@@ -112,7 +114,70 @@ async def async_setup_entry(
         for value in IMAGE_SENSORS.values()
     )
 
+    if coordinator.config.get(CONF_REGISTRY, False):
+        sensors.append(PackageRegistrySensor(entry, coordinator))
+
     async_add_entities(sensors, False)
+
+
+class PackageRegistrySensor(CoordinatorEntity, SensorEntity):
+    """One stable mailbox registry; no new entity for each ephemeral parcel."""
+
+    _attr_has_entity_name = True
+    _attr_name = "Tracked packages"
+    _attr_icon = "mdi:package-variant-closed-check"
+    # The private Store is the history; do not duplicate raw package details
+    # into Recorder on every refresh.
+    _unrecorded_attributes = frozenset({"packages"})
+
+    def __init__(self, entry, coordinator):
+        """Create stable unique ID without altering existing sensor IDs."""
+        super().__init__(coordinator)
+        self._entry = entry
+        self._attr_unique_id = (
+            f"sensor_{entry.data[CONF_HOST]}_package_registry_{entry.entry_id}"
+        )
+
+    @property
+    def device_info(self) -> dict:
+        """Associate the registry with the existing mailbox device."""
+        return {
+            "connections": {(DOMAIN, self._entry.entry_id)},
+            "name": mailbox_device_name(self._entry.data),
+            "manufacturer": "IMAP E-Mail",
+            "sw_version": VERSION,
+        }
+
+    @property
+    def native_value(self):
+        """Count active exact tracking identities."""
+        data = self.coordinator.data or {}
+        if REGISTRY_KEY not in data:
+            return None
+        # Amazon order-level entries are not individual tracked parcels.
+        return sum(
+            p.get("kind") == "tracking" and p.get("status") != "delivered"
+            for p in data[REGISTRY_KEY]
+        )
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        """Expose stored records and order-level counts to local consumers."""
+        data = self.coordinator.data or {}
+        packages = data.get(REGISTRY_KEY, [])
+        return {
+            "packages": packages,
+            "active_orders": sum(
+                p.get("kind") == "order" and p.get("status") != "delivered"
+                for p in packages
+            ),
+            "recently_delivered": sum(
+                p.get("kind") == "tracking" and p.get("status") == "delivered"
+                for p in packages
+            ),
+            "last_updated": data.get(REGISTRY_UPDATED),
+            "source": "email_notifications",
+        }
 
 
 class PackagesSensor(CoordinatorEntity, RestoreSensor):

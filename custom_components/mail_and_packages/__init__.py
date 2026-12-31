@@ -78,6 +78,7 @@ from .coordinator import (
     MailDataUpdateCoordinator,
 )
 from .migrate import async_migrate_entry
+from .package_registry import async_remove_registry
 from .summary import (
     SummaryData,
     is_summary_entry,
@@ -349,6 +350,7 @@ async def async_remove_entry(
         return
 
     await async_remove_cache(hass, config_entry.entry_id)
+    await async_remove_registry(hass, config_entry.entry_id)
 
     storage_path_str = default_image_path(hass, config_entry)
     storage_dir = Path(hass.config.path(storage_path_str))

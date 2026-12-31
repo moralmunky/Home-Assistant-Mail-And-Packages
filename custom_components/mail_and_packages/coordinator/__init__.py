@@ -36,6 +36,11 @@ from custom_components.mail_and_packages.const import (
     MAX_TRACKING_AGE_DAYS,
 )
 from custom_components.mail_and_packages.helpers import copy_images
+from custom_components.mail_and_packages.package_registry import (
+    REGISTRY_KEY,
+    REGISTRY_UPDATED,
+    PackageRegistry,
+)
 from custom_components.mail_and_packages.shippers import get_shipper_for_sensor
 from custom_components.mail_and_packages.utils.cache import (
     EmailCache,
@@ -158,6 +163,12 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
         )
         self._warned_deprecated_storage = False
         self._last_scan_key: tuple | None = None
+        self.package_registry = (
+            PackageRegistry(hass, entry_id)
+            if entry_id and config.get(const.CONF_REGISTRY, False)
+            else None
+        )
+        self._registry_scan_pending = False
 
         _LOGGER.debug("Data will be update every %s", self.interval)
 
@@ -270,6 +281,7 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
     async def process_emails(self, hass: HomeAssistant, config: dict) -> dict:
         """Process emails and update sensors."""
         # Initialize defaults and image paths
+        scan_started = monotonic()
         data = self._initialize_data()
         config = await self._setup_image_config(hass, config)
 
@@ -293,6 +305,7 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
             if (
                 self._data
                 and self._last_scan_key == scan_key
+                and not self._registry_scan_pending
                 and await self._all_folders_unchanged(account, cache, folders)
             ):
                 _LOGGER.info(
@@ -325,6 +338,15 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
             await self._sync_cache_uidvalidity(account, cache)
             await cache.async_save()
             self._last_scan_key = scan_key
+            await self._async_update_package_registry(
+                account,
+                cache,
+                data,
+                tracking_details,
+                digest_packages,
+                now,
+                scan_started,
+            )
         finally:
             await logout(account)
 
@@ -390,6 +412,43 @@ class MailDataUpdateCoordinator(DataUpdateCoordinator):
                 ir.async_delete_issue(hass, const.DOMAIN, "deprecated_storage")
 
         return data
+
+    async def _async_update_package_registry(
+        self, account, cache, data, tracking_details, digest_packages, now, scan_started
+    ) -> None:
+        """Add opt-in details without changing the existing summary output."""
+        today_iso = now.date().isoformat()
+        # Registry errors must not break the existing summary/sensor scan.
+        if registry := self.package_registry:
+            try:
+                await registry.async_load()
+                registry.prune(today_iso)
+                registry.ingest(data, tracking_details, digest_packages, today_iso)
+                remaining = self.timeout - (monotonic() - scan_started) - 3
+                if remaining >= 2:
+                    self._registry_scan_pending = not await registry.async_scan(
+                        account, cache, now.date(), remaining
+                    )
+                else:
+                    self._registry_scan_pending = True
+                await registry.async_save()
+                data[REGISTRY_KEY] = registry.packages
+                data[REGISTRY_UPDATED] = dt.datetime.now(dt.UTC).isoformat()
+            except (
+                OSError,
+                ValueError,
+                TypeError,
+                KeyError,
+                AttributeError,
+            ) as err:
+                # Avoid printing mailbox content, IDs or credential-bearing errors.
+                _LOGGER.warning(
+                    "Package registry could not complete: %s", type(err).__name__
+                )
+                self._registry_scan_pending = True
+                if REGISTRY_KEY in self._data:
+                    data[REGISTRY_KEY] = self._data[REGISTRY_KEY]
+                    data[REGISTRY_UPDATED] = self._data.get(REGISTRY_UPDATED)
 
     def _initialize_data(self) -> dict:
         """Initialize core data structure with default values."""

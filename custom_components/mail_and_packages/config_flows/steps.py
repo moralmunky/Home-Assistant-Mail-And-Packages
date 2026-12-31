@@ -35,6 +35,7 @@ from custom_components.mail_and_packages.const import (
     CONF_PATH,
     CONF_POST_DE_CUSTOM_IMG,
     CONF_POST_DE_CUSTOM_IMG_FILE,
+    CONF_REGISTRY,
     CONF_SCAN_INTERVAL,
     CONF_STORAGE,
     CONF_UPS_CUSTOM_IMG,
@@ -127,6 +128,8 @@ class ConfigFlowStepsMixin:
 
     async def _async_create_mailbox_entry(self):
         """Create the config entry."""
+        if not self._data.get(CONF_REGISTRY, False):
+            self._data.pop(CONF_REGISTRY, None)
         return self.async_create_entry(
             title=f"Mail and Packages ({mailbox_device_name(self._data)})",
             data=self._data,
