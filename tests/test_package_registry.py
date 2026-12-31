@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from aioimaplib.aioimaplib import Command
 from homeassistant.const import CONF_HOST, CONF_RESOURCES
 
 from custom_components.mail_and_packages import const
@@ -257,6 +258,55 @@ async def test_bounded_peek_fetch_uidvalidity_dedupe_and_no_raw_save():
 
 
 @pytest.mark.asyncio
+async def test_aioimaplib_literal_and_missing_payload_retry():
+    """Real aioimaplib FETCH literals are bytearrays; never skip their content."""
+    r, _ = registry()
+    account = SimpleNamespace(_folders=["INBOX"], _folder_uidvalidity={"INBOX": "7"})
+    cache = MagicMock()
+    cache.async_check_uidvalidity = AsyncMock()
+    cache.get_cached.return_value = None
+
+    async def offload(fn, *args):
+        return fn(*args)
+
+    cache.hass.async_add_executor_job = AsyncMock(side_effect=offload)
+    raw = message(
+        f"Your shipment is on the way {FEDEX}",
+        "Estimated delivery date Sat 1/02/2027",
+        sender="TrackingUpdates@fedex.com",
+        html="<a href='https://www.fedex.com/fedextrack/?trknbr=111111111111'>Other link</a> Estimated delivery date Sat 1/02/2027",
+    )
+    command = Command("FETCH", "A1")
+    command.begin_literal_data(len(raw), raw)
+    parts = command.response.lines
+    assert isinstance(parts[0], bytearray)
+    with (
+        patch(
+            "custom_components.mail_and_packages.package_registry.email_search",
+            return_value=("OK", [b"1"]),
+        ),
+        patch(
+            "custom_components.mail_and_packages.package_registry.selectfolder",
+            return_value=True,
+        ),
+        patch(
+            "custom_components.mail_and_packages.package_registry._execute_uid_fetch",
+            side_effect=[("OK", [b"1 FETCH (UID 1)"]), ("OK", parts)],
+        ) as fetch,
+    ):
+        assert not await r.async_scan(account, cache, TODAY)
+        assert not r.processed
+        assert await r.async_scan(account, cache, TODAY)
+        assert fetch.await_count == 2
+        assert len(r.packages) == 1
+        assert r.packages[0]["carrier"] == "fedex"
+        assert r.packages[0]["identifier"] == FEDEX
+        assert r.packages[0]["status"] == "in_transit"
+        assert r.packages[0]["eta"] == "2027-01-02"
+        assert len(r.processed) == 1
+
+
+@pytest.mark.asyncio
 async def test_scan_cap():
     """Scan cap."""
     r, _ = registry()
@@ -264,6 +314,7 @@ async def test_scan_cap():
     cache = MagicMock()
     cache.async_check_uidvalidity = AsyncMock()
     cache.get_cached.return_value = None
+    cache.hass.async_add_executor_job = AsyncMock(return_value=[])
     payload = b" ".join(str(i).encode() for i in range(1, MAX_MESSAGES + 3))
     with (
         patch(
@@ -276,7 +327,7 @@ async def test_scan_cap():
         ),
         patch(
             "custom_components.mail_and_packages.package_registry._execute_uid_fetch",
-            return_value=("OK", []),
+            return_value=("OK", [b"Subject: Example\r\n\r\nNo tracking"]),
         ) as fetch,
     ):
         assert not await r.async_scan(account, cache, TODAY)

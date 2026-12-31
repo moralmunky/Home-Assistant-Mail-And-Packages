@@ -34,7 +34,7 @@ REGISTRY_KEY = "package_registry"
 REGISTRY_UPDATED = "package_registry_updated"
 STORAGE_VERSION = 1
 # Re-evaluate the bounded lookback after improving the parser; retain records.
-PARSER_VERSION = 2
+PARSER_VERSION = 3
 STORAGE_KEY = f"{const.DOMAIN}.package_registry"
 MAX_RECORDS = 500
 MAX_MESSAGE_BYTES = 262144
@@ -353,7 +353,7 @@ def parse_shipment_message(raw: bytes, today: dt.date) -> list[dict[str, Any]]: 
             re.IGNORECASE,
         )
         if subject_id:
-            found.setdefault(subject_id.group(1), "fedex")
+            found = {subject_id.group(1): "fedex"}
     status, exception = _email_status(subject, bool(sender_carrier))
     if sender_carrier == "usps" and re.search(
         r"\bitem delivered\b", subject, re.IGNORECASE
@@ -732,16 +732,33 @@ class PackageRegistry:
                     if status != "OK" or not isinstance(parts, list):
                         complete = False
                         continue
+                    # aioimaplib delivers FETCH literals as bytearray, not bytes.
+                    # Cached responses can also contain (prefix, literal) tuples.
+                    # A successful FETCH without a MIME literal must be retried.
+                    literal_seen = False
                     for part in parts:
-                        if not isinstance(part, bytes) or b"\n" not in part:
-                            continue
-                        # Do parsing off the event loop; no raw bytes are saved.
-                        observations = await cache.hass.async_add_executor_job(
-                            parse_shipment_message, part, today
+                        candidates = (
+                            part if isinstance(part, (tuple, list)) else (part,)
                         )
-                        for observation in observations:
-                            self.observe(observation, today.isoformat())
-                    self.processed[fingerprint] = today.isoformat()
+                        for candidate in candidates:
+                            if (
+                                not isinstance(candidate, (bytes, bytearray))
+                                or b"\n" not in candidate
+                            ):
+                                continue
+                            literal_seen = True
+                            # Use the same bounded prefix for cached full messages
+                            # and new PEEK responses; never retain raw bytes here.
+                            raw = bytes(candidate[:MAX_MESSAGE_BYTES])
+                            observations = await cache.hass.async_add_executor_job(
+                                parse_shipment_message, raw, today
+                            )
+                            for observation in observations:
+                                self.observe(observation, today.isoformat())
+                    if literal_seen:
+                        self.processed[fingerprint] = today.isoformat()
+                    else:
+                        complete = False
                 return complete
         except (AioImapException, TimeoutError, OSError, ValueError):
             _LOGGER.debug("Package metadata scan incomplete; will resume later")
