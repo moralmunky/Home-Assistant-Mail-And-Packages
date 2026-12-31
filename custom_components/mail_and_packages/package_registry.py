@@ -33,6 +33,8 @@ _LOGGER = logging.getLogger(__name__)
 REGISTRY_KEY = "package_registry"
 REGISTRY_UPDATED = "package_registry_updated"
 STORAGE_VERSION = 1
+# Re-evaluate the bounded lookback after improving the parser; retain records.
+PARSER_VERSION = 2
 STORAGE_KEY = f"{const.DOMAIN}.package_registry"
 MAX_RECORDS = 500
 MAX_MESSAGE_BYTES = 262144
@@ -46,9 +48,12 @@ SHIPPING_SUBJECTS = [
     "shipment",
     "shipped",
     "on its way",
+    "on the way",
+    "expected delivery",
     "out for delivery",
     "has been delivered",
     "package was delivered",
+    "item delivered",
     "arriving today",
     "tracking number",
     "delivery exception",
@@ -64,6 +69,8 @@ SHIPMENT_SEARCH = [
     "shipment",
     "out for delivery",
     "on its way",
+    "on the way",
+    "expected delivery",
     "tracking number",
     "delivered",
 ]
@@ -167,7 +174,7 @@ def _iso_date(value: Any) -> str | None:
         return None
 
 
-def _expected_date(subject: str, body: str, sent: dt.date) -> str | None:
+def _expected_date(subject: str, body: str, sent: dt.date) -> str | None:  # noqa: C901 -- explicit supported estimate formats
     """Only return explicit delivery estimates, never dates from order numbers."""
     if re.search(
         r"\b(?:arriv(?:es|ing)|deliver(?:y|ed|ing))\s+today\b", subject, re.IGNORECASE
@@ -179,9 +186,24 @@ def _expected_date(subject: str, body: str, sent: dt.date) -> str | None:
         re.IGNORECASE,
     ):
         return (sent + dt.timedelta(days=1)).isoformat()
+    # FedEx Delivery Manager includes estimates such as "Sat 1/02/2027".
+    # Only parse a numeric date immediately following a delivery-estimate label.
+    text = f"{subject}\n{body}"
+    numeric = re.search(
+        r"\b(?:estimated|expected|scheduled)\s+delivery(?:\s+date)?\s*[:\-]?\s*(?:[A-Za-z]{3,9}\s+)?(\d{1,2}/\d{1,2}/\d{4})\b",
+        text,
+        re.IGNORECASE,
+    )
+    if numeric:
+        try:
+            parsed = dt.datetime.strptime(numeric.group(1), "%m/%d/%Y").date()
+            if sent - dt.timedelta(days=1) <= parsed <= sent + dt.timedelta(days=120):
+                return parsed.isoformat()
+        except ValueError:
+            pass
     match = re.search(
         r"\b(?:estimated|expected|scheduled)\s+delivery(?:\s+date)?\s*[:\-]?\s*(\d{4}-\d{2}-\d{2})\b",
-        body,
+        text,
         re.IGNORECASE,
     )
     if match and (value := _iso_date(match.group(1))):
@@ -189,9 +211,9 @@ def _expected_date(subject: str, body: str, sent: dt.date) -> str | None:
         if sent - dt.timedelta(days=1) <= parsed <= sent + dt.timedelta(days=120):
             return value
     month = re.search(
-        r"\b(?:estimated|expected|scheduled)\s+delivery(?:\s+date)?\s*[:\-]?\s*(?:[A-Za-z]+,?\s+)?"
+        r"\b(?:estimated|expected|scheduled)\s+delivery(?:\s+date)?\s*(?:by|on)?\s*[:\-]?\s*(?:[A-Za-z]+,?\s+)?"
         r"([A-Za-z]{3,9})\s+(\d{1,2})(?:,?\s+(\d{4}))?\b",
-        body,
+        text,
         re.IGNORECASE,
     )
     if month:
@@ -237,7 +259,9 @@ def _email_status(subject: str, carrier_sender: bool) -> tuple[str, bool]:
     # A merchant shipping confirmation denotes detection, not proof that the
     # courier has received the package.
     if carrier_sender and re.search(
-        r"\b(?:in transit|on its way|shipped)\b", subject, re.IGNORECASE
+        r"\b(?:in transit|on (?:its|the) way|shipped|expected delivery|scheduled for delivery)\b",
+        subject,
+        re.IGNORECASE,
     ):
         return "in_transit", False
     return "detected", False
@@ -319,7 +343,22 @@ def parse_shipment_message(raw: bytes, today: dt.date) -> list[dict[str, Any]]: 
     if sender_carrier in DISTINCT_IDS:
         for match in DISTINCT_IDS[sender_carrier].finditer(subject.upper()):
             found.setdefault(match.group(0), sender_carrier)
+    # Numeric FedEx identifiers are not distinctive in arbitrary text. A
+    # first-party shipment subject ending in an explicit 12-digit ID is
+    # specific enough, including Delivery Manager "on the way" notices.
+    if sender_carrier == "fedex":
+        subject_id = re.fullmatch(
+            r"Your shipment (?:is on the way|was delivered|is out for delivery today|is scheduled for delivery tomorrow) (\d{12})",
+            subject,
+            re.IGNORECASE,
+        )
+        if subject_id:
+            found.setdefault(subject_id.group(1), "fedex")
     status, exception = _email_status(subject, bool(sender_carrier))
+    if sender_carrier == "usps" and re.search(
+        r"\bitem delivered\b", subject, re.IGNORECASE
+    ):
+        status, exception = "delivered", False
     # An email mentioning several identifiers is not proof that every parcel
     # was delivered/out for delivery; only add the IDs in this situation.
     if len(found) != 1:
@@ -675,7 +714,7 @@ class PackageRegistry:
                         continue
                     await cache.async_check_uidvalidity(folder, uidvalidity)
                     fingerprint = hashlib.sha256(
-                        f"{folder}|{uidvalidity}|{uid}".encode()
+                        f"{PARSER_VERSION}|{folder}|{uidvalidity}|{uid}".encode()
                     ).hexdigest()
                     if fingerprint in self.processed:
                         continue

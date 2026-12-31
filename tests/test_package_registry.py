@@ -369,3 +369,56 @@ async def test_registry_diagnostics_omits_private_parcels(hass):
     assert UPS not in repr(result)
     assert "private.example" not in repr(result)
     assert result["mail_updated"] == DAY
+
+
+def test_fedex_delivery_manager_on_the_way_numeric_eta():
+    """FedEx's genuine numeric subject ID is an in-transit parcel before delivery day."""
+    raw = message(
+        f"Your shipment is on the way {FEDEX}",
+        "Estimated delivery date Sat 1/02/2027",
+        sender="TrackingUpdates@fedex.com",
+    )
+    records = parse_shipment_message(raw, TODAY)
+    assert len(records) == 1
+    assert records[0]["carrier"] == "fedex"
+    assert records[0]["identifier"] == FEDEX
+    assert records[0]["status"] == "in_transit"
+    assert records[0]["eta"] == "2027-01-02"
+    # Bare numbers in merchant subjects must not become a FedEx shipment.
+    assert (
+        parse_shipment_message(
+            message(
+                f"Your shipment is on the way {FEDEX}",
+                "Estimated delivery date Sat 1/02/2027",
+            ),
+            TODAY,
+        )
+        == []
+    )
+
+
+def test_usps_expected_delivery_subject():
+    """Expected-delivery notice counts as inbound, not delivered or out for delivery."""
+    raw = message(
+        f"USPS® Expected Delivery by Saturday, January 2, 2027 arriving by 9:00pm {USPS}",
+        "See tracking",
+        sender="auto-reply@tracking.usps.com",
+    )
+    result = parse_shipment_message(raw, TODAY)
+    assert len(result) == 1
+    assert result[0]["identifier"] == USPS
+    assert result[0]["status"] == "in_transit"
+    assert result[0]["eta"] == "2027-01-02"
+
+
+def test_usps_item_delivered_subject():
+    """First-party USPS delivery notice clears an inbound tracking record."""
+    raw = message(
+        f"USPS® Item Delivered, In/At Mailbox {USPS}",
+        "See tracking",
+        sender="auto-reply@tracking.usps.com",
+    )
+    records = parse_shipment_message(raw, TODAY)
+    assert len(records) == 1
+    assert records[0]["identifier"] == USPS
+    assert records[0]["status"] == "delivered"

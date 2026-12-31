@@ -62,6 +62,7 @@ class EmailCache:
         self._persistent_store: dict[str, dict[str, Any]] = {}
         self._uidvalidity: dict[str, str] = {}
         self._uidnext: dict[str, str] = {}
+        self.forwarded_origin_cache: dict[bytes, tuple[str, tuple[str, ...]]] = {}
 
     def set_account(self, account: IMAP4_SSL) -> None:
         """Set active IMAP account for the current scan cycle."""
@@ -70,6 +71,7 @@ class EmailCache:
         self._cache_rfc822.clear()
         self._cache_text.clear()
         self._cache_headers.clear()
+        self.forwarded_origin_cache.clear()
 
     async def async_load(self) -> None:
         """Load persistent cache from storage."""
@@ -374,6 +376,7 @@ class EmailCache:
         self._cache_rfc822.clear()
         self._cache_text.clear()
         self._cache_headers.clear()
+        self.forwarded_origin_cache.clear()
 
     def clear_all(self) -> None:
         """Clear all cached emails from both transient and persistent tiers."""

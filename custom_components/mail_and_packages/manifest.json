@@ -20,5 +20,5 @@
     "dateparser",
     "aioimaplib"
   ],
-  "version": "0.6.14-beta.1"
+  "version": "0.6.14-beta.2"
 }

@@ -61,6 +61,23 @@ within the existing timeout, and uses IMAP PEEK for additional downloads.
 Processed IDs are scoped by mailbox folder and UIDVALIDITY. It can take multiple
 polls to catch up on the lookback. Mail HACS credential scopes are unchanged.
 
+## Forwarded messages and inbound carrier notices
+
+Address-list forwarding now requires evidence of the original service sender
+from an attached original message or a forwarded sender header. The shared
+forwarder and a generic subject such as “delivered” are not enough to attribute
+an email to Home Depot, Walmart, UPS, FedEx or other generic shipper rules.
+Direct messages and original-sender-header forwarding retain their respective
+matching paths. If a forwarding service strips original sender information,
+configure its original-sender header rather than guessing the retailer.
+
+The registry recognizes first-party FedEx Delivery Manager shipment subjects
+with a trailing 12-digit tracking ID and explicit numeric delivery estimates.
+USPS expected-delivery notices also produce inbound records rather than waiting
+for out-for-delivery mail. The bounded lookback is reevaluated after parser
+improvements; existing records are retained. Parcel and Amazon order-level
+counts remain separate; one order can have multiple shipments.
+
 ## Data and security
 
 The registry uses a private, entry-scoped HA Store, holding only package metadata
