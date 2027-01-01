@@ -104,6 +104,16 @@ def test_html_and_plain_forwarding_and_exact_domain():
     ) == (FWD, ())
 
 
+def test_french_forwarded_subject_label():
+    """Recognize the French forwarded subject label."""
+    raw = msg(
+        FWD,
+        "Delivered",
+        "De: Service <help@walmart.com>\nObjet: Livraison",  # codespell:ignore objet
+    )
+    assert original_senders(raw) == (FWD, ("help@walmart.com",))
+
+
 @pytest.mark.asyncio
 async def test_search_filters_before_counting(hass):
     """Exercise the actual GenericShipper search path before legacy counts/images."""

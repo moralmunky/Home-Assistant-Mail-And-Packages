@@ -24,7 +24,7 @@ EMAIL_ADDRESS = re.compile(
 )
 FORWARDED_FROM = re.compile(
     r"(?:^|\s)(?:from|von|de|fra):\s*(.{1,500}?)"
-    r"(?=\s+(?:sent|date|to|subject|gesendet|datum|an|betreff|envoyé|objet):)",
+    r"(?=\s+(?:sent|date|to|subject|gesendet|datum|an|betreff|envoyé|objet):)",  # codespell:ignore objet
     re.IGNORECASE | re.DOTALL,
 )
 
