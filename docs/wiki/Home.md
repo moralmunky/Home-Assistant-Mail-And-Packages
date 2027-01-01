@@ -7,6 +7,7 @@ The [Mail and Packages integration](https://github.com/moralmunky/Home-Assistant
 ## Features
 
 - **Package Tracking**: Per-shipper sensors for packages in transit, delivered, and exceptions.
+- **Optional detailed package tracking**: Local shipment records and tracking links in the Tracked packages sensor; see the [setup guide](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/blob/dev/docs/package-registry.md).
 - **Delivery Confirmations**: Amazon one-time-password delivery codes, attempted (missed) delivery detection, and exception tracking numbers you can match to a later delivery — see [Amazon Delivery Confirmations](Amazon-Delivery-Confirmations).
 - **USPS Informed Delivery**: Mail piece counts, rotating GIF, and grid images of today's mail scans.
 - **Dedicated Camera Entities**: Built-in camera entities for USPS and carrier delivery images.
@@ -64,6 +65,7 @@ available within the configured search period.
 | Guide | Description |
 | --- | --- |
 | [**Configuration & Email Settings**](Configuration-and-Email-Settings) | Complete setup guide for IMAP, OAuth2, folders, and scan options. |
+| [**Detailed Package Tracking**](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/blob/dev/docs/package-registry.md) | Enable the optional registry, use the Tracked packages sensor, and understand daily versus earlier-shipment scope. |
 | [**Supported Shipper Requirements**](Supported-Shipper-Requirements) | Setup steps and notification requirements for all supported carriers. |
 | [**Mail Summary Message**](Mail-Summary-Message) | Jinja2 summary templates for Voice/TTS, sensors, and Lovelace cards. |
 | [**Notification Examples**](Notifications) | Automation examples for iOS, Android, TTS, and Home Assistant notifications. |

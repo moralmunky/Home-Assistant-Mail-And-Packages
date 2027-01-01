@@ -1,4 +1,4 @@
-# Local package registry (experimental)
+# Local package registry
 
 This opt-in extension consumes the existing Mail and Packages coordinator's
 exact carrier identifiers and Amazon order details. It does not replace the
@@ -8,11 +8,12 @@ use cloud AI, or require extra credentials. The design draws inspiration from
 Brandon Claps' original package registry proposal
 [#1192](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/pull/1192).
 
-## Configuration and architecture boundary
+## Enable detailed package tracking
 
 In **Settings → Devices & Services → Mail and Packages → Configure →
-General settings**, enable **Detailed package tracking (local)** for the
-desired mailbox. Disabled by default. The existing config entry is kept.
+General settings**, enable **Enable detailed package tracking (local)** for
+the desired mailbox and save. This option is off by default and requires
+0.6.13-b5 or newer. The existing config entry is kept.
 
 The new `Tracked packages` sensor counts active, exact tracking identities
 already found by the normal scan. `packages` contains local records, with
@@ -36,8 +37,31 @@ No new shipper search rules are installed.
   opt-in registry can expose `detected`, `in_transit` or explicit
   `out_for_delivery` evidence from those messages. Initial shipping notices
   are not guaranteed to be fetched by the normal pipeline, so coverage is
-  incomplete and varies by carrier. We propose this isolated boundary for
-  maintainer review; it never expands the core scan or changes legacy counts.
+  incomplete and varies by carrier. It never expands the core scan or changes
+  legacy counts.
+
+## Use the sensor in a dashboard or automation
+
+After saving the option, wait for a successful mailbox scan. Open the mailbox
+device under **Settings → Devices & services → Mail and Packages** and find
+**Tracked packages**. Its entity ID depends on your mailbox and can be copied
+from the entity settings. The state counts active tracking identifiers; it
+does not count Amazon order-only records as individual parcels. To inspect or
+use the parcel details, read its `packages` attribute in **Developer tools →
+States**. A dashboard card or template can consume that attribute; a basic
+entity card can display the active count. For example, replace
+`sensor.your_mailbox_tracked_packages` with the entity ID in your installation:
+
+```jinja
+{{ state_attr('sensor.your_mailbox_tracked_packages', 'packages') or [] }}
+```
+
+Existing summary sensors remain the source for today's aggregate delivery
+counts. Do not sum the detailed records into those counts because not every
+email contains an exact tracking identity. Keep tracking identifiers on
+authenticated dashboards only.
+
+## Architecture boundary
 
 No general shipment or intermediate transit email searches are added.
 In particular, the existing architecture's same-day automation objective in
