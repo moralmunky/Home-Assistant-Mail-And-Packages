@@ -10,12 +10,14 @@ from aioimaplib import IMAP4_SSL
 from custom_components.mail_and_packages.const import (
     AMAZON_DELIVERED,
     ATTR_BODY,
+    ATTR_EMAIL,
     ATTR_TRACKING,
     CONF_FORWARDING_HEADER,
 )
 from custom_components.mail_and_packages.utils.imap import email_search
 
 from .helpers import SearchContext, _filter_emails_by_date
+from .provenance import addresses, filter_forwarded_candidates
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -163,6 +165,18 @@ class GenericSearchMixin:
             verified_ids = await self._verify_matched_subjects(
                 account, raw_ids, ctx.sensor_type, subjects, ctx.cache
             )
+            # Address-list forwarding cannot identify a retailer by the common
+            # forwarding address and a generic subject alone. Header mode
+            # already matches the original sender.
+            forwarders = addresses(self.config.get("forwarded_emails"))
+            if forwarders and not ctx.forwarding_header:
+                verified_ids = await filter_forwarded_candidates(
+                    account,
+                    verified_ids,
+                    addresses(ctx.config.get(ATTR_EMAIL)),
+                    forwarders,
+                    ctx.cache,
+                )
             filtered_new_ids = self._filter_unique_ids(verified_ids, unique_email_ids)
 
             if filtered_new_ids:
