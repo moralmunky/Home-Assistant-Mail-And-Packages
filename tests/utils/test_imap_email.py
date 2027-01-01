@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from aioimaplib import AUTH, NONAUTH, AioImapException
+from aioimaplib.aioimaplib import Command
 
 from custom_components.mail_and_packages.utils.email import (
     find_text,
@@ -41,7 +42,10 @@ from custom_components.mail_and_packages.utils.imap import (
     quote_folder,
     selectfolder,
 )
-from custom_components.mail_and_packages.utils.imap_fetch import parse_uidnext
+from custom_components.mail_and_packages.utils.imap_fetch import (
+    parse_batch_fetch_lines,
+    parse_uidnext,
+)
 from custom_components.mail_and_packages.utils.imap_search import (
     _execute_gmail_raw_search,
     _get_imap_attr,
@@ -2776,3 +2780,23 @@ def test_build_sender_only_queries_and_classify_headers():
         "fedex_delivered": [b"2"],
         "ups_delivered": [],
     }
+
+
+@pytest.mark.asyncio
+async def test_batch_fetch_real_literal_is_not_uid_metadata():
+    """A literal containing UID text belongs to the original FETCH response."""
+    payload = b"Subject: UID 999\r\n\r\nSynthetic message"
+    command = Command("FETCH", "A1")
+    command.begin_literal_data(len(payload), payload)
+    literal = command.response.lines[0]
+    assert isinstance(literal, bytearray)
+    prefix = f"1 FETCH (UID 101 RFC822 {{{len(payload)}}}".encode()
+    missing = b"2 FETCH (UID 102 RFC822 {20}"
+    third = b"3 FETCH (UID 103 RFC822 {30}"
+    other = b"Subject: UID 888\r\n\r\nOther"
+    parsed = parse_batch_fetch_lines(
+        [prefix, literal, b")", missing, b")", (third, other), b"FETCH completed"]
+    )
+    assert set(parsed) == {"101", "103"}
+    assert literal in parsed["101"]
+    assert other in parsed["103"]

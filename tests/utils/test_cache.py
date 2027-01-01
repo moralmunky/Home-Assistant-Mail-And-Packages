@@ -4,6 +4,7 @@ import datetime as dt
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from aioimaplib.aioimaplib import Command, Response
 
 from custom_components.mail_and_packages.utils.cache import (
     STORAGE_KEY,
@@ -118,8 +119,7 @@ async def test_email_cache_fetch_variations(hass):
     assert res_rfc822[1][1] == b"plain_str"
     assert res_rfc822[1][2] == 123
 
-    res_header_cached = await cache.fetch("2", "HEADER")
-    assert res_header_cached == ("OK", "non_list_response")
+    assert cache.get_cached("2", "HEADER") is None
 
     # 2. Test transient cache hits (RFC822, HEADER, TEXT)
     cache._cache_rfc822["3"] = ("OK", [b"rfc822 cached"])
@@ -154,7 +154,7 @@ async def test_email_cache_fetch_variations(hass):
 
         res_h_fetch = await cache.fetch("7", "HEADER")
         assert res_h_fetch[0] == "OK"
-        assert "7:HEADER" in cache._persistent_store
+        assert "7:HEADER" not in cache._persistent_store
 
         res_t_fetch = await cache.fetch("8", "TEXT")
         assert res_t_fetch[0] == "OK"
@@ -466,3 +466,90 @@ async def test_cache_uidnext_tracking_and_invalidation(hass):
     await cache.async_check_uidvalidity("INBOX", "200")
     assert cache.is_folder_unchanged("INBOX", "200", "10") is False
     assert "INBOX" not in cache._uidnext
+
+
+@pytest.mark.asyncio
+async def test_fetch_literal_retry_and_cache():
+    """Retry a successful FETCH missing the literal, then reuse its real payload."""
+    account = AsyncMock()
+    account.host = "example.invalid"
+    cache = EmailCache(account)
+    raw = b"Subject: Test UID 25\r\n\r\nSynthetic message."
+    prefix = f"1 FETCH (UID 5 RFC822 {{{len(raw)}}}".encode()
+    command = Command("FETCH", "A1")
+    command.begin_literal_data(len(raw), raw)
+    literal = command.response.lines[0]
+    assert isinstance(literal, bytearray)
+    empty = [prefix, b")", b"FETCH completed"]
+    complete = [prefix, literal, b")", b"FETCH completed"]
+    account.uid.side_effect = [Response("OK", empty), Response("OK", complete)]
+
+    # A previous incomplete response must not poison the persistent cache.
+    cache._persistent_store["5:(RFC822)"] = {
+        "data": ["OK", [part.decode() for part in empty]]
+    }
+    assert cache.get_cached("5", "(RFC822)") is None
+
+    assert await cache.fetch("5") == ("OK", complete)
+    assert account.uid.await_count == 2
+    cache.clear()
+    assert raw in (await cache.fetch("5"))[1]
+    assert account.uid.await_count == 2
+
+
+@pytest.mark.asyncio
+async def test_missing_fetch_is_not_cached_and_retry_is_bounded():
+    """An absent literal stays retryable without repeated requests in one fetch."""
+    account = AsyncMock()
+    account.host = "example.invalid"
+    account.uid.return_value = Response("OK", [b"FETCH completed"])
+    cache = EmailCache(account)
+
+    assert (await cache.fetch("5"))[0] == "OK"
+    assert account.uid.await_count == 2
+    assert cache.get_cached("5", "(RFC822)") is None
+    cache.store("5", "(RFC822)", ("OK", [b"FETCH completed"]))
+    assert cache.get_cached("5", "(RFC822)") is None
+    account.uid.return_value = Response("OK", [bytearray(b"Subject: Test\r\n")])
+    assert (await cache.fetch("5"))[0] == "OK"
+    assert account.uid.await_count == 3
+
+
+@pytest.mark.asyncio
+async def test_fetch_retry_propagates_timeout():
+    """Never swallow the coordinator's scan deadline during a retry."""
+    account = AsyncMock()
+    account.host = "example.invalid"
+    account.uid.side_effect = [Response("OK", []), TimeoutError()]
+    cache = EmailCache(account)
+    with pytest.raises(TimeoutError):
+        await cache.fetch("5")
+    assert cache.get_cached("5", "(RFC822)") is None
+
+
+@pytest.mark.asyncio
+async def test_batch_missing_literal_is_not_cached():
+    """Retain successful batch payloads, fetching only missing IDs next time."""
+    account = AsyncMock()
+    account.host = "example.invalid"
+    cache = EmailCache(account)
+    complete = [b"1 FETCH (UID 1 RFC822 {20}", bytearray(b"Subject: One\r\n"), b")"]
+    missing = [b"2 FETCH (UID 2 RFC822 {20}", b")", b"FETCH completed"]
+    recovered = [
+        b"2 FETCH (UID 2 RFC822 {20}",
+        bytearray(b"Subject: Two\r\n"),
+        b")",
+    ]
+    account.uid.side_effect = [
+        Response("OK", complete + missing),
+        Response("OK", recovered),
+    ]
+    await cache.fetch_batch(["1", "2"])
+    assert cache.get_cached("1", "(RFC822)") is not None
+    assert cache.get_cached("2", "(RFC822)") is None
+    status, lines = await cache.fetch_batch(["1", "2"])
+    assert status == "OK"
+    assert b"Subject: One\r\n" in lines
+    assert b"Subject: Two\r\n" in lines
+    assert account.uid.await_count == 2
+    account.uid.assert_awaited_with("FETCH", "2", "(RFC822)")
