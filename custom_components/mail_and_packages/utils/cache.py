@@ -16,6 +16,7 @@ from .imap import (
     parse_batch_fetch_lines,
 )
 from .imap_fetch import has_fetch_payload
+from .imap_utf7 import decode_folder_ref
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -63,6 +64,7 @@ class EmailCache:
         self._persistent_store: dict[str, dict[str, Any]] = {}
         self._uidvalidity: dict[str, str] = {}
         self._uidnext: dict[str, str] = {}
+        self._full_message_observer = None
 
     def set_account(self, account: IMAP4_SSL) -> None:
         """Set active IMAP account for the current scan cycle."""
@@ -71,6 +73,7 @@ class EmailCache:
         self._cache_rfc822.clear()
         self._cache_text.clear()
         self._cache_headers.clear()
+        self._full_message_observer = None
 
     async def async_load(self) -> None:
         """Load persistent cache from storage."""
@@ -207,6 +210,39 @@ class EmailCache:
             return await email_fetch_text(self.account, eid_str, parts)
         return await email_fetch(self.account, eid_str, parts)
 
+    def set_full_message_observer(self, observer) -> None:
+        """Observe full messages already requested by the normal scan, until set_account."""
+        self._full_message_observer = observer
+
+    def _observe_full_message(self, eid: str, parts: str, result: tuple | None) -> None:
+        """Notify an optional local consumer; this never reads the mailbox itself."""
+        if (
+            self._full_message_observer is None
+            or parts not in ("(RFC822)", "BODY[]")
+            or not result
+            or result[0] != "OK"
+        ):
+            return
+        try:
+            if "/" in eid:
+                folder_ref, uid = eid.rsplit("/", 1)
+                folder = decode_folder_ref(folder_ref)
+            else:
+                uid = eid
+                folders = getattr(self.account, "_folders", [])
+                folder = (
+                    folders[0]
+                    if isinstance(folders, list) and len(folders) == 1
+                    else None
+                )
+            epoch = self._uidvalidity.get(folder) if folder else None
+            scope = f"{folder}|{epoch}|{uid}" if epoch and uid.isdigit() else None
+            self._full_message_observer(scope, result)
+        except (TypeError, KeyError, AttributeError, ValueError) as err:
+            _LOGGER.debug(
+                "Optional full-message observer skipped: %s", type(err).__name__
+            )
+
     def _get_memory_cache(self, eid_str: str, parts: str) -> tuple | None:
         """Check in-memory tier caches."""
         if parts in ("(RFC822)", "BODY[]"):
@@ -256,9 +292,12 @@ class EmailCache:
         cache_key = f"{eid_str}:{parts}"
         persistent = self._get_persistent_cache(cache_key)
         if persistent is not None and has_fetch_payload(persistent[1]):
+            self._observe_full_message(eid_str, parts, persistent)
             return persistent
         memory = self._get_memory_cache(eid_str, parts)
-        return memory if memory is not None and has_fetch_payload(memory[1]) else None
+        result = memory if memory is not None and has_fetch_payload(memory[1]) else None
+        self._observe_full_message(eid_str, parts, result)
+        return result
 
     def store(
         self,
@@ -274,6 +313,7 @@ class EmailCache:
         cache_key = f"{eid_str}:{parts}"
         self._store_memory_cache(eid_str, parts, data)
         self._store_persistent(cache_key, data, shipper)
+        self._observe_full_message(eid_str, parts, data)
 
     def _store_persistent(self, eid_str: str, data: tuple, shipper: str) -> None:
         """Store fetched email data in persistent structure."""
