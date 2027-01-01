@@ -2,6 +2,7 @@
 
 import datetime as dt
 import errno
+import threading
 import time
 from pathlib import Path
 from unittest import mock
@@ -98,6 +99,22 @@ def mock_report_usage():
     """Automatically mock homeassistant.helpers.frame.report_usage across all tests."""
     with patch("homeassistant.helpers.frame.report_usage"):
         yield
+
+
+@pytest.fixture(autouse=True)
+def wait_for_stopping_anyio_workers(verify_cleanup):
+    """Wait for the thread exit after AnyIO has requested task-bound shutdown.
+
+    AnyIO <=4.16 signals task-bound workers to stop without joining them.
+    Allow the OS thread to finish before HA's leak check inspects it; active
+    workers are not touched and a stopped worker that hangs still fails the
+    normal leak check.
+    """
+    existing = set(threading.enumerate())
+    yield
+    for thread in set(threading.enumerate()) - existing:
+        if thread.name == "AnyIO worker thread" and getattr(thread, "stopping", False):
+            thread.join(timeout=1)
 
 
 @pytest.fixture
