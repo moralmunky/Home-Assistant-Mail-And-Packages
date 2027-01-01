@@ -1,13 +1,15 @@
-![GitHub License](https://img.shields.io/github/license/moralmunky/Home-Assistant-Mail-And-Packages)
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
-![GitHub release (latest by date)](https://img.shields.io/github/v/release/moralmunky/Home-Assistant-Mail-And-Packages)
-![CI](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/workflows/CI/badge.svg?branch=dev)
-![CodeQL](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/workflows/CodeQL/badge.svg?branch=dev)
-![Codecov branch](https://img.shields.io/codecov/c/github/moralmunky/Home-Assistant-Mail-And-Packages/dev)
+[![License](https://img.shields.io/github/license/moralmunky/Home-Assistant-Mail-And-Packages)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/blob/dev/LICENSE)
+[![Latest stable release](https://img.shields.io/github/v/release/moralmunky/Home-Assistant-Mail-And-Packages?label=stable%20release)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/releases/latest)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
+[![CI (dev)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/actions/workflows/ci.yml?query=branch%3Adev)
+[![Validation (dev)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/actions/workflows/validation.yml/badge.svg?branch=dev)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/actions/workflows/validation.yml?query=branch%3Adev)
+[![Pre-commit (dev)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/actions/workflows/pre-commit.yml/badge.svg?branch=dev)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/actions/workflows/pre-commit.yml?query=branch%3Adev)
+[![CodeQL (master)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/actions/workflows/codeql-analysis.yml/badge.svg?branch=master)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/actions/workflows/codeql-analysis.yml?query=branch%3Amaster)
+[![Coverage (dev)](https://img.shields.io/codecov/c/github/moralmunky/Home-Assistant-Mail-And-Packages/dev)](https://app.codecov.io/gh/moralmunky/Home-Assistant-Mail-And-Packages/branch/dev)
 
-![GitHub contributors](https://img.shields.io/github/contributors/moralmunky/Home-Assistant-Mail-And-Packages)
-![GitHub commit activity](https://img.shields.io/github/commit-activity/y/moralmunky/Home-Assistant-Mail-And-Packages)
-![GitHub last commit](https://img.shields.io/github/last-commit/moralmunky/Home-Assistant-Mail-And-Packages/dev)
+[![GitHub contributors](https://img.shields.io/github/contributors/moralmunky/Home-Assistant-Mail-And-Packages)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/graphs/contributors)
+[![Commit activity (dev)](https://img.shields.io/github/commit-activity/y/moralmunky/Home-Assistant-Mail-And-Packages/dev?label=dev%20commit%20activity)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/commits/dev)
+[![Last commit (dev)](https://img.shields.io/github/last-commit/moralmunky/Home-Assistant-Mail-And-Packages/dev?label=dev%20last%20commit)](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/commits/dev)
 
 ## About Mail and Packages
 
