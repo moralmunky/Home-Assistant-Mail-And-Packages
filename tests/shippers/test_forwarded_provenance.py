@@ -1,5 +1,7 @@
 """Regression tests for shared-forwarder retailer misattribution."""
 
+from email import message_from_bytes, policy
+from email.contentmanager import ContentManager, raw_data_manager
 from email.message import EmailMessage
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -407,3 +409,28 @@ async def test_unparseable_message_is_retryable():
             account, [b"5"], ["help@walmart.com"], [FWD]
         ) == [b"5"]
         assert peek.await_count == 2
+
+
+def test_forwarded_sender_survives_non_string_text_alternative():
+    """A content manager returning bytes must not override decodable sender evidence."""
+    raw = msg(
+        FWD,
+        "Delivered",
+        "From: Unrelated <ship-confirm@amazon.com>\nSent: Thursday",
+        html="<div>From: Service &lt;help@walmart.com&gt;<br>Sent: Thursday</div>",
+    )
+    manager = ContentManager()
+    manager.add_get_handler("text/plain", lambda part: part.get_payload(decode=True))
+    manager.add_get_handler("text/html", raw_data_manager.get_content)
+    parsed = message_from_bytes(
+        raw, policy=policy.default.clone(content_manager=manager)
+    )
+    parts = list(parsed.iter_parts())
+    assert isinstance(parts[0].get_content(), bytes)
+    assert isinstance(parts[1].get_content(), str)
+
+    with patch(
+        "custom_components.mail_and_packages.shippers.generic.provenance.email.message_from_bytes",
+        return_value=parsed,
+    ):
+        assert original_senders(raw) == (FWD, ("help@walmart.com",))
