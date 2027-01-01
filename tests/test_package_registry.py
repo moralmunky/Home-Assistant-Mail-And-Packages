@@ -2,7 +2,8 @@
 
 import datetime as dt
 from datetime import date
-from email import message_from_bytes
+from email import message_from_bytes, policy
+from email.contentmanager import ContentManager, raw_data_manager
 from email.message import EmailMessage
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -741,3 +742,55 @@ async def test_registry_sensor_enrollment_and_pending_first_scan(hass):
     assert not any(
         isinstance(s, PackageRegistrySensor) for s in add_entities.call_args.args[0]
     )
+
+
+@pytest.mark.parametrize("bad_charset", [True, False])
+def test_shipment_parser_skips_invalid_text_alternative(bad_charset):
+    """A bad plain-text alternative cannot override valid HTML tracking evidence."""
+    raw = message(
+        "Your order has shipped",
+        f"UPS tracking number: {UPS2}",
+        html=f'<a href="https://www.ups.com/track?tracknum={UPS}">Track</a>',
+    )
+    if bad_charset:
+        parsed = message_from_bytes(raw, policy=policy.default)
+        list(parsed.iter_parts())[0].set_param("charset", "unknown-synthetic-charset")
+        parcels = parse_shipment_message(parsed.as_bytes(), TODAY)
+    else:
+        manager = ContentManager()
+        manager.add_get_handler(
+            "text/plain", lambda part: part.get_payload(decode=True)
+        )
+        manager.add_get_handler("text/html", raw_data_manager.get_content)
+        parsed = message_from_bytes(
+            raw, policy=policy.default.clone(content_manager=manager)
+        )
+        with patch(
+            "custom_components.mail_and_packages.package_registry.email.message_from_bytes",
+            return_value=parsed,
+        ):
+            parcels = parse_shipment_message(raw, TODAY)
+    assert [parcel["identifier"] for parcel in parcels] == [UPS]
+
+
+@pytest.mark.asyncio
+async def test_registry_observer_receives_only_complete_fetches():
+    """The merged bounded retry must not feed protocol-only literals to the registry."""
+    cache = EmailCache(SimpleNamespace(_folders=["INBOX"]))
+    cache._uidvalidity["INBOX"] = "7"
+    observer = MagicMock()
+    cache.set_full_message_observer(observer)
+    empty = ("OK", [b"FETCH completed"])
+    raw = message("Your order has shipped", f"Tracking number: {UPS}")
+    complete = ("OK", [raw])
+    with patch.object(
+        cache, "_fetch_from_imap", side_effect=[empty, empty, empty, complete]
+    ) as fetch:
+        assert await cache.fetch("1") == empty
+        observer.assert_not_called()
+        assert await cache.fetch("1") == complete
+        observer.assert_called_once_with("INBOX|7|1", complete)
+        assert fetch.await_count == 4
+        assert await cache.fetch("1") == complete
+        assert observer.call_count == 2
+        assert fetch.await_count == 4

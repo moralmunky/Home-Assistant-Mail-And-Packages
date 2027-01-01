@@ -15,6 +15,7 @@ from .imap import (
     email_fetch_text,
     parse_batch_fetch_lines,
 )
+from .imap_fetch import has_fetch_payload
 from .imap_utf7 import decode_folder_ref
 
 _LOGGER = logging.getLogger(__name__)
@@ -269,26 +270,20 @@ class EmailCache:
     ) -> tuple:
         """Fetch email content or return from cache."""
         eid_str = email_id.decode() if isinstance(email_id, bytes) else str(email_id)
-        cache_key = f"{eid_str}:{parts}"
-
-        persistent = self._get_persistent_cache(cache_key)
-        if persistent is not None:
-            self._observe_full_message(eid_str, parts, persistent)
-            return persistent
-
-        mem_hit = self._get_memory_cache(eid_str, parts)
-        if mem_hit is not None:
-            self._observe_full_message(eid_str, parts, mem_hit)
-            return mem_hit
+        cached = self.get_cached(eid_str, parts)
+        if cached is not None:
+            return cached
 
         if self.account is None:
             return ("NO", ["No active IMAP connection"])
 
         res = await self._fetch_from_imap(eid_str, parts)
-        if res[0] == "OK":
-            self._store_memory_cache(eid_str, parts, res)
-            self._store_persistent(cache_key, res, shipper)
-            self._observe_full_message(eid_str, parts, res)
+        if res[0] == "OK" and not has_fetch_payload(res[1]):
+            # Retry once within the coordinator's existing scan deadline. Do
+            # not cache a server's successful status without the message.
+            res = await self._fetch_from_imap(eid_str, parts)
+        if res[0] == "OK" and has_fetch_payload(res[1]):
+            self.store(eid_str, parts, res, shipper=shipper)
         return res
 
     def get_cached(self, email_id: str | bytes, parts: str) -> tuple | None:
@@ -296,11 +291,11 @@ class EmailCache:
         eid_str = email_id.decode() if isinstance(email_id, bytes) else str(email_id)
         cache_key = f"{eid_str}:{parts}"
         persistent = self._get_persistent_cache(cache_key)
-        result = (
-            persistent
-            if persistent is not None
-            else self._get_memory_cache(eid_str, parts)
-        )
+        if persistent is not None and has_fetch_payload(persistent[1]):
+            self._observe_full_message(eid_str, parts, persistent)
+            return persistent
+        memory = self._get_memory_cache(eid_str, parts)
+        result = memory if memory is not None and has_fetch_payload(memory[1]) else None
         self._observe_full_message(eid_str, parts, result)
         return result
 
@@ -312,6 +307,8 @@ class EmailCache:
         shipper: str = "generic",
     ) -> None:
         """Store email data into memory and persistent cache."""
+        if data[0] != "OK" or not has_fetch_payload(data[1]):
+            return
         eid_str = email_id.decode() if isinstance(email_id, bytes) else str(email_id)
         cache_key = f"{eid_str}:{parts}"
         self._store_memory_cache(eid_str, parts, data)
