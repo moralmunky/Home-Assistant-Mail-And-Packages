@@ -287,3 +287,123 @@ def test_attached_original_and_conflicting_alternatives():
         FWD,
         ("help@walmart.com", "ship-confirm@amazon.com"),
     )
+
+
+def test_legacy_forwarder_config_rejects_malformed_addresses():
+    """Legacy comma-separated forwarders must not match invalid envelopes."""
+    assert addresses(f" {FWD.upper()}, (none), , billing@example.test ") == [
+        FWD,
+        "billing@example.test",
+    ]
+    assert addresses(None) == []
+    assert not sender_matches("walmart.com", ["walmart.com"])
+    assert not sender_matches("", [FWD])
+
+
+def test_forwarded_sender_survives_undecodable_alternative():
+    """An unrelated broken MIME alternative cannot hide a valid original sender."""
+    raw = (
+        f"From: {FWD}\r\n".encode() + b"MIME-Version: 1.0\r\n"
+        b"Content-Type: multipart/alternative; boundary=forwarded\r\n\r\n"
+        b"--forwarded\r\n"
+        b"Content-Type: text/plain; charset=x-unknown\r\n\r\n"
+        b"From: Unrelated <ship-confirm@amazon.com>\r\nSent: Thursday\r\n"
+        b"--forwarded\r\n"
+        b"Content-Type: text/html; charset=utf-8\r\n\r\n"
+        b"<div>From: Service &lt;help@walmart.com&gt;<br>Sent: Thursday</div>\r\n"
+        b"--forwarded--\r\n"
+    )
+    assert original_senders(raw) == (FWD, ("help@walmart.com",))
+
+
+def test_hidden_html_is_not_sender_evidence():
+    """Script, style and noscript data cannot substitute for a visible forward."""
+    hidden_sender = "From: Sender &lt;ship-confirm@amazon.com&gt; Sent: Thursday"
+    raw = msg(
+        FWD,
+        "Delivered",
+        "",
+        html=(
+            f"<script>{hidden_sender}</script>"
+            f"<style>{hidden_sender}</style>"
+            f"<noscript>{hidden_sender}</noscript>"
+            "<div>From: Service &lt;help@walmart.com&gt;<br>Sent: Thursday</div>"
+        ),
+    )
+    assert original_senders(raw) == (FWD, ("help@walmart.com",))
+    assert original_senders(
+        msg(FWD, "Delivered", "", html=f"<noscript>{hidden_sender}</noscript>")
+    ) == (FWD, ())
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("candidates", "forwarders"),
+    [([], [FWD]), ([b"1"], [])],
+)
+async def test_provenance_skips_unneeded_mailbox_reads(candidates, forwarders):
+    """No candidates or no configured forwarder means no extra IMAP requests."""
+    with patch(
+        "custom_components.mail_and_packages.shippers.generic.provenance._peek_forward"
+    ) as peek:
+        assert (
+            await filter_forwarded_candidates(
+                SimpleNamespace(), candidates, ["help@walmart.com"], forwarders
+            )
+            == candidates
+        )
+    peek.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_failed_folder_selection_cannot_fetch_wrong_uid():
+    """A folder-selection failure must not read the same UID in another folder."""
+    account = SimpleNamespace(
+        select=AsyncMock(
+            side_effect=[
+                SimpleNamespace(result="NO", lines=[b"Mailbox unavailable"]),
+                SimpleNamespace(result="OK", lines=[]),
+            ]
+        ),
+        uid=AsyncMock(
+            return_value=SimpleNamespace(
+                result="OK", lines=[bytearray(forward("help@walmart.com"))]
+            )
+        ),
+    )
+    with pytest.raises(OSError, match="Unable to verify forwarded message provenance"):
+        await filter_forwarded_candidates(
+            account, [b"INBOX/5"], ["help@walmart.com"], [FWD]
+        )
+    account.uid.assert_not_awaited()
+
+    assert await filter_forwarded_candidates(
+        account, [b"INBOX/5"], ["help@walmart.com"], [FWD]
+    ) == [b"INBOX/5"]
+    assert account.select.await_count == 2
+    account.uid.assert_awaited_once_with("FETCH", "5", "(BODY.PEEK[]<0.262144>)")
+
+
+@pytest.mark.asyncio
+async def test_unparseable_message_is_retryable():
+    """A malformed MIME message must not turn into cached negative attribution."""
+    account = SimpleNamespace()
+    raw = forward("help@walmart.com")
+    with patch(
+        "custom_components.mail_and_packages.shippers.generic.provenance._peek_forward",
+        return_value=("OK", [raw]),
+    ) as peek:
+        with (
+            patch(
+                "custom_components.mail_and_packages.shippers.generic.provenance.email.message_from_bytes",
+                side_effect=ValueError("Invalid MIME structure"),
+            ),
+            pytest.raises(OSError, match="Missing forwarded message sender payload"),
+        ):
+            await filter_forwarded_candidates(
+                account, [b"5"], ["help@walmart.com"], [FWD]
+            )
+        assert await filter_forwarded_candidates(
+            account, [b"5"], ["help@walmart.com"], [FWD]
+        ) == [b"5"]
+        assert peek.await_count == 2
