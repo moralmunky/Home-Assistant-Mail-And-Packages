@@ -89,6 +89,20 @@ A foundational design decision of Mail and Packages is that **general "shipped",
    - The primary objective of Mail and Packages is to trigger **actionable same-day home automations**—alerting household members when packages are on the truck for delivery today (`*_delivering`) or have been left on the porch (`*_delivered`).
    - Broad long-term parcel tracking across multi-week transit routes is better suited for dedicated parcel tracking integrations backed by carrier web APIs.
 
+### Proposed opt-in observation registry (separate from daily sensors)
+
+A local `Tracked packages` registry may expose exact identifiers already
+found by the normal coordinator scan. Disabled by default, it is a separate
+sensor, not a change to the standard sensor taxonomy or aggregate counts.
+Its default scope remains same-day evidence. A second, independently opt-in
+flag can consume earlier-shipment evidence from full messages that the
+existing EmailCache pipeline has already returned. There are no extra IMAP
+searches/fetches, no wider subject window, and no change to unchanged-folder
+scan skipping or the scan deadline. Earlier shipment status in the optional
+registry is incomplete email evidence, not carrier tracking or a new
+`*_delivering` state. No broad pre-delivery searches are introduced by this
+proposal; that would require separate architectural agreement.
+
 ---
 
 ## 4. Why `*_packages` Sensors Are Configured as `{}` in `SENSOR_DATA`

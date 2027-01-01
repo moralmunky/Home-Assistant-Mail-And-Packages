@@ -41,6 +41,8 @@ from custom_components.mail_and_packages.const import (
     CONF_IMAP_SECURITY,
     CONF_IMAP_TIMEOUT,
     CONF_POST_DE_CUSTOM_IMG,
+    CONF_REGISTRY,
+    CONF_REGISTRY_INBOUND,
     CONF_SCAN_INTERVAL,
     CONF_UPS_CUSTOM_IMG,
     CONF_USPS_PLACEHOLDER,
@@ -249,6 +251,16 @@ def _build_step_2_schema(
                 CONF_IMAP_TIMEOUT,
                 default=get_default(CONF_IMAP_TIMEOUT),
             ): vol.All(vol.Coerce(int), vol.Range(min=10)),
+            vol.Optional(
+                CONF_REGISTRY,
+                description={"suggested_value": get_default(CONF_REGISTRY, False)},
+            ): cv.boolean,
+            vol.Optional(
+                CONF_REGISTRY_INBOUND,
+                description={
+                    "suggested_value": get_default(CONF_REGISTRY_INBOUND, False)
+                },
+            ): cv.boolean,
             vol.Optional(
                 CONF_DURATION,
                 default=get_default(CONF_DURATION),

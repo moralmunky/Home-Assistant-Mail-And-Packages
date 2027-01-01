@@ -71,3 +71,9 @@ Copy the `custom_components/mail_and_packages` folder into your Home Assistant `
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines and [DEVCONTAINER.md](DEVCONTAINER.md) for setting up a local development environment. All PRs and releases are based on the `dev` branch.
+
+### Optional detailed package registry (test beta)
+
+Enable local, persistent shipment records from existing carrier and merchant
+notification emails. See [setup, privacy and validation](docs/package-registry.md).
+Existing aggregate sensors continue to work unchanged.

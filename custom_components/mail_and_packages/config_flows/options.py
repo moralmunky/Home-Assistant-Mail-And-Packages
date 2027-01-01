@@ -38,6 +38,8 @@ from custom_components.mail_and_packages.const import (
     CONF_GENERIC_CUSTOM_IMG_FILE,
     CONF_POST_DE_CUSTOM_IMG,
     CONF_POST_DE_CUSTOM_IMG_FILE,
+    CONF_REGISTRY,
+    CONF_REGISTRY_INBOUND,
     CONF_SCAN_INTERVAL,
     CONF_STORAGE,
     CONF_UPS_CUSTOM_IMG,
@@ -63,6 +65,8 @@ from .steps import AMAZON_SENSORS
 from .validation import _validate_user_input
 
 OPTIONS_KEYS = {
+    CONF_REGISTRY,
+    CONF_REGISTRY_INBOUND,
     CONF_FOLDER,
     CONF_SCAN_INTERVAL,
     CONF_RESOURCES,
@@ -183,6 +187,14 @@ class OptionsFlowStepsMixin:
             if key not in OPTIONS_KEYS:
                 self._data.pop(key, None)
 
+        if not self._data.get(CONF_REGISTRY, False) and not self._entry.data.get(
+            CONF_REGISTRY, False
+        ):
+            self._data.pop(CONF_REGISTRY, None)
+        if not self._data.get(
+            CONF_REGISTRY_INBOUND, False
+        ) and not self._entry.data.get(CONF_REGISTRY_INBOUND, False):
+            self._data.pop(CONF_REGISTRY_INBOUND, None)
         return self.async_create_entry(title="", data=self._data)
 
     async def async_step_init(

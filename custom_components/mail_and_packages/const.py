@@ -116,6 +116,8 @@ CONF_CUSTOM_DAYS = "custom_days"
 CONF_CUSTOM_SEARCH_RULES = "custom_search_rules"
 CONF_USPS_PLACEHOLDER = "usps_placeholder"
 CONF_EXCHANGE_MODE = "exchange_mode"
+CONF_REGISTRY = "package_registry_enabled"
+CONF_REGISTRY_INBOUND = "package_registry_inbound_enabled"
 
 CUSTOM_SEARCH_RULES_WIKI_URL = (
     "https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/"

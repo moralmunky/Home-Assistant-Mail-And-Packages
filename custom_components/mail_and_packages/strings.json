@@ -73,11 +73,15 @@
           "fedex_custom_img": "Use custom 'no FedEx delivery' image?",
           "post_de_custom_img": "Use custom Post DE 'no mail' image?",
           "allow_forwarded_emails": "Allow forwarded emails in addition to a service's default (e.g. no-reply@usps.com)",
-          "exchange_mode": "Microsoft Exchange / Outlook compatibility mode"
+          "exchange_mode": "Microsoft Exchange / Outlook compatibility mode",
+          "package_registry_enabled": "Enable detailed package tracking (local)",
+          "package_registry_inbound_enabled": "Include earlier shipment notices (experimental)"
         },
         "data_description": {
           "imap_timeout": "Covers the entire scan — login plus every per-carrier IMAP search — not just connecting. Raise this if large mailboxes time out; lower it to fail faster.",
-          "exchange_mode": "Enable compatibility workarounds for Microsoft Exchange/Outlook IMAP servers (avoids nested parentheses in search queries and limits subject batching)."
+          "exchange_mode": "Enable compatibility workarounds for Microsoft Exchange/Outlook IMAP servers (avoids nested parentheses in search queries and limits subject batching).",
+          "package_registry_enabled": "Show exact identifiers already found by the normal scan, without extra IMAP requests. Details remain local and are visible to authenticated Home Assistant users.",
+          "package_registry_inbound_enabled": "When detailed package tracking is enabled, also consider earlier shipment notices already fetched by the normal scan. Does not add searches or fetches; coverage varies by carrier and is not live carrier tracking."
         },
         "description": "Finish the configuration by customizing the following based on your email structure and Home Assistant installation.\n\nIf using Amazon forwarded emails please separate each address with a comma.",
         "title": "Mail and Packages (Step 2 of 2)"
@@ -246,12 +250,16 @@
           "fedex_custom_img": "Use custom 'no FedEx delivery' image?",
           "post_de_custom_img": "Use custom Post DE 'no mail' image?",
           "allow_forwarded_emails": "Allow forwarded emails in addition to a service's default (e.g. no-reply@usps.com)",
-          "exchange_mode": "Microsoft Exchange / Outlook compatibility mode"
+          "exchange_mode": "Microsoft Exchange / Outlook compatibility mode",
+          "package_registry_enabled": "Enable detailed package tracking (local)",
+          "package_registry_inbound_enabled": "Include earlier shipment notices (experimental)"
         },
         "data_description": {
           "allow_external": "Deprecated: Images are now served securely via Home Assistant API endpoints using signed URLs. Copying images to www/mail_and_packages/ will be removed in a future release.",
           "imap_timeout": "Covers the entire scan — login plus every per-carrier IMAP search — not just connecting. Raise this if large mailboxes time out; lower it to fail faster.",
-          "exchange_mode": "Enable compatibility workarounds for Microsoft Exchange/Outlook IMAP servers (avoids nested parentheses in search queries and limits subject batching)."
+          "exchange_mode": "Enable compatibility workarounds for Microsoft Exchange/Outlook IMAP servers (avoids nested parentheses in search queries and limits subject batching).",
+          "package_registry_enabled": "Show exact identifiers already found by the normal scan, without extra IMAP requests. Details remain local and are visible to authenticated Home Assistant users.",
+          "package_registry_inbound_enabled": "When detailed package tracking is enabled, also consider earlier shipment notices already fetched by the normal scan. Does not add searches or fetches; coverage varies by carrier and is not live carrier tracking."
         },
         "title": "General settings"
       },
