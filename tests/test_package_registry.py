@@ -1,6 +1,8 @@
 """Local parcel registry regression tests using synthetic mail only."""
 
+import datetime as dt
 from datetime import date
+from email import message_from_bytes
 from email.message import EmailMessage
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -13,13 +15,18 @@ from custom_components.mail_and_packages import const
 from custom_components.mail_and_packages.coordinator import MailDataUpdateCoordinator
 from custom_components.mail_and_packages.diagnostics import async_get_device_diagnostics
 from custom_components.mail_and_packages.package_registry import (
+    MAX_MESSAGE_BYTES,
     MAX_MESSAGES,
+    MAX_RECORDS,
     REGISTRY_KEY,
     REGISTRY_UPDATED,
     PackageRegistry,
     parse_shipment_message,
 )
-from custom_components.mail_and_packages.sensor import PackageRegistrySensor
+from custom_components.mail_and_packages.sensor import (
+    PackageRegistrySensor,
+    async_setup_entry,
+)
 from custom_components.mail_and_packages.utils.cache import EmailCache
 
 TODAY = date(2026, 12, 31)
@@ -475,3 +482,262 @@ async def test_coordinator_inbound_flag_only_observes_existing_fetch(hass):
     assert data[REGISTRY_KEY][0]["status"] == "detected"
     assert cache._full_message_observer is None
     assert not coordinator.package_registry._pending
+
+
+@pytest.mark.parametrize(
+    ("subject", "body", "eta"),
+    [
+        ("Your shipment is arriving today", "", DAY),
+        ("Your shipment is arriving tomorrow", "", "2027-01-01"),
+        ("Your order has shipped", "Estimated delivery: 2027-01-03", "2027-01-03"),
+        ("Your order has shipped", "Estimated delivery: Jan 4", "2027-01-04"),
+        ("Your order has shipped", "Estimated delivery date 2/31/2027", None),
+        ("Your order has shipped", "Estimated delivery: 2027-02-31", None),
+        ("Your order has shipped", "Estimated delivery: 2028-01-01", None),
+    ],
+)
+def test_delivery_estimate_dates_are_explicit_and_bounded(subject, body, eta):
+    """Handle local relative, ISO, rollover and malformed estimates."""
+    raw = message(subject, f"Tracking number: {UPS}\n{body}")
+    assert parse_shipment_message(raw, TODAY)[0]["eta"] == eta
+
+
+@pytest.mark.parametrize("raw", [b"", b"x" * (MAX_MESSAGE_BYTES + 1)])
+def test_empty_or_overlong_mime_is_ignored(raw):
+    """Reject unusable input before parsing a message."""
+    assert not parse_shipment_message(raw, TODAY)
+
+
+@pytest.mark.parametrize(
+    ("header", "value"),
+    [
+        ("Date", "not a date"),
+        ("Date", "Mon, 30 Nov 2026 12:00:00 -0600"),
+        ("Date", "Sun, 3 Jan 2027 12:00:00 -0600"),
+        ("From", "someone@localhost"),
+    ],
+)
+def test_unreliable_message_metadata_cannot_advance_parcel(header, value):
+    """Require reliable source and recent dated evidence."""
+    raw = message("Your package was delivered", f"Tracking number: {UPS}")
+    msg = message_from_bytes(raw)
+    msg.replace_header(header, value)
+    assert not parse_shipment_message(msg.as_bytes(), TODAY)
+
+
+def test_attachment_and_untrusted_links_do_not_disclose_or_invent_tracking():
+    """Exclude attached payload, active markup, and unsafe tracking links."""
+    msg = EmailMessage()
+    msg["From"] = "shipping@merchant.example"
+    msg["Date"] = "Thu, 31 Dec 2026 12:00:00 -0600"
+    msg["Subject"] = "Your order has shipped"
+    msg.set_content("Shipping confirmation")
+    msg.add_alternative(
+        f'<a href="http://www.fedex.com/?trknbr={FEDEX}">Track</a>'
+        f'<a href="https://user:password@fedex.com/?trknbr={FEDEX}">Track</a>'
+        '<a href="https://[bad-host/">Invalid URL</a>'
+        f"<script>Tracking number: {UPS}</script>",
+        subtype="html",
+    )
+    msg.add_attachment(
+        f"Tracking number: {UPS2}", subtype="plain", filename="private.txt"
+    )
+    assert parse_shipment_message(msg.as_bytes(), TODAY) == []
+
+
+@pytest.mark.parametrize(
+    ("subject", "expected", "exception"),
+    [
+        ("Delivery exception for your shipment", "in_transit", True),
+        ("Tracking number for your shipment", "detected", False),
+    ],
+)
+def test_carrier_shipment_status_distinguishes_exception_and_label(
+    subject, expected, exception
+):
+    """Label creation is not transit, and exceptions are explicit evidence."""
+    raw = message(subject, f"Tracking number: {UPS}", sender="alerts@ups.com")
+    parcel = parse_shipment_message(raw, TODAY)[0]
+    assert parcel["status"] == expected
+    assert parcel["exception"] is exception
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"carrier": "invalid carrier"},
+        {"carrier": "ups", "kind": "order", "identifier": ORDER},
+        {"identifier": 123456789012},
+        {"kind": "unsupported"},
+        {"status": "bogus"},
+        {"evidence_date": "not-a-date"},
+    ],
+)
+def test_registry_rejects_malformed_observations(changes):
+    """Protect the local store from malformed observed metadata."""
+    r, _ = registry()
+    r.observe({**obs(), **changes}, DAY)
+    assert r.records == {}
+
+
+def test_registry_capacity_updates_existing_entries_only():
+    """Bound retained identities without discarding updates to existing parcels."""
+    r, _ = registry()
+    for i in range(MAX_RECORDS):
+        r.observe(obs(f"1Z{i:016d}"), DAY)
+    assert len(r.records) == MAX_RECORDS
+    r.observe(obs(f"1Z{MAX_RECORDS:016d}"), DAY)
+    assert len(r.records) == MAX_RECORDS
+    r.observe(obs("1Z0000000000000000", "delivered"), DAY)
+    assert r.records["ups:tracking:1Z0000000000000000"]["status"] == "delivered"
+
+
+def test_exception_remains_without_regressing_furthest_confirmed_status():
+    """Both same-stage exception and lower-ranked exception update the flag."""
+    r, _ = registry()
+    r.observe(obs(status="out_for_delivery"), DAY)
+    r.observe(obs(status="out_for_delivery", exception=True), DAY)
+    assert r.packages[0]["exception"]
+    r2, _ = registry()
+    r2.observe(obs(status="out_for_delivery"), DAY)
+    r2.observe(obs(status="in_transit", exception=True), "2027-01-01")
+    assert r2.packages[0]["status"] == "out_for_delivery"
+    assert r2.packages[0]["exception"]
+
+
+def test_registry_ignores_marketplace_ids_and_ingests_valid_usps_digest():
+    """Do not conflate marketplace orders with carrier IDs or accept bad IDs."""
+    r, _ = registry()
+    r.ingest(
+        {},
+        {
+            "amazon_delivering": [UPS],
+            "home_depot_delivering": [UPS],
+            "unknown_delivering": [UPS],
+            "ups_exception": [None],
+        },
+        [USPS, "INVALID", None],
+        DAY,
+    )
+    assert len(r.packages) == 1
+    assert r.packages[0]["identifier"] == USPS
+    assert r.packages[0]["source"] == "informed_delivery"
+    assert r.packages[0]["eta"] == DAY
+
+
+def test_split_amazon_order_reopens_when_delivering_and_delivered():
+    """Split orders cannot be counted entirely delivered until active parcels end."""
+    r, _ = registry()
+    r.ingest({const.AMAZON_DELIVERED_ORDER: [ORDER]}, {}, [], DAY)
+    assert r.packages[0]["status"] == "delivered"
+    r.ingest(
+        {
+            const.AMAZON_DELIVERED_ORDER: [ORDER],
+            "amazon_delivering_order": [ORDER],
+            const.AMAZON_ORDER_DETAILS: {ORDER: "malformed"},
+        },
+        {},
+        [],
+        DAY,
+    )
+    assert r.packages[0]["status"] == "expected_today"
+    assert "description" not in r.packages[0]
+
+
+@pytest.mark.asyncio
+async def test_queued_cache_inputs_and_timeout_preserve_registry():
+    """Skip protocol-only/failed input and do not mark timed-out work processed."""
+    r, _ = registry()
+    raw = message("Your order has shipped", f"Tracking number: {UPS}")
+    r.begin_scan(DAY)
+    r.queue_cached_message("INBOX|7|1", ("NO", [raw]))
+    r.queue_cached_message("INBOX|7|1", ("OK", "not literal data"))
+    assert not r._pending
+    r.queue_cached_message("INBOX|7|1", ("OK", [(3, raw)]))
+    assert len(r._pending) == 1
+    r.hass.async_add_executor_job = AsyncMock(side_effect=TimeoutError)
+    await r.async_ingest_cached(TODAY)
+    assert not r.processed
+    assert not r.packages
+    assert not r._pending
+
+
+@pytest.mark.asyncio
+async def test_cache_observer_resolves_folder_scope_and_isolation():
+    """A folder-qualified message retains its UIDVALIDITY and optional failure is local."""
+    cache = EmailCache(SimpleNamespace(_folders=["INBOX", "Other Folder"]))
+    cache._uidvalidity["Other Folder"] = "7"
+    raw = message("Your order has shipped", f"Tracking number: {UPS}")
+    result = ("OK", [raw])
+    observer = MagicMock()
+    cache.set_full_message_observer(observer)
+    with patch.object(cache, "_fetch_from_imap", return_value=result) as fetch:
+        await cache.fetch("Other%20Folder/1", "(RFC822)")
+        observer.assert_called_once_with("Other Folder|7|1", result)
+        assert fetch.await_count == 1
+        observer.side_effect = ValueError("observer error")
+        assert await cache.fetch("Other%20Folder/1", "(RFC822)") == result
+        assert fetch.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_optional_registry_errors_preserve_existing_coordinator_data(
+    hass, caplog
+):
+    """A failed local registry never tears down the ordinary delivery scan."""
+    config = {
+        CONF_HOST: "mail.example",
+        CONF_RESOURCES: ["ups_delivering"],
+        const.CONF_SCAN_INTERVAL: 5,
+        const.CONF_IMAP_TIMEOUT: 30,
+        const.CONF_REGISTRY: True,
+        const.CONF_REGISTRY_INBOUND: True,
+        "entry_id": "registry_error_synthetic",
+    }
+    coordinator = MailDataUpdateCoordinator(hass, config)
+    r = coordinator.package_registry
+    cache = MagicMock()
+    now = dt.datetime(2026, 12, 31, tzinfo=dt.UTC)
+    prior = [{"identifier": UPS, "kind": "tracking"}]
+    coordinator._data = {REGISTRY_KEY: prior, REGISTRY_UPDATED: "previous"}
+    data = {"ups_delivering": 1}
+    with patch.object(r, "async_load", side_effect=OSError("private mailbox value")):
+        await coordinator._async_prepare_package_observer(cache, DAY)
+        cache.set_full_message_observer.assert_not_called()
+        await coordinator._async_update_package_registry(data, {}, [], now, 0)
+    assert data == {
+        "ups_delivering": 1,
+        REGISTRY_KEY: prior,
+        REGISTRY_UPDATED: "previous",
+    }
+    assert "Optional package enrichment unavailable" in caplog.text
+    assert "Package registry could not complete: OSError" in caplog.text
+    assert "private mailbox value" not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_registry_sensor_enrollment_and_pending_first_scan(hass):
+    """Opt-in adds one stable mailbox sensor without claiming a value before sync."""
+    coordinator = MagicMock()
+    coordinator.config = {const.CONF_REGISTRY: True, CONF_RESOURCES: []}
+    coordinator.data = {}
+    entry = SimpleNamespace(
+        entry_id="synthetic",
+        data={CONF_HOST: "mail.example", "username": "buyer@example.test"},
+        options={},
+        runtime_data=SimpleNamespace(coordinator=coordinator),
+    )
+    add_entities = MagicMock()
+    await async_setup_entry(hass, entry, add_entities)
+    sensors = add_entities.call_args.args[0]
+    registry_sensors = [s for s in sensors if isinstance(s, PackageRegistrySensor)]
+    assert len(registry_sensors) == 1
+    sensor = registry_sensors[0]
+    assert sensor.native_value is None
+    assert sensor.device_info["name"] == "buyer@example.test"
+    assert sensor.device_info["connections"] == {(const.DOMAIN, "synthetic")}
+    coordinator.config[const.CONF_REGISTRY] = False
+    await async_setup_entry(hass, entry, add_entities)
+    assert not any(
+        isinstance(s, PackageRegistrySensor) for s in add_entities.call_args.args[0]
+    )
