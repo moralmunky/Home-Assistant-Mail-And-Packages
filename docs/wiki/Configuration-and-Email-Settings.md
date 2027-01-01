@@ -1,5 +1,12 @@
 # Installation and Updates
-### [HACS](https://hacs.xyz) (Recommended)
+
+### Home Assistant Marketplace (2026.11 and later)
+
+1. Open **Settings** → **Marketplace** and search for **Mail and Packages**.
+2. Open the official catalog entry from moralmunky and install it. [Open Marketplace listing](https://my.home-assistant.io/redirect/marketplace_repository/?owner=moralmunky&repository=Home-Assistant-Mail-And-Packages&category=integration).
+3. Restart if prompted, then add or configure the integration under **Settings** → **Devices & services**.
+
+### [HACS](https://www.hacs.xyz/) (Home Assistant before 2026.11)
 1. Have [HACS](https://github.com/custom-components/hacs) installed — this allows easy updates.
 2. Go to **HACS** → **Integrations**, click **+** in the lower right corner, and search for `Mail and Packages`.
 3. Click **Download** under "Mail and Packages" and restart Home Assistant.
@@ -15,7 +22,14 @@
 > **Note:** If the integration does not appear, refresh the Integrations page.
 
 # Enabling Betas
-### [HACS](https://hacs.xyz) (Recommended)
+
+### Home Assistant Marketplace (2026.11 and later)
+
+1. Open **Settings** → **Marketplace** → **Installed** and select the official Mail and Packages repository.
+2. Open the repository menu and select **Include pre-releases**.
+3. When a newer beta is offered, use **Update**, or use **Install another version** to select a particular compatible release. Restart Home Assistant when prompted. You do not need to remove or re-create the mailbox integration.
+
+### [HACS](https://www.hacs.xyz/) (Home Assistant before 2026.11)
 1. Go to **Settings** → **Devices & services** and select the **HACS** integration.
 2. Find **Mail and Packages** in the list and click it.
 3. In the **Diagnostics** card, click **+1 disabled entry**.
@@ -56,6 +70,12 @@ Time before connection timeout (seconds) | Increase this if your mail provider h
 Image Duration (seconds) | How long each USPS Informed Delivery image is shown in the rotating GIF.
 Create MP4 from GIF | Generate an MP4 version of the USPS Informed Delivery image.
 Allow external image use *(Deprecated)* | Legacy option to copy the image to `/config/www/mail_and_packages/`. Deprecated in favor of direct authenticated streaming via Home Assistant's secure image endpoint.
+
+### Optional detailed package tracking (0.6.13-b5 and later)
+
+Under **Configure** → **General settings**, turn on **Enable detailed package tracking (local)** and save. After a successful scan, the mailbox device has a **Tracked packages** sensor whose `packages` attribute contains the detailed records. To also consider earlier shipment notices already fetched by the normal scan, turn on **Include earlier shipment notices (experimental)**. Both options are off by default; the latter requires the former.
+
+Existing same-day counters remain unchanged. See the [package registry guide](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/blob/dev/docs/package-registry.md) for dashboard examples, record retention and privacy details.
 
 ### Delivery-confirmation and Amazon code sensors
 
