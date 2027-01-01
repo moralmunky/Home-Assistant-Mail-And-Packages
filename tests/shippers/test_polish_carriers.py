@@ -5,6 +5,7 @@ from email.message import EmailMessage
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from freezegun import freeze_time
 
 from custom_components.mail_and_packages.const import (
     SENSOR_DATA,
@@ -38,6 +39,7 @@ def message(text):
 async def test_allegro_only_explicit_delivery_today(text, count):
     """Do not count undated dispatches, other days or another carrier."""
     with (
+        freeze_time("2026-12-03 12:00:00", real_asyncio=True),
         patch(
             "custom_components.mail_and_packages.shippers.generic.helpers.get_today",
             return_value=dt.date(2026, 12, 3),

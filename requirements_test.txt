@@ -13,6 +13,9 @@ pytest-cov
 # import on modern Python; this pin drags a matching modern homeassistant +
 # pytest ecosystem via phcc's exact dependency pins, matching CI.
 pytest-homeassistant-custom-component>=0.13.300
+# AnyIO 4.17 uses process-wide worker threads; HA's per-test leak check
+# requires task-scoped workers. Remove when the test plugin supports the pool.
+anyio<4.17
 freezegun
 cython
 PyTurboJPEG
