@@ -25,7 +25,6 @@ jobs:
           uses: "hacs/action@d556e736723344f83838d08488c983a15381059a" # 22.5.0
           with:
             category: "integration"
-            ignore: brands
 
         - name: Hassfest validation
           uses: "home-assistant/actions/hassfest@f6f29a7ee3fa0eccadf3620a7b9ee00ab54ec03b" # master

@@ -46,15 +46,28 @@ See the [wiki](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wi
 > - `sensor.mail_image_system_path`
 > - `sensor.mail_image_url` *(requires `External_URL` or `Internal_URL` to be set in HA general settings)*
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-### HACS (recommended)
+### Home Assistant Marketplace (2026.11 and later)
 
-Mail and Packages is available in the [HACS](https://hacs.xyz) default store. Search for **Mail and Packages** and install from there.
+Open **Settings > Marketplace**, search for **Mail and Packages**, and install the integration from the catalog. You can also open its listing directly:
+
+[![Open Mail and Packages in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=moralmunky&repository=Home-Assistant-Mail-And-Packages&category=integration)
+
+### HACS (Home Assistant versions before 2026.11)
+
+Mail and Packages is available in the [HACS](https://www.hacs.xyz/) default store. Search for **Mail and Packages** and install it from there.
 
 ### Manual
 
-Copy the `custom_components/mail_and_packages` folder into your Home Assistant `custom_components` directory and restart.
+Copy the `custom_components/mail_and_packages` folder from a compatible release into your Home Assistant `custom_components` directory and restart.
+
+<!-- ha-marketplace:exclude-end -->
+
+## Configuration
+
+After installation, open **Settings > Devices & services > Add integration** and select **Mail and Packages**. Follow the setup steps in the [configuration and email settings guide](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings).
 
 ## Support & Documentation
 
