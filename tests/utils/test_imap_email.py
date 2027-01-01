@@ -2800,3 +2800,13 @@ async def test_batch_fetch_real_literal_is_not_uid_metadata():
     assert set(parsed) == {"101", "103"}
     assert literal in parsed["101"]
     assert other in parsed["103"]
+
+
+@pytest.mark.parametrize("container", [tuple, list])
+def test_batch_fetch_text_prefix_with_literal(container):
+    """Map legacy text-prefixed FETCH responses to their protocol UID."""
+    raw = b"Subject: UID 999\r\n\r\nSynthetic delivery"
+    record = container([f"1 FETCH (UID 42 RFC822 {{{len(raw)}}}", raw])
+    result = parse_batch_fetch_lines([record, b")", b"FETCH completed"])
+    assert list(result) == ["42"]
+    assert raw in result["42"]
