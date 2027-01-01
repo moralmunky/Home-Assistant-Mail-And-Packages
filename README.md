@@ -69,6 +69,12 @@ Copy the `custom_components/mail_and_packages` folder from a compatible release 
 
 After installation, open **Settings > Devices & services > Add integration** and select **Mail and Packages**. Follow the setup steps in the [configuration and email settings guide](https://github.com/moralmunky/Home-Assistant-Mail-And-Packages/wiki/Configuration-and-Email-Settings).
 
+### Optional detailed package tracking
+
+Starting with 0.6.13-b5, enable **Enable detailed package tracking (local)** in the mailbox integration's general settings to create the **Tracked packages** sensor. The existing daily summary sensors continue working unchanged. To also consider earlier shipment notices that the ordinary mailbox scan has already retrieved, enable **Include earlier shipment notices (experimental)**.
+
+See the [package tracking setup, sensor usage and privacy guide](docs/package-registry.md) for configuration and dashboard examples.
+
 ## Support & Documentation
 
 | Resource | Link |
@@ -84,9 +90,3 @@ After installation, open **Settings > Devices & services > Add integration** and
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines and [DEVCONTAINER.md](DEVCONTAINER.md) for setting up a local development environment. All PRs and releases are based on the `dev` branch.
-
-### Optional detailed package registry (test beta)
-
-Enable local, persistent shipment records from existing carrier and merchant
-notification emails. See [setup, privacy and validation](docs/package-registry.md).
-Existing aggregate sensors continue to work unchanged.
