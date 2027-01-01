@@ -17,6 +17,13 @@ _UIDVALIDITY_PATTERN = re.compile(rb"\[UIDVALIDITY\s+(\d+)\]", re.IGNORECASE)
 _UIDVALIDITY_STR_PATTERN = re.compile(r"\[UIDVALIDITY\s+(\d+)\]", re.IGNORECASE)
 _UIDNEXT_PATTERN = re.compile(rb"\[UIDNEXT\s+(\d+)\]", re.IGNORECASE)
 _UIDNEXT_STR_PATTERN = re.compile(r"\[UIDNEXT\s+(\d+)\]", re.IGNORECASE)
+_FETCH_PREFIX = re.compile(rb"^\s*(?:\*\s+)?\d+\s+(?:FETCH\s+)?\(", re.IGNORECASE)
+_UID_FIELD = re.compile(rb"\bUID\s+(\d+)\b", re.IGNORECASE)
+_LITERAL_LENGTH = re.compile(rb"\{(\d+)\}\s*$")
+_FETCH_COMPLETION = re.compile(
+    rb"^(?:\)+|(?:OK|FETCH|UID FETCH)\b.*|Success(?:ful)?\b.*|Completed\b.*)$",
+    re.IGNORECASE,
+)
 
 
 def _extract_uidvalidity_from_item(item: Any) -> str | None:
@@ -275,26 +282,60 @@ async def email_fetch_headers_batch(
     )
 
 
+def has_fetch_payload(lines: Any) -> bool:
+    """Distinguish a returned message literal from an empty FETCH response.
+
+    aioimaplib separates its protocol bytes from literal bytearrays. Cached
+    responses and imaplib-style tuples may instead contain immutable bytes.
+    """
+    if not isinstance(lines, list):
+        return False
+    framed = False
+    literal_length = None
+    for line in lines:
+        if isinstance(line, bytearray):
+            return True
+        if isinstance(line, (tuple, list)):
+            if any(isinstance(item, (bytes, bytearray)) for item in line[1:]):
+                return True
+        elif isinstance(line, bytes):
+            if _FETCH_PREFIX.match(line):
+                framed = True
+                match = _LITERAL_LENGTH.search(line)
+                literal_length = int(match.group(1)) if match else None
+            elif (line or literal_length == 0) and not _FETCH_COMPLETION.fullmatch(
+                line.strip()
+            ):
+                # Cached literals are restored as bytes. In a framed response
+                # require message content or the declared literal size, not
+                # arbitrary server completion text.
+                if len(line) == literal_length or not framed or b"\n" in line:
+                    return True
+    return False
+
+
 def parse_batch_fetch_lines(lines: list[Any]) -> dict[str, list[Any]]:
-    """Map IMAP batch FETCH response lines back to their UID."""
+    """Map IMAP batch FETCH response lines back to their UID.
+
+    Never interpret strings embedded inside the literal (such as "UID 42") as
+    protocol metadata. Leave incomplete UIDs out so callers can retry them.
+    """
     chunk_map: dict[str, list[Any]] = {}
     curr_uid: str | None = None
     for line in lines:
-        if isinstance(line, tuple):
-            prefix = line[0] if len(line) > 0 else b""
-            prefix_str = (
-                prefix.decode("ascii", "ignore")
-                if isinstance(prefix, (bytes, bytearray))
-                else str(prefix)
-            )
-            if uid_match := re.search(r"UID\s+(\d+)", prefix_str):
-                curr_uid = uid_match.group(1)
+        if isinstance(line, (tuple, list)):
+            prefix = line[0] if line else b""
+            if isinstance(prefix, str):
+                prefix = prefix.encode("ascii", "ignore")
+            if isinstance(prefix, (bytes, bytearray)):
+                uid_match = _UID_FIELD.search(prefix)
+                curr_uid = uid_match.group(1).decode("ascii") if uid_match else None
             if curr_uid:
                 chunk_map.setdefault(curr_uid, []).extend(line)
         elif isinstance(line, (bytes, bytearray)):
-            line_str = line.decode("ascii", "ignore")
-            if uid_match := re.search(r"UID\s+(\d+)", line_str):
-                curr_uid = uid_match.group(1)
+            if isinstance(line, bytes) and _FETCH_PREFIX.match(line):
+                uid_match = _UID_FIELD.search(line)
+                curr_uid = uid_match.group(1).decode("ascii") if uid_match else None
             if curr_uid:
                 chunk_map.setdefault(curr_uid, []).append(line)
-    return chunk_map
+    return {uid: chunk for uid, chunk in chunk_map.items() if has_fetch_payload(chunk)}
