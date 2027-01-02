@@ -832,6 +832,21 @@ def test_extract_amazon_order_details_single_quotes():
     assert fallback_curved == {"name": "Wireless Mouse"}
 
 
+@pytest.mark.parametrize(
+    ("subject", "name"),
+    [
+        ("Shipped: \"Levi's Men's 501 Jeans...\"", "Levi's Men's 501 Jeans..."),
+        ("Shipped: “Kid’s Rain Boots”", "Kid’s Rain Boots"),
+        ("Dispatched: 'Kid's Rain Boots' and 2 more items", "Kid's Rain Boots"),
+        ("Dispatched: ‘Kid’s Rain Boots’ and 2 more items", "Kid’s Rain Boots"),
+        ('Shipped: “Monitor 27" with Stand”', 'Monitor 27" with Stand'),
+    ],
+)
+def test_extract_amazon_order_details_quote_in_name(subject, name):
+    """An apostrophe or inch mark does not cut off the item name."""
+    assert extract_amazon_order_details(subject, "", None) == {"name": name}
+
+
 def test_amazon_domains_includes_mexico():
     """amazon.com.mx is offered as a marketplace."""
     assert "amazon.com.mx" in AMAZON_DOMAINS

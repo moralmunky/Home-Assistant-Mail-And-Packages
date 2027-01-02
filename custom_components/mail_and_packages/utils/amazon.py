@@ -214,7 +214,13 @@ AMAZON_PRODUCT_IMG_REGEX = re.compile(
 )
 AMAZON_ITEM_LINE_REGEX = re.compile(r"^\* (.+)$", re.MULTILINE)
 AMAZON_SHIPPED_SUBJECT_REGEX = re.compile(
-    r"[\u2018\u2019\u201c\u201d'\"](.+?)[\u2018\u2019\u201c\u201d'\"]"
+    # An apostrophe or inch mark in the name must not end it, so both quotes have
+    # to be of the same kind and can't touch a letter on their outer side.
+    r"(?<!\w)(?:"
+    r"\u201c(.+?)\u201d"
+    r"|[\u201c\u201d\"](.+?)[\u201c\u201d\"]"
+    r"|[\u2018\u2019'](.+?)[\u2018\u2019']"
+    r")(?!\w)"
 )
 
 
@@ -233,7 +239,7 @@ def extract_amazon_order_details(
     if body and (items := AMAZON_ITEM_LINE_REGEX.findall(body)):
         name = "; ".join(item.strip() for item in items)
     elif subject and (found := AMAZON_SHIPPED_SUBJECT_REGEX.search(subject)):
-        name = found.group(1).strip()
+        name = found.group(found.lastindex).strip()
 
     image = None
     if msg is not None and (html := get_html_body(msg)):
