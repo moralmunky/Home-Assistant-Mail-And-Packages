@@ -178,6 +178,15 @@ def get_decoded_subject(msg: email.message.Message) -> str:
     return title_match.group(1).strip()
 
 
+def _decode_part(part: email.message.Message) -> str:
+    """Decode a message part with its own charset, or UTF-8 if it has none."""
+    payload = part.get_payload(decode=True)
+    try:
+        return payload.decode(part.get_content_charset() or "utf-8", "ignore")
+    except LookupError:
+        return payload.decode("utf-8", "ignore")
+
+
 def get_email_body(msg: email.message.Message) -> str:
     """Extract and decode the email body safely."""
     try:
@@ -185,14 +194,14 @@ def get_email_body(msg: email.message.Message) -> str:
             # Standard practice is to look for text/plain then text/html
             for part in msg.walk():
                 if part.get_content_type() == "text/plain":
-                    return part.get_payload(decode=True).decode("utf-8", "ignore")
+                    return _decode_part(part)
             # If no text/plain, fall back to first part
             payload = msg.get_payload(0)
             if isinstance(payload, email.message.Message):
-                return payload.get_payload(decode=True).decode("utf-8", "ignore")
+                return _decode_part(payload)
             return str(payload)
 
-        return msg.get_payload(decode=True).decode("utf-8", "ignore")
+        return _decode_part(msg)
     except (ValueError, TypeError, IndexError, AttributeError) as err:
         _LOGGER.debug("Problem decoding email message: %s", err)
         return ""
@@ -203,7 +212,7 @@ def get_html_body(msg: email.message.Message) -> str:
     try:
         for part in msg.walk():
             if part.get_content_type() == "text/html":
-                return part.get_payload(decode=True).decode("utf-8", "ignore")
+                return _decode_part(part)
     except (ValueError, TypeError, AttributeError) as err:
         _LOGGER.debug("Problem decoding html body: %s", err)
     return ""

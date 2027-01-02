@@ -1,6 +1,8 @@
 """Tests for Amazon utility functions."""
 
 import email
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -830,6 +832,30 @@ def test_extract_amazon_order_details_single_quotes():
         "Dispatched: ‘Wireless Mouse’ and 2 more items", "", None
     )
     assert fallback_curved == {"name": "Wireless Mouse"}
+
+
+@pytest.mark.parametrize("charset", ["utf-8", "iso-8859-1", "windows-1252"])
+def test_email_body_uses_the_charset_of_the_part(charset):
+    """Accented letters survive in emails that are not UTF-8."""
+    text = "Llega mañana"
+    html = f"<p>{text}</p>"
+
+    plain = MIMEText(text, "plain", charset)
+    assert get_email_body(plain) == text
+
+    multipart = MIMEMultipart("alternative")
+    multipart.attach(plain)
+    multipart.attach(MIMEText(html, "html", charset))
+    assert get_email_body(multipart) == text
+    assert get_html_body(multipart) == html
+
+
+def test_email_body_with_unknown_charset():
+    """An unknown charset falls back to UTF-8."""
+    msg = email.message_from_bytes(
+        b"Content-Type: text/plain; charset=unknown-8bit-x\n\nArriving today",
+    )
+    assert get_email_body(msg) == "Arriving today"
 
 
 def test_amazon_domains_includes_mexico():
